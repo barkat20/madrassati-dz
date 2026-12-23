@@ -1,12 +1,26 @@
 import os
+import sys
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, declarative_base
+
+try:
+    import sqlite3  # noqa: F401
+    _sqlite_module = None
+except ImportError:
+    import pysqlite3
+    import pysqlite3.dbapi2
+    sys.modules["sqlite3"] = pysqlite3
+    sys.modules["sqlite3.dbapi2"] = pysqlite3.dbapi2
+    _sqlite_module = pysqlite3.dbapi2
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./madrassati_dz.db")
 
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+engine_kwargs = {"connect_args": connect_args, "future": True}
+if DATABASE_URL.startswith("sqlite") and _sqlite_module is not None:
+    engine_kwargs["module"] = _sqlite_module
 
-engine = create_engine(DATABASE_URL, connect_args=connect_args, future=True)
+engine = create_engine(DATABASE_URL, **engine_kwargs)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, future=True)
 Base = declarative_base()
 
