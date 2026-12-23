@@ -89,6 +89,9 @@ class Group(Base):
     end_time = Column(String(10), nullable=False)       # '19:30'
     max_students = Column(Integer, nullable=False, default=18)
     price_override_dzd = Column(Integer, nullable=True)
+    duration_type = Column(String(20), nullable=False, default="sessions")  # 'sessions', 'months', 'level'
+    cycle_count = Column(Integer, nullable=False, default=4)
+    sessions_per_cycle = Column(Integer, nullable=True)
     status = Column(String(20), nullable=False, default="open")  # 'open', 'full', 'completed'
 
     program = relationship("Program", back_populates="groups")
@@ -96,6 +99,7 @@ class Group(Base):
     room = relationship("Room", back_populates="groups")
     enrollments = relationship("Enrollment", back_populates="group", cascade="all, delete-orphan")
     sessions = relationship("ClassSession", back_populates="group", cascade="all, delete-orphan")
+    reports = relationship("SessionReport", back_populates="group", cascade="all, delete-orphan")
 
 
 class Student(Base):
@@ -107,9 +111,12 @@ class Student(Base):
     full_name_ar = Column(String(140), nullable=False, default="")
     gender = Column(String(10), nullable=False, default="M")
     birth_date = Column(Date, nullable=True)
+    is_minor_declared = Column(Boolean, nullable=False, default=False)
     phone = Column(String(30), nullable=False, default="")
     parent_name = Column(String(140), nullable=False, default="")
     parent_phone = Column(String(30), nullable=False, default="")
+    parent_relation = Column(String(40), nullable=False, default="Tuteur")
+    parent_email = Column(String(120), nullable=False, default="")
     wilaya = Column(String(80), nullable=False, default="16 - Alger")
     commune = Column(String(80), nullable=False, default="")
     school_track = Column(String(30), nullable=False, default="langues")  # 'langues', 'soutien', 'both'
@@ -122,6 +129,23 @@ class Student(Base):
     enrollments = relationship("Enrollment", back_populates="student", cascade="all, delete-orphan")
     payments = relationship("Payment", back_populates="student", cascade="all, delete-orphan")
     attendances = relationship("Attendance", back_populates="student", cascade="all, delete-orphan")
+    documents = relationship("StudentDocument", back_populates="student", cascade="all, delete-orphan")
+
+
+class StudentDocument(Base):
+    __tablename__ = "student_documents"
+
+    id = Column(Integer, primary_key=True, index=True)
+    student_id = Column(Integer, ForeignKey("students.id"), nullable=False, index=True)
+    doc_type = Column(String(80), nullable=False, default="Carte d'identité")
+    title = Column(String(160), nullable=False, default="")
+    original_filename = Column(String(255), nullable=False)
+    stored_filename = Column(String(255), nullable=False)
+    content_type = Column(String(120), nullable=False, default="application/octet-stream")
+    file_size = Column(Integer, nullable=False, default=0)
+    uploaded_at = Column(DateTime, default=datetime.utcnow)
+
+    student = relationship("Student", back_populates="documents")
 
 
 class Enrollment(Base):
@@ -135,6 +159,10 @@ class Enrollment(Base):
     discount_reason = Column(String(120), nullable=False, default="")
     sessions_remaining = Column(Integer, nullable=False, default=4)
     status = Column(String(20), nullable=False, default="active")  # 'active', 'frozen', 'completed', 'dropped'
+    academic_result = Column(String(20), nullable=False, default="in_progress")  # 'in_progress', 'graduated', 'failed'
+    final_score = Column(String(30), nullable=False, default="")
+    evaluation_notes = Column(String(255), nullable=False, default="")
+    evaluated_at = Column(DateTime, nullable=True)
     next_due_date = Column(Date, nullable=True)
     enrolled_at = Column(DateTime, default=datetime.utcnow)
 
@@ -190,6 +218,42 @@ class Attendance(Base):
 
     session = relationship("ClassSession", back_populates="attendances")
     student = relationship("Student", back_populates="attendances")
+
+
+class SessionReport(Base):
+    __tablename__ = "session_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+    group_id = Column(Integer, ForeignKey("groups.id"), nullable=False)
+    teacher_id = Column(Integer, ForeignKey("teachers.id"), nullable=False)
+    report_date = Column(Date, nullable=False, default=date.today)
+    topic = Column(String(200), nullable=False)
+    homework = Column(String(255), nullable=False, default="")
+    observations = Column(Text, nullable=False, default="")
+    present_count = Column(Integer, nullable=False, default=0)
+    absent_count = Column(Integer, nullable=False, default=0)
+    late_count = Column(Integer, nullable=False, default=0)
+    status = Column(String(20), nullable=False, default="submitted")  # 'submitted', 'reviewed'
+    admin_note = Column(String(255), nullable=False, default="")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    group = relationship("Group", back_populates="reports")
+    teacher = relationship("Teacher")
+
+
+class UserAccount(Base):
+    __tablename__ = "user_accounts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String(80), nullable=False, unique=True, index=True)
+    password_hash = Column(String(255), nullable=False)
+    role = Column(String(30), nullable=False, default="teacher")  # 'admin', 'reception', 'accounting', 'teacher'
+    display_name = Column(String(140), nullable=False)
+    teacher_id = Column(Integer, ForeignKey("teachers.id"), nullable=True)
+    active = Column(Boolean, nullable=False, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    teacher = relationship("Teacher")
 
 
 class TeacherPayout(Base):

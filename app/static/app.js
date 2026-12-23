@@ -403,6 +403,115 @@ const I18N = {
     toast_expense_saved: "Dépense enregistrée",
     toast_lead_added: "Prospect ajouté",
     toast_settings_saved: "Paramètres sauvegardés !",
+
+    // New features: Teacher Portal, Class Reports, Minor/Parent, Documents, Group Cycle Types, Outcomes, Official FR Paper, Auth
+    nav_teacher_portal: "Espace Enseignant",
+    nav_reports: "Rapports de Séance",
+    toggle_lang_title: "Changer de langue (FR / EN / العربية)",
+    role_teacher: "Enseignant",
+    role_teacher_short: "Professeur",
+    role_teacher_scope: "Mes groupes, liste de mes élèves, pointage des présences, évaluation & rapports de séance",
+    tp_title: "Espace Enseignant — Mes Groupes & Élèves",
+    tp_subtitle: "Gérez vos groupes, vos élèves, les présences et envoyez le rapport de séance à l'administration",
+    tp_select_teacher: "Enseignant :",
+    tp_my_groups: "Mes Groupes Assignés",
+    tp_my_students: "Mes Élèves",
+    tp_send_report: "Envoyer Rapport de Séance",
+    tp_report_history: "Mes Rapports Envoyés",
+    tp_topic_lbl: "Contenu / Chapitre traité *",
+    tp_topic_ph: "Ex: Grammaire B1 — Passé composé & exercices oraux",
+    tp_homework_lbl: "Devoirs / Travail à faire",
+    tp_homework_ph: "Ex: Exercices p.42 + préparation exposé",
+    tp_obs_lbl: "Observations (absences, discipline, niveau)",
+    tp_obs_ph: "Remarques pédagogiques pour l'administration...",
+    btn_submit_report: "Envoyer à l'Administration",
+    toast_report_sent: "Rapport de séance envoyé à l'administration !",
+    reports_title: "Rapports de Séance des Enseignants",
+    reports_sub: "Suivi pédagogique quotidien envoyé par chaque professeur après son cours",
+    col_topic: "Contenu du cours",
+    col_homework: "Devoirs",
+    col_observations: "Observations",
+    status_submitted: "Envoyé",
+    status_reviewed: "Lu & Validé",
+    btn_mark_reviewed: "Valider lecture",
+    toast_report_reviewed: "Rapport marqué comme lu & validé",
+    empty_reports: "Aucun rapport de séance pour le moment.",
+
+    lbl_birth_date: "Date de naissance",
+    lbl_minor_flag: "Élève mineur (-18 ans) : Tél parent obligatoire",
+    lbl_parent_relation: "Lien de parenté",
+    rel_father: "Père",
+    rel_mother: "Mère",
+    rel_guardian: "Tuteur légal",
+    lbl_parent_email: "Email Parent",
+    badge_minor: "Mineur (-18)",
+    badge_adult: "Majeur (+18)",
+    parent_card_title: "Informations Parent / Tuteur Légal",
+    err_minor_parent_req: "Élève mineur (-18 ans) : le nom et le téléphone du parent sont obligatoires.",
+    btn_edit_student: "Modifier Profil",
+    toast_student_updated: "Fiche élève mise à jour !",
+
+    tab_documents: "Documents & Dossier",
+    doc_upload_title: "Ajouter une pièce au dossier (Dynamique)",
+    doc_type_lbl: "Type de document",
+    doc_type_cni: "Carte d'identité (CNI / Passeport)",
+    doc_type_birth: "Extrait de naissance (N° 12)",
+    doc_type_photo: "Photo d'identité",
+    doc_type_parent_auth: "Autorisation parentale (-18 ans)",
+    doc_type_diploma: "Certificat scolaire / Diplôme",
+    doc_type_other: "Autre document",
+    doc_title_lbl: "Libellé personnalisé",
+    doc_title_ph: "Ex: CNI Père / Fiche médicale...",
+    doc_file_lbl: "Fichier (PDF, JPG, PNG...)",
+    btn_upload_doc: "Téléverser Pièce",
+    btn_download: "Ouvrir / Télécharger",
+    btn_delete: "Supprimer",
+    toast_doc_uploaded: "Document ajouté au dossier !",
+    toast_doc_deleted: "Document supprimé",
+    empty_documents: "Aucune pièce justificative téléversée.",
+
+    lbl_duration_type: "Type de cycle / durée",
+    dur_sessions: "Nombre de séances / Cycle",
+    dur_months: "Par Mois",
+    dur_level: "Par Niveau complet",
+    lbl_cycle_count: "Quantité (Séances / Mois / Niveaux)",
+    lbl_sessions_per_cycle: "Séances calculées / Cycle",
+    lbl_price_override: "Tarif personnalisé (DA, optionnel)",
+
+    outcome_in_progress: "En cours",
+    outcome_graduated: "Admis / Diplômé",
+    outcome_failed: "Ajourné (Non validé)",
+    btn_evaluate: "Évaluer (Réussi / Échoué)",
+    modal_evaluate: "Décision Pédagogique — {name}",
+    lbl_academic_result: "Décision de niveau",
+    lbl_final_score: "Note / Score final",
+    lbl_eval_notes: "Appréciation / Motif",
+    btn_save_outcome: "Enregistrer Résultat",
+    toast_outcome_saved: "Décision pédagogique enregistrée !",
+    btn_print_diploma: "Certificat Réussite",
+
+    paper_tab_fr: "Justificatif Officiel (Français — A4)",
+    paper_tab_80: "Ticket Thermique 80mm",
+    btn_print_paper_fr: "Imprimer Justificatif (FR)",
+    paper_fr_title: "ATTESTATION & REÇU DE PAIEMENT OFFICIEL",
+    paper_fr_subtitle: "Document administratif justifiant le règlement des frais de formation / soutien scolaire",
+
+    lbl_teacher_login: "Identifiant connexion prof (optionnel)",
+    lbl_teacher_pass: "Mot de passe initial",
+    users_accounts_title: "Comptes Enseignants & Staff",
+    btn_create_account: "+ Créer Compte",
+    col_username: "Identifiant",
+    modal_login: "Connexion Compte (Admin / Enseignant)",
+    lbl_username: "Nom d'utilisateur *",
+    lbl_password: "Mot de passe *",
+    btn_login: "Se connecter",
+    btn_logout: "Déconnexion",
+    toast_login_ok: "Connecté : {name}",
+    toast_user_created: "Compte utilisateur créé !",
+    reports_admin_title: "Rapports de Séances Enseignants",
+    reports_admin_sub: "Comptes-rendus pédagogiques et présences envoyés par les enseignants après chaque séance",
+    btn_refresh: "Actualiser",
+    col_att_summary: "Présences",
   },
   ar: {
     brand_sub: "اللغات والدعم المدرسي",
@@ -808,29 +917,641 @@ const I18N = {
     toast_expense_saved: "تم تسجيل المصروف",
     toast_lead_added: "تمت إضافة المهتم",
     toast_settings_saved: "تم حفظ الإعدادات!",
+
+    nav_teacher_portal: "فضاء الأستاذ",
+    nav_reports: "تقارير الحصص",
+    toggle_lang_title: "تغيير اللغة (FR / EN / العربية)",
+    role_teacher: "الأستاذ",
+    role_teacher_short: "أستاذ",
+    role_teacher_scope: "أفواجي، قائمة تلاميذي، تسجيل الحضور، التقييم وإرسال تقارير الحصص",
+    tp_title: "فضاء الأستاذ — أفواجي وتلاميذي",
+    tp_subtitle: "تسيير الأفواج والتلاميذ، تسجيل الحضور وإرسال تقرير الحصة للإدارة",
+    tp_select_teacher: "الأستاذ:",
+    tp_my_groups: "الأفواج المسندة إليّ",
+    tp_my_students: "تلاميذي",
+    tp_send_report: "إرسال تقرير الحصة للإدارة",
+    tp_report_history: "سجل تقاريري المرسلة",
+    tp_topic_lbl: "محتوى الحصة / الدرس المنجز *",
+    tp_topic_ph: "مثال: قواعد B1 — الماضي المركب وتمارين شفهية",
+    tp_homework_lbl: "الواجبات المنزلية",
+    tp_homework_ph: "مثال: تمارين ص 42 + تحضير عرض",
+    tp_obs_lbl: "ملاحظات (الغياب، الانضباط، المستوى)",
+    tp_obs_ph: "ملاحظات بيداغوجية موجهة للإدارة...",
+    btn_submit_report: "إرسال التقرير للإدارة",
+    toast_report_sent: "تم إرسال تقرير الحصة إلى الإدارة!",
+    reports_title: "تقارير الحصص المرسلة من الأساتذة",
+    reports_sub: "المتابعة البيداغوجية اليومية المرسلة بعد كل حصة دراسية",
+    col_topic: "محتوى الدرس",
+    col_homework: "الواجبات",
+    col_observations: "الملاحظات",
+    status_submitted: "مُرسل",
+    status_reviewed: "تم الاطلاع",
+    btn_mark_reviewed: "تأكيد الاطلاع",
+    toast_report_reviewed: "تم تأكيد الاطلاع على التقرير",
+    empty_reports: "لا توجد تقارير حصص مسجلة حالياً.",
+
+    lbl_birth_date: "تاريخ الميلاد",
+    lbl_minor_flag: "تلميذ قاصر (أقل من 18 سنة): هاتف الولي إجباري",
+    lbl_parent_relation: "صلة القرابة",
+    rel_father: "الأب",
+    rel_mother: "الأم",
+    rel_guardian: "الولي الشرعي",
+    lbl_parent_email: "بريد الولي",
+    badge_minor: "قاصر (-18)",
+    badge_adult: "بالغ (+18)",
+    parent_card_title: "معلومات الولي / الوصي الشرعي",
+    err_minor_parent_req: "التلميذ أقل من 18 سنة: اسم ورقم هاتف الولي إجباريان.",
+    btn_edit_student: "تعديل الملف",
+    toast_student_updated: "تم تحديث ملف التلميذ!",
+
+    tab_documents: "الوثائق والملف الإداري",
+    doc_upload_title: "إضافة وثيقة إلى الملف (ديناميكي)",
+    doc_type_lbl: "نوع الوثيقة",
+    doc_type_cni: "بطاقة التعريف / جواز السفر",
+    doc_type_birth: "شهادة الميلاد",
+    doc_type_photo: "صورة شمسية",
+    doc_type_parent_auth: "ترخيص أبوي (-18 سنة)",
+    doc_type_diploma: "شهادة مدرسية / دبلوم",
+    doc_type_other: "وثيقة أخرى",
+    doc_title_lbl: "تسمية مخصصة",
+    doc_title_ph: "مثال: بطاقة تعريف الأب / شهادة طبية...",
+    doc_file_lbl: "الملف (PDF, JPG, PNG...)",
+    btn_upload_doc: "رفع الوثيقة",
+    btn_download: "معاينة / تحميل",
+    btn_delete: "حذف",
+    toast_doc_uploaded: "تمت إضافة الوثيقة للملف!",
+    toast_doc_deleted: "تم حذف الوثيقة",
+    empty_documents: "لا توجد وثائق مرفوعة في هذا الملف.",
+
+    lbl_duration_type: "نوع المدة / الدورة",
+    dur_sessions: "عدد الحصص / الدورة",
+    dur_months: "بالأشهر",
+    dur_level: "بالمستوى الكامل",
+    lbl_cycle_count: "الكمية (حصص / أشهر / مستويات)",
+    lbl_sessions_per_cycle: "الحصص المحسوبة / الدورة",
+    lbl_price_override: "تسعيرة مخصصة (دج، اختياري)",
+
+    outcome_in_progress: "يدرس حالياً",
+    outcome_graduated: "ناجح / متخرج",
+    outcome_failed: "راسب / مؤجل",
+    btn_evaluate: "تقييم (ناجح / راسب)",
+    modal_evaluate: "القرار البيداغوجي — {name}",
+    lbl_academic_result: "نتيجة المستوى",
+    lbl_final_score: "العلامة / المعدل النهائي",
+    lbl_eval_notes: "التقدير / الملاحظات",
+    btn_save_outcome: "حفظ النتيجة",
+    toast_outcome_saved: "تم حفظ القرار البيداغوجي!",
+    btn_print_diploma: "شهادة النجاح",
+
+    paper_tab_fr: "وثيقة الدفع الرسمية (بالفرنسية — A4)",
+    paper_tab_80: "وصل حراري 80 مم",
+    btn_print_paper_fr: "طباعة الوثيقة الرسمية (FR)",
+    paper_fr_title: "ATTESTATION & REÇU DE PAIEMENT OFFICIEL",
+    paper_fr_subtitle: "وثيقة رسمية بالفرنسية تثبت تسديد مستحقات التسجيل والدراسة",
+
+    lbl_teacher_login: "اسم مستخدم الأستاذ (اختياري)",
+    lbl_teacher_pass: "كلمة المرور الأولية",
+    users_accounts_title: "حسابات الأساتذة والطاقم",
+    btn_create_account: "+ إنشاء حساب",
+    col_username: "اسم المستخدم",
+    modal_login: "تسجيل الدخول (الإدارة / الأستاذ)",
+    lbl_username: "اسم المستخدم *",
+    lbl_password: "كلمة المرور *",
+    btn_login: "دخول",
+    btn_logout: "تسجيل الخروج",
+    toast_login_ok: "تم الدخول: {name}",
+    toast_user_created: "تم إنشاء الحساب بنجاح!",
+    reports_admin_title: "تقارير الحصص المرسلة من الأساتذة",
+    reports_admin_sub: "التقارير البيداغوجية اليومية وحصيلة الحضور المرسلة بعد كل حصة",
+    btn_refresh: "تحديث",
+    col_att_summary: "الحضور",
+  },
+  en: {
+    brand_sub: "Languages & Academic Support",
+    currency_tag: "Currency: DZD (DA)",
+    toggle_sidebar: "Collapse / Expand sidebar",
+    toggle_lang_title: "Switch language (FR / EN / العربية)",
+    notifications_title: "Notifications",
+    global_search_placeholder: "Search student, teacher, group... (/)",
+    nav_grp_overview: "Overview",
+    nav_grp_academic: "Academics & Classes",
+    nav_grp_finance: "Finance & Admissions",
+    nav_grp_admin: "Administration",
+    nav_dashboard: "Dashboard",
+    nav_students: "Students & Enrollments",
+    nav_groups: "Groups & Timetable",
+    nav_checkin: "Attendance & QR Scan",
+    nav_teachers: "Teachers",
+    nav_programs: "Levels & Programs",
+    nav_finance: "Finance & Cashbox",
+    nav_leads: "Leads & Level Tests",
+    nav_settings: "Institute Settings",
+    nav_teacher_portal: "Teacher Portal",
+    nav_reports: "Class Reports",
+    btn_new_student: "+ New Student",
+    btn_view_all: "View all",
+    btn_manage_schedule: "Manage schedule",
+    btn_back: "Back",
+
+    role_director: "General Management",
+    role_director_short: "Admin",
+    role_reception: "Front Desk & Admissions",
+    role_reception_short: "Reception",
+    role_accounting: "Accounting",
+    role_accounting_short: "Accounting",
+    role_teacher: "Teacher",
+    role_teacher_short: "Teacher",
+    role_director_scope: "Full access: Cashbox, Payroll, Settings, Students, Groups, Reports",
+    role_reception_scope: "Enrollments, QR Check-in, Installments, Receipts, Leads",
+    role_accounting_scope: "Net Cashbox, Expenses, Unpaid Balances, Teacher Settlements",
+    role_teacher_scope: "My classes, my students, daily attendance, grades & session reports",
+    switch_role_head: "Switch Account / Role",
+
+    kpi_net_cashbox: "Current Cashbox Balance",
+    kpi_net_sub: "Net available balance",
+    kpi_total_rev: "Total Revenue",
+    kpi_today_sub: "Today: {today} • Month: {month}",
+    kpi_expenses: "Total Expenses",
+    kpi_expenses_sub: "This month: {month}",
+    kpi_unpaid: "Outstanding Receivables",
+    kpi_unpaid_sub: "{count} pending installment(s)",
+    kpi_teacher_due: "Teacher Payables",
+    kpi_teachers_sub: "{count} active teachers",
+    kpi_students_groups: "Students & Enrollments",
+    kpi_students_val: "{total} students • {enr} enrolls",
+    kpi_students_sub: "{groups} groups • Attendance {att}%",
+    kpi_attendance_rate: "Attendance Rate",
+    kpi_att_sub: "{total} check-ins recorded",
+    dash_chart_title: "Cash Flow & Financial Analytics (7 days)",
+    dash_chart_sub: "Monthly revenue, expenses and daily net cash flow in DZD",
+    chart_revenue: "Revenue",
+    chart_expenses: "Expenses",
+    fin_net_month: "Monthly Net Flow",
+    dash_methods_title: "Payment Method Breakdown",
+    dash_payroll_debt_head: "Payroll & Collection Indicators",
+    fin_payroll_ratio: "Teacher payroll settled",
+    fin_collection_ratio: "Student collection rate",
+    dash_tx_title: "Recent Financial Transactions",
+    dash_tx_sub: "Student receipts, teacher payouts, and cashbox expenses",
+    dash_unpaid_title: "Unpaid Installments",
+    dash_recent_payments: "Latest Collected Receipts",
+    dash_schedule_title: "Active Groups & Timetable",
+    col_tx_id: "Tx ID",
+    col_tx_party: "Student / Teacher",
+    col_tx_type: "Type",
+    col_installment_info: "Installment",
+    tx_tuition: "Tuition",
+    tx_registration: "Registration",
+    tx_book: "Book",
+    tx_teacher_payout: "Teacher Pay",
+    tx_expense: "Expense",
+    tx_completed: "Completed",
+    tx_pending: "Pending",
+    btn_receipt_short: "Receipt",
+
+    students_title: "Student Directory (Languages & Tutoring)",
+    students_count_sub: "{count} student(s) shown",
+    students_search_placeholder: "Search name, ID, phone...",
+    filter_all_tracks: "All tracks",
+    filter_all_balances: "All balances",
+    filter_unpaid_only: "Unpaid only",
+    filter_paid_only: "Settled",
+    sort_recent: "Most recent",
+    sort_name: "Name (A-Z)",
+    sort_debt: "Balance due",
+    btn_profile: "Profile",
+    btn_qr_badge: "QR Badge",
+    btn_attestation: "Certificate",
+    btn_add_group: "+ Group",
+    btn_pay: "Pay",
+    status_uptodate: "Paid",
+    remaining_prefix: "Due {amount}",
+    no_group: "No group",
+    sessions_count_short: "{count} sessions",
+    tab_overview: "Overview & Parent",
+    tab_enrollments: "Enrollments & Results",
+    tab_payments: "Payments & Receipts",
+    tab_attendance: "Attendance History",
+    tab_documents: "Documents & Files",
+    page_info: "Page {page} / {total}",
+    btn_prev: "Previous",
+    btn_next: "Next",
+
+    timetable_title: "Weekly Timetable (Saturday → Friday)",
+    timetable_subtitle: "Algerian school week — rooms, teachers & occupancy",
+    timetable_empty_day: "No classes",
+    groups_title: "Groups & Schedules",
+    btn_new_group: "+ New Group",
+    rooms_title: "Classrooms",
+    btn_new_room: "+ Room",
+    room_seats: "{count} seats",
+
+    checkin_title: "Access Control & QR Check-In",
+    checkin_help: "Scan student QR card or enter student ID / name (e.g. DZ-2026-0001).",
+    checkin_placeholder: "DZ-2026-0001 or name...",
+    checkin_auto_group: "Auto group (active enrollment)",
+    btn_checkin: "Record Check-In",
+    checkin_recent: "Recent Check-Ins",
+    rollcall_title: "Quick Roll-Call by Group",
+    rollcall_sub: "Present, Absent, Late or Excused in 1 click",
+    att_history_title: "Attendance Log",
+    filter_all_statuses: "All statuses",
+    att_present: "Present",
+    att_absent: "Absent",
+    att_late: "Late",
+    att_excused: "Excused",
+    checkin_sessions_left: "Sessions left:",
+    checkin_notify_wa: "Notify Parent (WhatsApp)",
+    toast_already_checked: "Already checked in today",
+    toast_checkin_saved: "Check-in saved!",
+    toast_att_marked: "Attendance status updated",
+
+    teachers_dir_title: "Teaching Staff & Payroll",
+    teachers_dir_sub: "Click a teacher to view schedule, students, and payment history",
+    teachers_search_placeholder: "Search teacher or subject...",
+    btn_new_teacher: "+ New Teacher",
+    btn_settle: "Settle",
+    payout_pct: "{rate}% of tuition",
+    payout_session: "{amount} / session",
+    payout_hour: "{amount} / hour",
+    payout_fixed: "Fixed {amount}",
+    tab_t_groups: "Groups & Schedule",
+    tab_t_sessions: "Completed Sessions",
+    tab_t_payouts: "Payout History",
+
+    programs_page_title: "Levels, Languages & Programs",
+    programs_page_sub: "CEFR Languages, Academic Tutoring (BEM / BAC) and Training",
+    btn_new_program: "+ Program",
+    bm_monthly: "Monthly (4 sessions)",
+    bm_package: "Session Pack",
+    bm_module: "Full Level / Module",
+
+    ftab_payroll: "Teacher Payroll",
+    ftab_transactions: "Receipts & Income",
+    ftab_unpaid: "Unpaid & Reminders",
+    ftab_expenses: "Expenses",
+    btn_new_expense: "+ Expense",
+    btn_receipt_80: "Payment Paper",
+    fin_monthly_rev: "Monthly Revenue",
+    fin_monthly_exp: "Monthly Expenses",
+
+    leads_title: "Leads CRM & Placement Tests",
+    leads_sub: "Track inquiries (Facebook, Instagram, WhatsApp) through enrollment",
+    btn_new_lead: "+ New Lead",
+    btn_level_test: "Level Test",
+    btn_convert_student: "Convert Student",
+    lead_converted: "Converted",
+    lead_status_new: "New",
+    lead_status_test_scheduled: "Test Scheduled",
+    lead_status_trial_done: "Trial Done",
+    lead_status_converted: "Converted",
+    lead_status_lost: "Lost",
+
+    settings_title: "Institute Settings (Algeria)",
+    stab_institute: "Institute & Legal Info",
+    stab_academic: "Language & Billing",
+    stab_roles: "Users & Teacher Accounts",
+    set_name_fr: "Institute Name (FR)",
+    set_name_ar: "Institute Name (AR)",
+    set_wilaya: "Wilaya (58 Wilayas)",
+    set_commune: "Commune",
+    set_address: "Street Address",
+    set_phone: "Phone",
+    set_email: "Email",
+    set_reg_fee: "Default Registration Fee (DA)",
+    set_rc: "Commercial Register (RC)",
+    set_nif: "Tax ID (NIF)",
+    set_agrement: "License / Agrément N°",
+    btn_save_settings: "Save Settings",
+    set_lang_pref_title: "Interface Language",
+    set_lang_pref_desc: "Switch instantly between French (LTR), English (LTR), and Arabic (RTL) across the whole app.",
+    btn_switch_lang_now: "Switch Language (FR / EN / العربية)",
+    set_currency_title: "Currency & DZ Billing",
+    set_currency_desc: "Official currency: Algerian Dinar (DZD / DA). Supported methods: Cash, BaridiMob, CIB/Edahabia & CCP.",
+
+    col_code: "Code",
+    col_matricule: "Student ID",
+    col_student: "Student",
+    col_group: "Group",
+    col_groups: "Active Groups",
+    col_program: "Program",
+    col_category: "Category",
+    col_level: "Level",
+    col_billing_mode: "Billing Mode",
+    col_teacher: "Teacher",
+    col_room: "Room",
+    col_room_capacity: "Capacity",
+    col_equipment: "Equipment",
+    col_schedule: "Schedule",
+    col_capacity: "Enrolled",
+    col_price: "Price (DA)",
+    col_remaining: "Due (DA)",
+    col_paid: "Paid (DA)",
+    col_balance: "Balance (DA)",
+    col_track: "Track / Level",
+    col_phone: "Parent / Phone",
+    col_specialty: "Specialty",
+    col_payout_model: "Pay Model",
+    col_group_revenue: "Group Revenue",
+    col_sessions: "Sessions",
+    col_earned: "Earned",
+    col_already_paid: "Paid Out",
+    col_balance_due: "Balance Due",
+    col_receipt_no: "Receipt N°",
+    col_amount: "Amount (DA)",
+    col_method: "Method",
+    col_label: "Label",
+    col_date: "Date",
+    col_name: "Name",
+    col_telephone: "Phone",
+    col_source: "Source",
+    col_interest: "Interest",
+    col_status: "Status",
+    col_score_level: "Score / Level",
+    col_actions: "Actions",
+    col_role: "Role",
+    col_scope: "Access Scope",
+    status_active: "Active",
+
+    track_langues: "Languages",
+    track_soutien: "Tutoring",
+    track_both: "Languages + Tutoring",
+    track_formation: "Training",
+
+    method_cash: "Cash",
+    method_cash_full: "Cash (Desk)",
+    method_baridimob: "BaridiMob",
+    method_cib: "CIB / Edahabia",
+    method_ccp: "CCP / Transfer",
+
+    btn_collect: "Collect",
+    btn_collect_amount: "Collect {amount}",
+    btn_whatsapp: "WhatsApp",
+    empty_unpaid: "No pending balances.",
+    empty_payments: "No payments recorded.",
+    empty_groups: "No groups configured.",
+    empty_students: "No students found.",
+    empty_attendance: "No attendance records.",
+    empty_teachers: "No teachers found.",
+    empty_programs: "No programs found.",
+    empty_rooms: "No rooms configured.",
+    empty_expenses: "No expenses recorded.",
+    empty_leads: "No leads found.",
+    empty_search: "No results.",
+    wa_reminder_msg: "Hello {name}, reminder from {school}: {amount} remaining for group {group}. Thank you.",
+    wa_checkin_msg: "Hello, {name} checked in for class ({group}) today.",
+
+    modal_new_student: "New Student (Languages & Tutoring)",
+    modal_enroll: "Enroll Student in Group",
+    modal_payment: "Collect Payment / Installment (DZD)",
+    modal_qr_badge: "QR Student Card — {name}",
+    modal_attestation: "Enrollment Certificate — {name}",
+    modal_receipt: "Payment Receipt & Paper — {receipt}",
+    modal_payout: "Settle Teacher Pay — {name}",
+    modal_lead_test: "Record Placement Test",
+    modal_new_group: "Create Group (Conflict Check)",
+    modal_new_program: "New Program",
+    modal_new_room: "New Room",
+    modal_new_teacher: "New Teacher",
+    modal_new_expense: "Record Expense",
+    modal_new_lead: "New Lead",
+    lbl_fullname_fr: "Full Name (Latin) *",
+    lbl_fullname_ar: "Full Name (Arabic)",
+    lbl_track: "Track",
+    opt_track_langues: "Language School",
+    opt_track_soutien: "Academic Tutoring",
+    opt_track_both: "Languages + Tutoring",
+    opt_cat_formation: "Pro Training",
+    lbl_school_level: "School Level / Status",
+    lbl_cefr_level: "Language Level (CEFR)",
+    lbl_student_phone: "Student Phone",
+    lbl_parent_name: "Parent / Guardian Name",
+    lbl_parent_phone: "Parent Phone (WhatsApp)",
+    lbl_wilaya: "Wilaya",
+    lbl_commune: "Commune",
+    btn_create_student_qr: "Create Student + QR ID",
+    lbl_group_req: "Group *",
+    lbl_discount: "Discount / Sibling (DA)",
+    lbl_discount_reason: "Discount reason",
+    ph_discount_reason: "Sibling discount, bundle...",
+    btn_validate_enroll: "Confirm Enrollment",
+    lbl_pay_type: "Type",
+    opt_pay_tuition: "Tuition / Installment",
+    opt_pay_reg: "Registration Fee",
+    opt_pay_book: "Book / Materials",
+    lbl_amount_req: "Amount (DA) *",
+    lbl_pay_method: "Payment Method",
+    lbl_pay_ref: "Reference (BaridiMob/CIB)",
+    lbl_pay_period: "Description / Period",
+    val_default_period: "Monthly / Installment",
+    btn_collect_receipt: "Collect & Generate Paper",
+    lbl_period: "Period",
+    val_default_payout_period: "December 2026 Settlement",
+    lbl_amount_paid: "Amount Paid (DA)",
+    lbl_notes: "Notes",
+    btn_confirm_payout: "Confirm Teacher Payout",
+    lbl_test_score: "Test Score",
+    lbl_rec_level: "Recommended Level",
+    btn_update: "Update",
+    lbl_group_code: "Group Code *",
+    lbl_group_name: "Group Name *",
+    lbl_days: "Days",
+    lbl_start_time: "Start",
+    lbl_end_time: "End",
+    lbl_max_cap: "Max Capacity",
+    btn_create_group: "Create Group",
+    lbl_level_track: "Level / Track",
+    lbl_prog_name_fr: "Program Name (FR/EN)",
+    lbl_prog_name_ar: "Program Name (AR)",
+    lbl_default_price: "Default Price (DA)",
+    lbl_sessions_cycle: "Sessions / Cycle",
+    btn_save_program: "Save Program",
+    lbl_room_name: "Room Name",
+    lbl_capacity: "Capacity",
+    lbl_equipment: "Equipment",
+    val_default_equipment: "Whiteboard, AC",
+    btn_add_room: "Add Room",
+    lbl_fullname: "Full Name",
+    lbl_payout_model: "Pay Model",
+    opt_model_pct: "Revenue Percentage (%)",
+    opt_model_session: "Per Session (DA)",
+    opt_model_hour: "Per Hour (DA)",
+    opt_model_fixed: "Fixed Monthly Salary (DA)",
+    lbl_rate: "Rate (% or DA)",
+    btn_add_teacher: "Add Teacher",
+    opt_exp_supplies: "Supplies / Printing",
+    opt_exp_rent: "Rent",
+    opt_exp_bills: "Utilities / Internet",
+    opt_exp_ads: "Social Media Ads",
+    opt_exp_other: "Other",
+    btn_save_expense: "Save Expense",
+    opt_src_visit: "Walk-in",
+    lbl_interested_in: "Interested in",
+    btn_add_lead: "Add Lead",
+    btn_print_card: "Print Student Card",
+    btn_print_receipt: "Print 80mm Ticket",
+    btn_print_attestation: "Print Certificate",
+    receipt_no_lbl: "RECEIPT N°:",
+    receipt_date_lbl: "Date:",
+    receipt_student_lbl: "Student:",
+    receipt_obj_lbl: "Item:",
+    receipt_mode_lbl: "Method:",
+    receipt_paid_lbl: "AMOUNT PAID:",
+    receipt_rem_lbl: "Balance due:",
+    receipt_thanks: "Thank you for your trust — Merci pour votre confiance",
+    att_doc_title: "ENROLLMENT & LEVEL CERTIFICATE — ATTESTATION",
+    att_certify: "The administration certifies that the learner:",
+    att_matricule: "Student ID:",
+    att_track: "Track:",
+    att_level: "Academic / Language Level:",
+    att_wilaya: "Wilaya / Commune:",
+    att_enrolled_in: "Is officially enrolled in the following group(s):",
+    att_delivered: "Issued for administrative purposes.",
+    att_stamp: "Administration Signature & Stamp",
+    notif_unpaid: "{count} unpaid installment(s) ({amount})",
+    notif_teachers: "Teacher payables remaining: {amount}",
+    notif_leads: "{count} lead(s) awaiting placement/enrollment",
+    notif_none: "No urgent alerts.",
+    toast_student_created: "Student created: {matricule}",
+    toast_enroll_saved: "Enrollment saved!",
+    toast_receipt_paid: "Receipt {receipt} collected",
+    toast_payout_saved: "Teacher payout recorded",
+    toast_lead_updated: "Lead updated",
+    toast_lead_converted: "Converted to student: {matricule}",
+    toast_group_created: "Group created with no conflicts!",
+    toast_program_added: "Program added",
+    toast_room_added: "Room added",
+    toast_teacher_added: "Teacher added",
+    toast_expense_saved: "Expense saved",
+    toast_lead_added: "Lead added",
+    toast_settings_saved: "Settings saved!",
+
+    tp_title: "Teacher Portal — My Groups & Students",
+    tp_subtitle: "Manage your classes, view enrolled students, take attendance & send class reports to administration",
+    tp_select_teacher: "Teacher:",
+    tp_my_groups: "My Assigned Classes",
+    tp_my_students: "My Students",
+    tp_send_report: "Send Class Report",
+    tp_report_history: "Submitted Reports",
+    tp_topic_lbl: "Lesson Topic / Chapter Covered *",
+    tp_topic_ph: "e.g., B1 Grammar — Past tense & oral practice",
+    tp_homework_lbl: "Homework / Assignment",
+    tp_homework_ph: "e.g., Workbook p.42 + presentation prep",
+    tp_obs_lbl: "Observations (attendance, discipline, progress)",
+    tp_obs_ph: "Pedagogical notes for administration...",
+    btn_submit_report: "Send Report to Admin",
+    toast_report_sent: "Class report sent to administration!",
+    reports_title: "Teacher Class Reports",
+    reports_sub: "Daily class summaries sent by teachers after each session",
+    col_topic: "Topic Covered",
+    col_homework: "Homework",
+    col_observations: "Observations",
+    status_submitted: "Submitted",
+    status_reviewed: "Reviewed",
+    btn_mark_reviewed: "Mark Reviewed",
+    toast_report_reviewed: "Report marked as reviewed",
+    empty_reports: "No class reports submitted yet.",
+
+    lbl_birth_date: "Date of Birth",
+    lbl_minor_flag: "Minor student (-18 yrs): Parent phone required",
+    lbl_parent_relation: "Relationship",
+    rel_father: "Father",
+    rel_mother: "Mother",
+    rel_guardian: "Legal Guardian",
+    lbl_parent_email: "Parent Email",
+    badge_minor: "Minor (-18)",
+    badge_adult: "Adult (18+)",
+    parent_card_title: "Parent / Legal Guardian Info",
+    err_minor_parent_req: "Student is under 18: Parent name and phone number are required.",
+    btn_edit_student: "Edit Profile",
+    toast_student_updated: "Student profile updated!",
+
+    doc_upload_title: "Upload Document to Student File (Dynamic)",
+    doc_type_lbl: "Document Type",
+    doc_type_cni: "ID Card (CNI / Passport)",
+    doc_type_birth: "Birth Certificate",
+    doc_type_photo: "Passport Photo",
+    doc_type_parent_auth: "Parental Authorization (-18)",
+    doc_type_diploma: "School Certificate / Diploma",
+    doc_type_other: "Other Paper",
+    doc_title_lbl: "Custom Label",
+    doc_title_ph: "e.g., Father ID / Medical note...",
+    doc_file_lbl: "File (PDF, JPG, PNG...)",
+    btn_upload_doc: "Upload Document",
+    btn_download: "Open / Download",
+    btn_delete: "Delete",
+    toast_doc_uploaded: "Document uploaded!",
+    toast_doc_deleted: "Document deleted",
+    empty_documents: "No documents uploaded yet.",
+
+    lbl_duration_type: "Cycle / Duration Format",
+    dur_sessions: "Number of Séances / Cycle",
+    dur_months: "By Months",
+    dur_level: "By Full Level",
+    lbl_cycle_count: "Quantity (Séances / Months / Levels)",
+    lbl_sessions_per_cycle: "Calculated Sessions / Cycle",
+    lbl_price_override: "Custom Price (DA, optional)",
+
+    outcome_in_progress: "In Progress",
+    outcome_graduated: "Passed / Graduated",
+    outcome_failed: "Failed / Repeat",
+    btn_evaluate: "Evaluate (Pass / Fail)",
+    modal_evaluate: "Academic Result — {name}",
+    lbl_academic_result: "Level Outcome",
+    lbl_final_score: "Final Grade / Score",
+    lbl_eval_notes: "Evaluation Notes",
+    btn_save_outcome: "Save Result",
+    toast_outcome_saved: "Academic result saved!",
+    btn_print_diploma: "Success Certificate",
+
+    paper_tab_fr: "Official Paper (French — A4)",
+    paper_tab_80: "80mm Thermal Ticket",
+    btn_print_paper_fr: "Print French Official Paper",
+    paper_fr_title: "ATTESTATION & REÇU DE PAIEMENT OFFICIEL",
+    paper_fr_subtitle: "Official French payment certificate for school & language tuition fees",
+
+    lbl_teacher_login: "Teacher Login Username (optional)",
+    lbl_teacher_pass: "Initial Password",
+    users_accounts_title: "Teacher & Staff User Accounts",
+    btn_create_account: "+ Create Account",
+    col_username: "Username",
+    modal_login: "Account Sign In (Admin / Teacher)",
+    lbl_username: "Username *",
+    lbl_password: "Password *",
+    btn_login: "Sign In",
+    btn_logout: "Log Out",
+    toast_login_ok: "Signed in as {name}",
+    toast_user_created: "User account created!",
+    reports_admin_title: "Teacher Class Reports",
+    reports_admin_sub: "Daily class summaries & attendance reports sent by teachers after each session",
+    btn_refresh: "Refresh",
+    col_att_summary: "Attendance",
   },
 };
 
 const WEEK_DAYS = [
-  { key: "sam", fr: "Samedi", ar: "السبت", tokens: ["sam", "samedi", "السبت"] },
-  { key: "dim", fr: "Dimanche", ar: "الأحد", tokens: ["dim", "dimanche", "الأحد"] },
-  { key: "lun", fr: "Lundi", ar: "الإثنين", tokens: ["lun", "lundi", "الإثنين"] },
-  { key: "mar", fr: "Mardi", ar: "الثلاثاء", tokens: ["mar", "mardi", "الثلاثاء"] },
-  { key: "mer", fr: "Mercredi", ar: "الأربعاء", tokens: ["mer", "mercredi", "الأربعاء"] },
-  { key: "jeu", fr: "Jeudi", ar: "الخميس", tokens: ["jeu", "jeudi", "الخميس"] },
-  { key: "ven", fr: "Vendredi", ar: "الجمعة", tokens: ["ven", "vendredi", "الجمعة"] },
+  { key: "sam", fr: "Samedi", en: "Saturday", ar: "السبت", tokens: ["sam", "samedi", "sat", "saturday", "السبت"] },
+  { key: "dim", fr: "Dimanche", en: "Sunday", ar: "الأحد", tokens: ["dim", "dimanche", "sun", "sunday", "الأحد"] },
+  { key: "lun", fr: "Lundi", en: "Monday", ar: "الإثنين", tokens: ["lun", "lundi", "mon", "monday", "الإثنين"] },
+  { key: "mar", fr: "Mardi", en: "Tuesday", ar: "الثلاثاء", tokens: ["mar", "mardi", "tue", "tuesday", "الثلاثاء"] },
+  { key: "mer", fr: "Mercredi", en: "Wednesday", ar: "الأربعاء", tokens: ["mer", "mercredi", "wed", "wednesday", "الأربعاء"] },
+  { key: "jeu", fr: "Jeudi", en: "Thursday", ar: "الخميس", tokens: ["jeu", "jeudi", "thu", "thursday", "الخميس"] },
+  { key: "ven", fr: "Vendredi", en: "Friday", ar: "الجمعة", tokens: ["ven", "vendredi", "fri", "friday", "الجمعة"] },
 ];
 
 const ROLES = [
-  { id: "director", initials: "DR", nameFr: "Direction", nameAr: "الإدارة", labelKey: "role_director_short", roleKey: "role_director" },
-  { id: "reception", initials: "RC", nameFr: "Samira (Accueil)", nameAr: "سميرة (الاستقبال)", labelKey: "role_reception_short", roleKey: "role_reception" },
-  { id: "accounting", initials: "CP", nameFr: "Comptabilité", nameAr: "المحاسبة", labelKey: "role_accounting_short", roleKey: "role_accounting" },
+  { id: "director", initials: "DR", nameFr: "Direction", nameEn: "Management", nameAr: "الإدارة", labelKey: "role_director_short", roleKey: "role_director" },
+  { id: "reception", initials: "RC", nameFr: "Samira (Accueil)", nameEn: "Samira (Front Desk)", nameAr: "سميرة (الاستقبال)", labelKey: "role_reception_short", roleKey: "role_reception" },
+  { id: "accounting", initials: "CP", nameFr: "Comptabilité", nameEn: "Accounting", nameAr: "المحاسبة", labelKey: "role_accounting_short", roleKey: "role_accounting" },
+  { id: "teacher", initials: "PR", nameFr: "Espace Enseignant", nameEn: "Teacher Portal", nameAr: "فضاء الأستاذ", labelKey: "role_teacher_short", roleKey: "role_teacher" },
 ];
 
 const state = {
   lang: "fr",
   view: "dashboard",
   role: "director",
+  authToken: localStorage.getItem("madrassati_token") || "",
+  authUser: null,
   settings: null,
   dashboardData: null,
   wilayas: [],
@@ -842,6 +1563,10 @@ const state = {
   payments: [],
   expenses: [],
   leads: [],
+  reports: [],
+  users: [],
+  teacherWorkspace: null,
+  selectedTeacherId: null,
   attendanceData: null,
   activeStudentProfile: null,
   activeTeacherProfile: null,
@@ -963,8 +1688,12 @@ function showToast(msg, isError = false) {
 
 async function api(path, opts = {}) {
   const headers = { ...(opts.headers || {}) };
-  if (opts.body && !headers["Content-Type"]) {
+  const isFormData = typeof FormData !== "undefined" && opts.body instanceof FormData;
+  if (opts.body && !isFormData && !headers["Content-Type"]) {
     headers["Content-Type"] = "application/json";
+  }
+  if (state.authToken && !headers["Authorization"]) {
+    headers["Authorization"] = `Bearer ${state.authToken}`;
   }
   const res = await fetch(path, { ...opts, headers });
   if (!res.ok) {
@@ -979,17 +1708,53 @@ async function api(path, opts = {}) {
 }
 
 function applyRoleUI() {
+  const user = state.authUser;
+  if (user) {
+    state.role = user.role === "admin" ? "director" : user.role;
+    if (user.teacher_id) state.selectedTeacherId = user.teacher_id;
+  }
   const r = ROLES.find((x) => x.id === state.role) || ROLES[0];
-  document.getElementById("sidebarUserAvatar").textContent = r.initials;
-  document.getElementById("sidebarUserName").textContent = state.lang === "ar" ? r.nameAr : r.nameFr;
+  const displayName = user
+    ? user.display_name
+    : state.lang === "ar"
+      ? r.nameAr
+      : state.lang === "en"
+        ? r.nameEn
+        : r.nameFr;
+  const init = initials(displayName) || r.initials;
+  document.getElementById("sidebarUserAvatar").textContent = init;
+  document.getElementById("sidebarUserName").textContent = displayName;
   document.getElementById("sidebarUserRole").textContent = t(r.roleKey);
-  document.getElementById("topUserAvatar").textContent = r.initials;
-  document.getElementById("topUserRoleLabel").textContent = t(r.labelKey);
+  document.getElementById("topUserAvatar").textContent = init;
+  document.getElementById("topUserRoleLabel").textContent = user ? user.display_name.split(" ")[0] : t(r.labelKey);
+
+  const isTeacherOnly = state.role === "teacher";
+  const teacherAllowed = new Set(["teacher-portal", "checkin", "groups"]);
+  document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+    btn.style.display = isTeacherOnly && !teacherAllowed.has(btn.dataset.view) ? "none" : "";
+  });
 }
+
+window.switchLanguage = function (lang) {
+  if (!["fr", "en", "ar"].includes(lang)) return;
+  state.lang = lang;
+  applyLanguage();
+  renderActiveViewFromCache();
+};
+
+window.cycleLanguage = function () {
+  const order = ["fr", "en", "ar"];
+  const next = order[(order.indexOf(state.lang) + 1) % order.length];
+  switchLanguage(next);
+};
 
 function applyLanguage() {
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+
+  document.querySelectorAll(".lang-seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.lang === state.lang);
+  });
 
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.getAttribute("data-i18n"));
@@ -1012,10 +1777,6 @@ function applyLanguage() {
     document.getElementById("sidebarSchoolName").textContent = schoolTitle;
     document.getElementById("breadcrumbRoot").textContent = schoolTitle;
   }
-  const langLabel = document.getElementById("langToggleLabel");
-  if (langLabel) {
-    langLabel.textContent = state.lang === "ar" ? "العربية / FR" : "FR / العربية";
-  }
   applyRoleUI();
 }
 
@@ -1027,6 +1788,8 @@ function renderActiveViewFromCache() {
   if (state.view === "checkin" && state.attendanceData) return renderCheckinView();
   if (state.view === "teachers" && state.teachers.length) return renderTeachersDirectory();
   if (state.view === "teacher-profile" && state.activeTeacherProfile) return renderTeacherProfile(state.activeTeacherProfile);
+  if (state.view === "teacher-portal" && state.teacherWorkspace) return renderTeacherPortal();
+  if (state.view === "reports" && state.reports) return renderReportsView();
   if (state.view === "programs" && state.programs.length) return renderProgramsTable();
   if (state.view === "finance" && state.teachers.length) return renderFinanceView();
   if (state.view === "leads" && state.leads.length) return renderLeadsTable();
@@ -1053,6 +1816,8 @@ async function refreshCurrentView() {
     if (state.view === "groups") await loadGroupsView();
     if (state.view === "checkin") await loadCheckinView();
     if (state.view === "teachers") await loadTeachersDirectory();
+    if (state.view === "teacher-portal") await loadTeacherPortal();
+    if (state.view === "reports") await loadReportsView();
     if (state.view === "programs") await loadProgramsView();
     if (state.view === "finance") await loadFinance();
     if (state.view === "leads") await loadLeads();
@@ -1067,6 +1832,22 @@ async function loadBootstrap() {
   state.settings = settings;
   state.wilayas = wilayas;
   document.getElementById("sidebarWilaya").textContent = settings.wilaya;
+  if (state.authToken) {
+    try {
+      const me = await api("/api/auth/me");
+      if (me && me.username) {
+        state.authUser = me;
+        state.role = me.role === "admin" ? "director" : me.role;
+        if (me.teacher_id) state.selectedTeacherId = me.teacher_id;
+      } else {
+        state.authToken = "";
+        localStorage.removeItem("madrassati_token");
+      }
+    } catch (_) {
+      state.authToken = "";
+      localStorage.removeItem("madrassati_token");
+    }
+  }
 }
 
 // ---------- A. EXECUTIVE DASHBOARD ----------
@@ -1356,12 +2137,20 @@ function renderStudentsTable() {
               s.enrollments.length === 0
                 ? `<small style="color:var(--text-muted)">${esc(t("no_group"))}</small>`
                 : s.enrollments
-                    .map((e) => `<div><strong>${ltr(e.group_code)}</strong> <small>(${esc(t("sessions_count_short", { count: e.sessions_remaining }))})</small></div>`)
+                    .map((e) => {
+                      const out = e.academic_result && e.academic_result !== "in_progress"
+                        ? ` <span class="badge ${e.academic_result === "graduated" ? "badge-green" : "badge-red"}">${esc(t(`outcome_${e.academic_result}`))}</span>`
+                        : "";
+                      return `<div><strong>${ltr(e.group_code)}</strong> <small>(${esc(t("sessions_count_short", { count: e.sessions_remaining }))})</small>${out}</div>`;
+                    })
                     .join("");
             const balBadge =
               s.total_remaining_dzd > 0
                 ? `<span class="badge badge-amber">${esc(t("remaining_prefix", { amount: fmtDZD(s.total_remaining_dzd) }))}</span>`
                 : `<span class="badge badge-green">${esc(t("status_uptodate"))}</span>`;
+            const minorTag = s.is_minor
+              ? `<span class="badge badge-amber" style="margin-inline-start:6px;">${esc(t("badge_minor"))}</span>`
+              : "";
             const firstEnrId = s.enrollments[0]?.id || "";
             return `
             <tr>
@@ -1369,14 +2158,14 @@ function renderStudentsTable() {
               <td>
                 <a href="#" onclick="openStudentProfile(${s.id});return false;" style="color:inherit;text-decoration:none;">
                   <strong>${esc(state.lang === "ar" && s.full_name_ar ? s.full_name_ar : s.full_name)}</strong>
-                </a><br>
+                </a>${minorTag}<br>
                 <small style="color:var(--text-muted)">${esc(state.lang === "ar" ? s.full_name : (s.full_name_ar || ""))}</small>
               </td>
               <td>
                 <span class="badge ${s.school_track === "langues" ? "badge-blue" : s.school_track === "both" ? "badge-amber" : "badge-green"}">${esc(trackLabel(s.school_track))}</span><br>
                 <small>${esc(s.academic_level)} • ${ltr(s.placement_level)}</small>
               </td>
-              <td>${esc(s.parent_name || "-")}<br><small>${ltr(s.parent_phone || s.phone)}</small></td>
+              <td>${esc(s.parent_name || "-")}${s.parent_relation ? ` <small style="color:var(--text-muted)">(${esc(relationLabel(s.parent_relation))})</small>` : ""}<br><small>${ltr(s.parent_phone || s.phone)}</small></td>
               <td>${groupsHtml}</td>
               <td>${balBadge}</td>
               <td class="actions-cell"><div class="btn-row">
@@ -1397,6 +2186,29 @@ function renderStudentsTable() {
     </div>`;
 }
 
+function relationLabel(rel) {
+  const map = { father: "rel_father", mother: "rel_mother", guardian: "rel_guardian" };
+  return map[rel] ? t(map[rel]) : (rel || "-");
+}
+
+function docTypeLabel(dt) {
+  const map = {
+    cni: "doc_type_cni",
+    birth_cert: "doc_type_birth",
+    photo: "doc_type_photo",
+    parent_auth: "doc_type_parent_auth",
+    diploma: "doc_type_diploma",
+    other: "doc_type_other",
+  };
+  return map[dt] ? t(map[dt]) : (dt || "-");
+}
+
+function outcomeBadge(result) {
+  const r = result || "in_progress";
+  const cls = r === "graduated" ? "badge-green" : r === "failed" ? "badge-red" : "badge-blue";
+  return `<span class="badge ${cls}">${esc(t(`outcome_${r}`))}</span>`;
+}
+
 window.openStudentProfile = async function (studentId) {
   try {
     const prof = await api(`/api/students/${studentId}`);
@@ -1414,6 +2226,7 @@ window.openStudentProfile = async function (studentId) {
 
 function renderStudentProfile(s) {
   const firstEnrId = s.enrollments[0]?.id || "";
+  const docs = s.documents || [];
   const container = document.getElementById("studentProfileContainer");
   container.innerHTML = `
     <div>
@@ -1427,12 +2240,14 @@ function renderStudentProfile(s) {
           <div class="profile-meta-line">
             <span class="badge badge-slate">${esc(s.matricule)}</span>
             <span class="badge badge-blue">${esc(trackLabel(s.school_track))}</span>
+            <span class="badge ${s.is_minor ? "badge-amber" : "badge-slate"}">${esc(s.is_minor ? t("badge_minor") : t("badge_adult"))}${s.age !== null && s.age !== undefined ? ` (${s.age})` : ""}</span>
             <span>${esc(s.academic_level)} • ${esc(s.placement_level)}</span>
             <span>• ${esc(s.wilaya)}</span>
           </div>
         </div>
       </div>
       <div class="btn-row">
+        <button class="btn btn-secondary btn-sm" onclick="openEditStudentModal(${s.id})">${esc(t("btn_edit_student"))}</button>
         <button class="btn btn-secondary btn-sm" onclick="openQrBadgeModal(${s.id})">${esc(t("btn_qr_badge"))}</button>
         <button class="btn btn-secondary btn-sm" onclick="openAttestationModal(${s.id})">${esc(t("btn_attestation"))}</button>
         <button class="btn btn-secondary btn-sm" onclick="openEnrollModal(${s.id})">${esc(t("btn_add_group"))}</button>
@@ -1444,7 +2259,7 @@ function renderStudentProfile(s) {
       <div class="kpi-card is-good"><div class="kpi-label">${esc(t("col_paid"))}</div><div class="kpi-value">${esc(fmtDZD(s.total_paid_dzd))}</div></div>
       <div class="kpi-card ${s.total_remaining_dzd > 0 ? "is-warn" : ""}"><div class="kpi-label">${esc(t("col_remaining"))}</div><div class="kpi-value">${esc(fmtDZD(s.total_remaining_dzd))}</div></div>
       <div class="kpi-card"><div class="kpi-label">${esc(t("col_groups"))}</div><div class="kpi-value">${s.enrollments.length}</div></div>
-      <div class="kpi-card"><div class="kpi-label">${esc(t("tab_attendance"))}</div><div class="kpi-value">${s.attendance_stats.present} / ${s.attendance_stats.total}</div></div>
+      <div class="kpi-card"><div class="kpi-label">${esc(t("tab_documents"))}</div><div class="kpi-value">${docs.length}</div></div>
     </div>
 
     <div class="panel" style="margin-top:14px;">
@@ -1454,13 +2269,22 @@ function renderStudentProfile(s) {
           <button type="button" class="seg-btn" onclick="switchSubTab('sp','enrollments',this)">${esc(t("tab_enrollments"))}</button>
           <button type="button" class="seg-btn" onclick="switchSubTab('sp','payments',this)">${esc(t("tab_payments"))}</button>
           <button type="button" class="seg-btn" onclick="switchSubTab('sp','attendance',this)">${esc(t("tab_attendance"))}</button>
+          <button type="button" class="seg-btn" onclick="switchSubTab('sp','documents',this)">${esc(t("tab_documents"))} (${docs.length})</button>
         </div>
       </div>
 
       <div class="ptab-pane active" id="sp-overview">
         <div class="form-grid">
-          <div class="mini-card"><strong>${esc(t("lbl_student_phone"))}</strong><p>${esc(s.phone || "-")}</p></div>
-          <div class="mini-card"><strong>${esc(t("lbl_parent_name"))}</strong><p>${esc(s.parent_name || "-")} (${esc(s.parent_phone || "-")})</p></div>
+          <div class="mini-card">
+            <strong>${esc(t("parent_card_title"))}</strong>
+            <p style="margin:6px 0 2px;"><strong>${esc(s.parent_name || "-")}</strong> (${esc(relationLabel(s.parent_relation))})</p>
+            <p style="margin:0;color:var(--text-muted);">${ltr(s.parent_phone || "-")}${s.parent_email ? ` • ${esc(s.parent_email)}` : ""}</p>
+          </div>
+          <div class="mini-card">
+            <strong>${esc(t("lbl_student_phone"))} &amp; ${esc(t("lbl_birth_date"))}</strong>
+            <p style="margin:6px 0 2px;">${ltr(s.phone || "-")}</p>
+            <p style="margin:0;color:var(--text-muted);">${esc(s.birth_date || "-")} • ${esc(s.is_minor ? t("badge_minor") : t("badge_adult"))}</p>
+          </div>
           <div class="mini-card"><strong>${esc(t("lbl_wilaya"))}</strong><p>${esc(s.wilaya)} — ${esc(s.commune || "-")}</p></div>
           <div class="mini-card"><strong>${esc(t("lbl_notes"))}</strong><p>${esc(s.notes || "-")}</p></div>
         </div>
@@ -1469,9 +2293,9 @@ function renderStudentProfile(s) {
       <div class="ptab-pane" id="sp-enrollments">
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>${esc(t("col_code"))}</th><th>${esc(t("col_group"))}</th><th>${esc(t("col_teacher"))}</th><th>${esc(t("col_paid"))}</th><th>${esc(t("col_remaining"))}</th><th>${esc(t("col_sessions"))}</th></tr></thead>
+            <thead><tr><th>${esc(t("col_code"))}</th><th>${esc(t("col_group"))}</th><th>${esc(t("col_teacher"))}</th><th>${esc(t("col_paid"))}</th><th>${esc(t("col_remaining"))}</th><th>${esc(t("col_sessions"))}</th><th>${esc(t("lbl_academic_result"))}</th><th>${esc(t("col_actions"))}</th></tr></thead>
             <tbody>
-              ${s.enrollments.length === 0 ? `<tr><td colspan="6" class="empty-cell">${esc(t("no_group"))}</td></tr>` : s.enrollments.map((e) => `
+              ${s.enrollments.length === 0 ? `<tr><td colspan="8" class="empty-cell">${esc(t("no_group"))}</td></tr>` : s.enrollments.map((e) => `
                 <tr>
                   <td><strong>${esc(e.group_code)}</strong></td>
                   <td>${esc(e.group_name)}</td>
@@ -1479,6 +2303,14 @@ function renderStudentProfile(s) {
                   <td>${esc(fmtDZD(e.paid_dzd))}</td>
                   <td><span class="badge ${e.remaining_dzd > 0 ? "badge-amber" : "badge-green"}">${esc(fmtDZD(e.remaining_dzd))}</span></td>
                   <td>${e.sessions_remaining}</td>
+                  <td>
+                    ${outcomeBadge(e.academic_result)}
+                    ${e.final_score ? `<div><small>${esc(e.final_score)}</small></div>` : ""}
+                  </td>
+                  <td class="actions-cell"><div class="btn-row">
+                    <button class="btn btn-secondary btn-xs" onclick='openOutcomeModal(${s.id}, ${e.id}, ${JSON.stringify(e.academic_result || "in_progress")}, ${JSON.stringify(e.final_score || "")}, ${JSON.stringify(e.evaluation_notes || "")})'>${esc(t("btn_evaluate"))}</button>
+                    ${e.academic_result === "graduated" ? `<button class="btn btn-primary btn-xs" onclick="openCertificateModal(${s.id}, ${e.id})">${esc(t("btn_print_diploma"))}</button>` : ""}
+                  </div></td>
                 </tr>`).join("")}
             </tbody>
           </table>
@@ -1519,8 +2351,153 @@ function renderStudentProfile(s) {
           </table>
         </div>
       </div>
+
+      <div class="ptab-pane" id="sp-documents">
+        <form id="studentDocUploadForm" class="doc-upload-bar" onsubmit="uploadStudentDoc(event, ${s.id})">
+          <div class="form-field">
+            <label>${esc(t("doc_type_lbl"))}</label>
+            <select name="doc_type" class="input" required>
+              <option value="cni">${esc(t("doc_type_cni"))}</option>
+              <option value="birth_cert">${esc(t("doc_type_birth"))}</option>
+              <option value="photo">${esc(t("doc_type_photo"))}</option>
+              <option value="parent_auth">${esc(t("doc_type_parent_auth"))}</option>
+              <option value="diploma">${esc(t("doc_type_diploma"))}</option>
+              <option value="other">${esc(t("doc_type_other"))}</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>${esc(t("doc_title_lbl"))}</label>
+            <input name="title" class="input" placeholder="${esc(t("doc_title_ph"))}" />
+          </div>
+          <div class="form-field">
+            <label>${esc(t("doc_file_lbl"))}</label>
+            <input name="file" type="file" class="input" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" required />
+          </div>
+          <div class="form-field" style="justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary">${esc(t("btn_upload_doc"))}</button>
+          </div>
+        </form>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table class="data-table">
+            <thead><tr><th>${esc(t("doc_type_lbl"))}</th><th>${esc(t("doc_title_lbl"))}</th><th>${esc(t("col_date"))}</th><th>${esc(t("col_actions"))}</th></tr></thead>
+            <tbody>
+              ${docs.length === 0 ? `<tr><td colspan="4" class="empty-cell">${esc(t("empty_documents"))}</td></tr>` : docs.map((d) => `
+                <tr>
+                  <td><span class="badge badge-blue">${esc(docTypeLabel(d.doc_type))}</span></td>
+                  <td><strong>${esc(d.title || d.original_filename)}</strong><br><small style="color:var(--text-muted)">${esc(d.original_filename)} (${Math.max(1, Math.round((d.size_bytes || 0) / 1024))} KB)</small></td>
+                  <td>${esc((d.uploaded_at || "").slice(0, 10))}</td>
+                  <td class="actions-cell"><div class="btn-row">
+                    <a class="btn btn-secondary btn-xs" href="/api/students/${s.id}/documents/${d.id}/file" target="_blank" rel="noopener noreferrer">${esc(t("btn_download"))}</a>
+                    <button type="button" class="btn btn-secondary btn-xs" style="color:var(--danger);" onclick="deleteStudentDoc(${s.id}, ${d.id})">${esc(t("btn_delete"))}</button>
+                  </div></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>`;
 }
+
+window.uploadStudentDoc = async function (e, studentId) {
+  e.preventDefault();
+  const form = e.target;
+  const fd = new FormData(form);
+  try {
+    await api(`/api/students/${studentId}/documents`, { method: "POST", body: fd });
+    showToast(t("toast_doc_uploaded"));
+    await openStudentProfile(studentId);
+    const docBtn = document.querySelector('#spTabs .seg-btn:nth-child(5)');
+    if (docBtn) switchSubTab("sp", "documents", docBtn);
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
+
+window.deleteStudentDoc = async function (studentId, docId) {
+  try {
+    await api(`/api/students/${studentId}/documents/${docId}`, { method: "DELETE" });
+    showToast(t("toast_doc_deleted"));
+    await openStudentProfile(studentId);
+    const docBtn = document.querySelector('#spTabs .seg-btn:nth-child(5)');
+    if (docBtn) switchSubTab("sp", "documents", docBtn);
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
+
+window.openOutcomeModal = function (studentId, enrollmentId, curResult, curScore, curNotes) {
+  const s = state.activeStudentProfile || { full_name: "" };
+  openModal(
+    t("modal_evaluate", { name: s.full_name }),
+    `<form id="outcomeForm" class="form-grid">
+      <div class="form-field"><label>${esc(t("lbl_academic_result"))}</label>
+        <select name="academic_result" class="input">
+          <option value="in_progress" ${curResult === "in_progress" ? "selected" : ""}>${esc(t("outcome_in_progress"))}</option>
+          <option value="graduated" ${curResult === "graduated" ? "selected" : ""}>${esc(t("outcome_graduated"))}</option>
+          <option value="failed" ${curResult === "failed" ? "selected" : ""}>${esc(t("outcome_failed"))}</option>
+        </select>
+      </div>
+      <div class="form-field"><label>${esc(t("lbl_final_score"))}</label><input name="final_score" class="input" value="${esc(curScore)}" placeholder="16.5/20 — B2" /></div>
+      <div class="form-field full-span"><label>${esc(t("lbl_eval_notes"))}</label><textarea name="evaluation_notes" class="input" rows="2">${esc(curNotes)}</textarea></div>
+      <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_save_outcome"))}</button></div>
+    </form>`
+  );
+  document.getElementById("outcomeForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    try {
+      await api(`/api/enrollments/${enrollmentId}/outcome`, { method: "PATCH", body: JSON.stringify(fd) });
+      closeModal();
+      showToast(t("toast_outcome_saved"));
+      if (state.view === "teacher-portal") await loadTeacherPortal();
+      else await openStudentProfile(studentId);
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  };
+};
+
+window.openCertificateModal = function (studentId, enrollmentId) {
+  const s = state.students.find((x) => x.id === studentId) || state.activeStudentProfile;
+  if (!s) return;
+  const enr = (s.enrollments || []).find((x) => x.id === enrollmentId) || {};
+  const st = state.settings || {};
+  const todayStr = new Date().toLocaleDateString("fr-FR");
+  openModal(
+    t("btn_print_diploma"),
+    `<div class="official-paper" id="diplomaPaperArea">
+      <div class="official-paper-head">
+        <div>
+          <strong style="font-size:15px;">${esc(st.name_fr || "Institut El-Amel")}</strong><br>
+          <small>${esc(st.address || "")} • ${esc(st.phone || "")}</small><br>
+          <small>Agrément : ${esc(st.agrement_number || "")}</small>
+        </div>
+        <div dir="rtl" style="text-align:end;">
+          <strong style="font-size:15px;">${esc(st.name_ar || "معهد الأمل")}</strong><br>
+          <small>${esc(st.wilaya || "")}</small>
+        </div>
+      </div>
+      <div class="official-paper-title">CERTIFICAT DE RÉUSSITE &amp; DE FIN DE NIVEAU</div>
+      <p style="text-align:center;color:#475569;margin-top:-6px;">شهادة نجاح وإتمام المستوى</p>
+      <p style="margin-top:16px;">La Direction de l'établissement certifie que l'apprenant(e) :</p>
+      <h2 style="margin:6px 0;color:#087F70;">${esc(s.full_name)} ${s.full_name_ar ? `(${esc(s.full_name_ar)})` : ""}</h2>
+      <div class="official-paper-grid">
+        <div><small>Matricule :</small><strong>${esc(s.matricule)}</strong></div>
+        <div><small>Date de naissance :</small><strong>${esc(s.birth_date || "-")}</strong></div>
+        <div><small>Formation / Groupe :</small><strong>${esc(enr.program_name || enr.group_name || "-")}</strong></div>
+        <div><small>Résultat &amp; Note :</small><strong>ADMIS(E) ${enr.final_score ? `— ${esc(enr.final_score)}` : ""}</strong></div>
+      </div>
+      ${enr.evaluation_notes ? `<p style="margin-top:10px;"><em>Appréciation : ${esc(enr.evaluation_notes)}</em></p>` : ""}
+      <div style="display:flex;justify-content:space-between;margin-top:24px;padding-top:12px;border-top:1px solid #cbd5e1;">
+        <span>Fait à ${esc(st.commune || "Alger")}, le ${esc(todayStr)}</span>
+        <strong>Signature &amp; Cachet de la Direction</strong>
+      </div>
+    </div>
+    <div class="form-actions" style="margin-top:14px;">
+      <button class="btn btn-primary" onclick="printHtmlElement('diplomaPaperArea')">${esc(t("btn_print_attestation"))}</button>
+    </div>`
+  );
+};
 
 window.switchSubTab = function (prefix, tabId, btn) {
   btn.parentElement.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
@@ -1546,6 +2523,15 @@ async function loadGroupsView() {
   renderGroupsView();
 }
 
+function groupDurationBadge(g) {
+  const dt = g.duration_type || "sessions";
+  const count = g.cycle_count || g.sessions_per_cycle || 4;
+  const spc = g.sessions_per_cycle || 4;
+  if (dt === "months") return `${count} ${state.lang === "ar" ? "أشهر" : state.lang === "en" ? "mo." : "mois"} (${spc} ${state.lang === "ar" ? "حصة" : "s."})`;
+  if (dt === "level") return `${count} ${state.lang === "ar" ? "مستوى" : state.lang === "en" ? "lvl" : "niv."} (${spc} ${state.lang === "ar" ? "حصة" : "s."})`;
+  return `${spc} ${state.lang === "ar" ? "حصة" : state.lang === "en" ? "sessions" : "séances"}`;
+}
+
 function renderGroupsView() {
   const catFilter = document.getElementById("groupsCategoryFilter").value;
   const filtered = catFilter ? state.groups.filter((g) => g.category === catFilter) : state.groups;
@@ -1560,7 +2546,7 @@ function renderGroupsView() {
             (g) => `
           <tr>
             <td><strong>${esc(g.code)}</strong></td>
-            <td>${esc(g.name)}</td>
+            <td>${esc(g.name)}<br><span class="badge badge-slate" style="margin-top:2px;">${esc(groupDurationBadge(g))}</span></td>
             <td>${esc(state.lang === "ar" && g.program_name_ar ? g.program_name_ar : g.program_name)}</td>
             <td>${esc(g.teacher_name)}</td>
             <td>${esc(g.room_name)}</td>
@@ -1610,10 +2596,11 @@ function renderWeeklyTimetable(groups) {
             </div>`
             )
             .join("");
+    const dayLabel = state.lang === "ar" ? day.ar : state.lang === "en" ? day.en : day.fr;
     return `
       <div class="tt-day-col">
         <div class="tt-day-head">
-          <span>${esc(state.lang === "ar" ? day.ar : day.fr)}</span>
+          <span>${esc(dayLabel)}</span>
           <span class="badge badge-slate">${dayGroups.length}</span>
         </div>
         <div>${cardsHtml}</div>
@@ -2041,15 +3028,386 @@ function renderLeadsTable() {
 }
 
 async function loadSettings() {
-  const s = await api("/api/settings");
+  const [s, users, teachers] = await Promise.all([
+    api("/api/settings"),
+    api("/api/users").catch(() => []),
+    state.teachers.length ? Promise.resolve(state.teachers) : api("/api/teachers").catch(() => []),
+  ]);
   state.settings = s;
+  state.users = users;
+  state.teachers = teachers;
   const wilSel = document.getElementById("settingsWilayaSelect");
   wilSel.innerHTML = state.wilayas.map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join("");
   const form = document.getElementById("settingsForm");
   Object.keys(s).forEach((k) => {
     if (form.elements[k]) form.elements[k].value = s[k];
   });
+  renderUsersTable();
 }
+
+function renderUsersTable() {
+  const tbody = document.querySelector("#usersAccountsTable tbody");
+  if (!tbody) return;
+  const users = state.users || [];
+  tbody.innerHTML =
+    users.length === 0
+      ? `<tr><td colspan="5" class="empty-cell">-</td></tr>`
+      : users
+          .map(
+            (u) => `
+          <tr>
+            <td><strong>${ltr(u.username)}</strong></td>
+            <td>${esc(u.display_name)}</td>
+            <td><span class="badge ${u.role === "admin" ? "badge-green" : u.role === "teacher" ? "badge-blue" : "badge-slate"}">${esc(u.role)}</span></td>
+            <td>${esc(u.teacher_name || "-")}</td>
+            <td><span class="badge badge-green">${esc(t("status_active"))}</span></td>
+          </tr>`
+          )
+          .join("");
+}
+
+window.openCreateUserModal = async function () {
+  if (!state.teachers.length) state.teachers = await api("/api/teachers").catch(() => []);
+  const teacherOpts = `<option value="">—</option>` + state.teachers.map((tr) => `<option value="${tr.id}">${esc(tr.full_name)}</option>`).join("");
+  openModal(
+    t("btn_create_account"),
+    `<form id="createUserForm" class="form-grid">
+      <div class="form-field"><label>${esc(t("lbl_username"))}</label><input name="username" class="input" required /></div>
+      <div class="form-field"><label>${esc(t("lbl_password"))}</label><input name="password" type="password" class="input" required minlength="4" /></div>
+      <div class="form-field"><label>${esc(t("col_role"))}</label>
+        <select name="role" class="input">
+          <option value="teacher">${esc(t("role_teacher"))}</option>
+          <option value="reception">${esc(t("role_reception"))}</option>
+          <option value="accounting">${esc(t("role_accounting"))}</option>
+          <option value="admin">${esc(t("role_director"))}</option>
+        </select>
+      </div>
+      <div class="form-field"><label>${esc(t("col_name"))}</label><input name="display_name" class="input" required /></div>
+      <div class="form-field full-span"><label>${esc(t("col_teacher"))}</label><select name="teacher_id" class="input">${teacherOpts}</select></div>
+      <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_create_account"))}</button></div>
+    </form>`
+  );
+  document.getElementById("createUserForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    fd.teacher_id = fd.teacher_id ? Number(fd.teacher_id) : null;
+    try {
+      await api("/api/users", { method: "POST", body: JSON.stringify(fd) });
+      closeModal();
+      showToast(t("toast_user_created"));
+      await loadSettings();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  };
+};
+
+window.openLoginModal = function () {
+  openModal(
+    t("modal_login"),
+    `<form id="loginForm" class="form-grid">
+      <div class="form-field full-span">
+        <div class="mini-card" style="background:var(--primary-soft);">
+          <small style="color:var(--text-secondary);">
+            Demo Accounts — Admin: <strong>admin / admin123</strong> • Reception: <strong>reception / rec123</strong> • Teachers: <strong>yacine / prof123</strong>, <strong>sarah / prof123</strong>
+          </small>
+        </div>
+      </div>
+      <div class="form-field"><label>${esc(t("lbl_username"))}</label><input name="username" class="input" placeholder="yacine" required /></div>
+      <div class="form-field"><label>${esc(t("lbl_password"))}</label><input name="password" type="password" class="input" placeholder="prof123" required /></div>
+      <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_login"))}</button></div>
+    </form>`
+  );
+  document.getElementById("loginForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    try {
+      const res = await api("/api/auth/login", { method: "POST", body: JSON.stringify(fd) });
+      state.authToken = res.token;
+      state.authUser = res.user;
+      localStorage.setItem("madrassati_token", res.token);
+      if (res.user.teacher_id) state.selectedTeacherId = res.user.teacher_id;
+      closeModal();
+      applyRoleUI();
+      showToast(t("toast_login_ok", { name: res.user.display_name }));
+      if (res.user.role === "teacher") {
+        switchView("teacher-portal");
+      } else {
+        switchView("dashboard");
+      }
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  };
+};
+
+window.logoutAccount = function () {
+  state.authToken = "";
+  state.authUser = null;
+  state.role = "director";
+  localStorage.removeItem("madrassati_token");
+  applyRoleUI();
+  switchView("dashboard");
+};
+
+// ---------- E3. TEACHER PORTAL (MY GROUPS, MY STUDENTS, ATTENDANCE, SESSION REPORTS) ----------
+
+async function loadTeacherPortal() {
+  if (!state.teachers.length) {
+    state.teachers = await api("/api/teachers").catch(() => []);
+  }
+  const tid =
+    state.authUser?.role === "teacher" && state.authUser.teacher_id
+      ? state.authUser.teacher_id
+      : state.selectedTeacherId || state.teachers[0]?.id || "";
+  const qs = tid ? `?teacher_id=${encodeURIComponent(tid)}` : "";
+  const ws = await api(`/api/teacher-portal/workspace${qs}`);
+  state.teacherWorkspace = ws;
+  if (ws.teacher?.id) state.selectedTeacherId = ws.teacher.id;
+  renderTeacherPortal();
+}
+
+function renderTeacherPortal() {
+  const ws = state.teacherWorkspace;
+  const container = document.getElementById("teacherPortalContainer");
+  if (!ws || !ws.teacher) {
+    container.innerHTML = `<div class="panel"><div class="empty-cell">${esc(t("empty_teachers"))}</div></div>`;
+    return;
+  }
+  const tr = ws.teacher;
+  const groups = ws.groups || [];
+  const reports = ws.reports || [];
+  const isLockedTeacher = state.authUser?.role === "teacher";
+
+  const teacherSwitcherHtml = isLockedTeacher
+    ? ""
+    : `<div class="header-controls">
+        <label style="font-size:12.5px;color:var(--text-muted);">${esc(t("tp_select_teacher"))}</label>
+        <select class="input" style="min-width:210px;" onchange="state.selectedTeacherId=Number(this.value);loadTeacherPortal();">
+          ${state.teachers.map((x) => `<option value="${x.id}" ${x.id === tr.id ? "selected" : ""}>${esc(x.full_name)} — ${esc(x.specialty)}</option>`).join("")}
+        </select>
+      </div>`;
+
+  const allStudents = [];
+  groups.forEach((g) => {
+    (g.students || []).forEach((st) => {
+      allStudents.push({ ...st, group_id: g.id, group_code: g.code, group_name: g.name });
+    });
+  });
+
+  const groupsHtml =
+    groups.length === 0
+      ? `<div class="empty-cell">${esc(t("empty_groups"))}</div>`
+      : `<div class="form-grid">
+          ${groups
+            .map(
+              (g) => `
+            <div class="mini-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong>${ltr(g.code)} — ${esc(g.name)}</strong>
+                <span class="badge badge-blue">${esc(groupDurationBadge(g))}</span>
+              </div>
+              <p style="margin:6px 0 4px;color:var(--text-muted);font-size:12.5px;">${esc(g.program_name)} • ${esc(g.room_name)}</p>
+              <p style="margin:0;font-size:12.5px;">${esc(g.schedule_days)} (${ltr(`${g.start_time}-${g.end_time}`)}) • <strong>${(g.students || []).length}</strong> ${esc(t("col_student"))}</p>
+            </div>`
+            )
+            .join("")}
+        </div>`;
+
+  const studentsRows =
+    allStudents.length === 0
+      ? `<tr><td colspan="6" class="empty-cell">${esc(t("empty_students"))}</td></tr>`
+      : allStudents
+          .map(
+            (st) => `
+          <tr>
+            <td>
+              <strong>${esc(state.lang === "ar" && st.full_name_ar ? st.full_name_ar : st.full_name)}</strong>
+              ${st.is_minor ? ` <span class="badge badge-amber">${esc(t("badge_minor"))}</span>` : ""}
+              <br><small style="color:var(--text-muted)">${ltr(st.matricule)} • ${esc(st.academic_level || "")}</small>
+            </td>
+            <td><strong>${ltr(st.group_code)}</strong><br><small>${esc(st.group_name)}</small></td>
+            <td>
+              ${esc(st.parent_name || "-")}<br>
+              <small>${ltr(st.parent_phone || "-")}</small>
+            </td>
+            <td>${st.sessions_remaining}</td>
+            <td>${outcomeBadge(st.academic_result)}${st.final_score ? ` <div><small>${esc(st.final_score)}</small></div>` : ""}</td>
+            <td class="actions-cell"><div class="btn-row">
+              <button class="btn btn-primary btn-xs" onclick="markTeacherRollcall(${st.student_id}, ${st.group_id}, 'present')">${esc(t("att_present"))}</button>
+              <button class="btn btn-secondary btn-xs" onclick="markTeacherRollcall(${st.student_id}, ${st.group_id}, 'late')">${esc(t("att_late"))}</button>
+              <button class="btn btn-secondary btn-xs" onclick="markTeacherRollcall(${st.student_id}, ${st.group_id}, 'absent')">${esc(t("att_absent"))}</button>
+              <button class="btn btn-secondary btn-xs" onclick='openOutcomeModal(${st.student_id}, ${st.enrollment_id}, ${JSON.stringify(st.academic_result || "in_progress")}, ${JSON.stringify(st.final_score || "")}, ${JSON.stringify(st.evaluation_notes || "")})'>${esc(t("btn_evaluate"))}</button>
+            </div></td>
+          </tr>`
+          )
+          .join("");
+
+  const reportsRows =
+    reports.length === 0
+      ? `<tr><td colspan="5" class="empty-cell">${esc(t("empty_reports"))}</td></tr>`
+      : reports
+          .map(
+            (r) => `
+          <tr>
+            <td>${esc(r.report_date)}</td>
+            <td><strong>${ltr(r.group_code)}</strong><br><small>${esc(r.group_name)}</small></td>
+            <td><strong>${esc(r.topic)}</strong>${r.homework ? `<br><small style="color:var(--text-muted)">${esc(t("col_homework"))}: ${esc(r.homework)}</small>` : ""}${r.observations ? `<br><small style="color:var(--text-muted)">${esc(r.observations)}</small>` : ""}</td>
+            <td><span class="badge badge-green">${r.present_count} P</span> <span class="badge badge-amber">${r.late_count} R</span> <span class="badge badge-red">${r.absent_count} A</span></td>
+            <td><span class="badge ${r.status === "reviewed" ? "badge-green" : "badge-blue"}">${esc(t(r.status === "reviewed" ? "status_reviewed" : "status_submitted"))}</span>${r.admin_note ? `<br><small>${esc(r.admin_note)}</small>` : ""}</td>
+          </tr>`
+          )
+          .join("");
+
+  container.innerHTML = `
+    <div class="panel">
+      <div class="panel-header wrap-header">
+        <div>
+          <h2>${esc(t("tp_title"))} — ${esc(tr.full_name)}</h2>
+          <p class="panel-subtitle">${esc(t("tp_subtitle"))}</p>
+        </div>
+        ${teacherSwitcherHtml}
+      </div>
+      <div class="kpi-grid kpi-grid-compact">
+        <div class="kpi-card"><div class="kpi-label">${esc(t("tp_my_groups"))}</div><div class="kpi-value">${groups.length}</div></div>
+        <div class="kpi-card is-good"><div class="kpi-label">${esc(t("tp_my_students"))}</div><div class="kpi-value">${allStudents.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">${esc(t("tp_report_history"))}</div><div class="kpi-value">${reports.length}</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h3>${esc(t("tp_my_groups"))}</h3></div>
+      ${groupsHtml}
+    </div>
+
+    <div class="panel">
+      <div class="panel-header wrap-header">
+        <h3>${esc(t("tp_my_students"))}</h3>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>${esc(t("col_student"))}</th><th>${esc(t("col_group"))}</th><th>${esc(t("col_phone"))}</th><th>${esc(t("col_sessions"))}</th><th>${esc(t("lbl_academic_result"))}</th><th>${esc(t("col_actions"))}</th></tr></thead>
+          <tbody>${studentsRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h3>${esc(t("tp_send_report"))}</h3></div>
+      <form id="teacherClassReportForm" class="form-grid" onsubmit="submitTeacherClassReport(event)">
+        <div class="form-field">
+          <label>${esc(t("col_group"))} *</label>
+          <select name="group_id" class="input" required>
+            ${groups.map((g) => `<option value="${g.id}">${esc(g.code)} — ${esc(g.name)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>${esc(t("col_date"))}</label>
+          <input name="report_date" type="date" class="input" value="${new Date().toISOString().slice(0, 10)}" required />
+        </div>
+        <div class="form-field full-span">
+          <label>${esc(t("tp_topic_lbl"))}</label>
+          <input name="topic" class="input" placeholder="${esc(t("tp_topic_ph"))}" required />
+        </div>
+        <div class="form-field">
+          <label>${esc(t("tp_homework_lbl"))}</label>
+          <input name="homework" class="input" placeholder="${esc(t("tp_homework_ph"))}" />
+        </div>
+        <div class="form-field">
+          <label>${esc(t("tp_obs_lbl"))}</label>
+          <input name="observations" class="input" placeholder="${esc(t("tp_obs_ph"))}" />
+        </div>
+        <div class="form-actions full-span">
+          <button type="submit" class="btn btn-primary">${esc(t("btn_submit_report"))}</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h3>${esc(t("tp_report_history"))}</h3></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>${esc(t("col_date"))}</th><th>${esc(t("col_group"))}</th><th>${esc(t("col_topic"))}</th><th>${esc(t("col_att_summary"))}</th><th>${esc(t("col_status"))}</th></tr></thead>
+          <tbody>${reportsRows}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+window.markTeacherRollcall = async function (studentId, groupId, status) {
+  try {
+    await api("/api/attendance/mark", {
+      method: "POST",
+      body: JSON.stringify({ student_id: studentId, group_id: groupId, status }),
+    });
+    showToast(t("toast_att_marked"));
+    await loadTeacherPortal();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
+
+window.submitTeacherClassReport = async function (e) {
+  e.preventDefault();
+  const fd = Object.fromEntries(new FormData(e.target));
+  fd.group_id = Number(fd.group_id);
+  try {
+    await api("/api/teacher-portal/reports", { method: "POST", body: JSON.stringify(fd) });
+    showToast(t("toast_report_sent"));
+    await loadTeacherPortal();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
+
+// ---------- E4. ADMIN SESSION REPORTS ----------
+
+window.loadReportsView = async function () {
+  state.reports = await api("/api/reports");
+  renderReportsView();
+};
+
+function renderReportsView() {
+  const tbody = document.querySelector("#adminReportsTable tbody");
+  if (!tbody) return;
+  const rows = state.reports || [];
+  tbody.innerHTML =
+    rows.length === 0
+      ? `<tr><td colspan="7" class="empty-cell">${esc(t("empty_reports"))}</td></tr>`
+      : rows
+          .map(
+            (r) => `
+          <tr>
+            <td>${esc(r.report_date)}</td>
+            <td><strong>${esc(r.teacher_name)}</strong></td>
+            <td><strong>${ltr(r.group_code)}</strong><br><small>${esc(r.group_name)}</small></td>
+            <td>
+              <strong>${esc(r.topic)}</strong>
+              ${r.homework ? `<br><small style="color:var(--text-muted)">${esc(t("col_homework"))}: ${esc(r.homework)}</small>` : ""}
+              ${r.observations ? `<br><small style="color:var(--text-muted)">${esc(r.observations)}</small>` : ""}
+            </td>
+            <td><span class="badge badge-green">${r.present_count} P</span> <span class="badge badge-amber">${r.late_count} R</span> <span class="badge badge-red">${r.absent_count} A</span></td>
+            <td><span class="badge ${r.status === "reviewed" ? "badge-green" : "badge-blue"}">${esc(t(r.status === "reviewed" ? "status_reviewed" : "status_submitted"))}</span></td>
+            <td class="actions-cell">
+              ${r.status !== "reviewed" ? `<button class="btn btn-primary btn-xs" onclick="markReportReviewed(${r.id})">${esc(t("btn_mark_reviewed"))}</button>` : `<small>${esc(r.admin_note || "✓")}</small>`}
+            </td>
+          </tr>`
+          )
+          .join("");
+}
+
+window.markReportReviewed = async function (reportId) {
+  try {
+    await api(`/api/reports/${reportId}/review`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: "reviewed", admin_note: "Validé par la direction" }),
+    });
+    showToast(t("toast_report_reviewed"));
+    await loadReportsView();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
 
 // ---------- Modals & Printable Docs ----------
 
@@ -2132,9 +3490,100 @@ window.openAttestationModal = function (studentId) {
   );
 };
 
+function numberToFrenchWords(num) {
+  const n = Math.floor(Math.max(0, Number(num || 0)));
+  if (n === 0) return "zéro";
+  const u = ["", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
+  const d = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante", "quatre-vingt", "quatre-vingt"];
+  function below100(v) {
+    if (v < 20) return u[v];
+    const ten = Math.floor(v / 10);
+    const rem = v % 10;
+    if (ten === 7 || ten === 9) {
+      return d[ten] + (rem === 1 && ten === 7 ? "-et-" : "-") + u[10 + rem];
+    }
+    if (rem === 0) return d[ten] + (ten === 8 ? "s" : "");
+    if (rem === 1 && ten !== 8) return d[ten] + "-et-un";
+    return d[ten] + "-" + u[rem];
+  }
+  function below1000(v) {
+    const h = Math.floor(v / 100);
+    const r = v % 100;
+    let out = "";
+    if (h === 1) out = "cent";
+    else if (h > 1) out = u[h] + " cent" + (r === 0 ? "s" : "");
+    if (r > 0) out += (out ? " " : "") + below100(r);
+    return out;
+  }
+  const m = Math.floor(n / 1000000);
+  const k = Math.floor((n % 1000000) / 1000);
+  const rest = n % 1000;
+  const parts = [];
+  if (m > 0) parts.push((m === 1 ? "un million" : `${below1000(m)} millions`));
+  if (k === 1) parts.push("mille");
+  else if (k > 1) parts.push(`${below1000(k)} mille`);
+  if (rest > 0) parts.push(below1000(rest));
+  return parts.join(" ");
+}
+
 window.printPaymentReceipt = function (p) {
   const s = state.settings || {};
-  const html = `
+  const paidDate = (p.paid_at || new Date().toISOString()).slice(0, 10);
+  const amountWordsFr = numberToFrenchWords(p.amount_dzd);
+  const methodFrMap = {
+    cash: "Espèces (Caisse)",
+    baridimob: "BaridiMob",
+    cib: "Carte CIB / Edahabia",
+    ccp: "Virement CCP",
+  };
+  const typeFrMap = {
+    tuition: "Frais de scolarité / Tranche de formation",
+    registration: "Frais d'inscription annuelle",
+    book: "Fournitures & Supports pédagogiques",
+  };
+
+  const frenchPaperHtml = `
+    <div class="official-paper" id="frenchPaperPrintBox" dir="ltr" style="text-align:left;">
+      <div class="official-paper-head">
+        <div>
+          <strong style="font-size:15px;">${esc(s.name_fr || "Institut El-Amel")}</strong><br>
+          <small>${esc(s.address || "")} — ${esc(s.wilaya || "")}</small><br>
+          <small>Tél : ${esc(s.phone || "")} • Email : ${esc(s.email || "")}</small><br>
+          <small>RC : ${esc(s.rc_number || "")} | NIF : ${esc(s.nif_number || "")} | Agrément : ${esc(s.agrement_number || "")}</small>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:700;color:#087F70;">REÇU N° ${esc(p.receipt_number)}</div>
+          <small>Date : ${esc(paidDate)}</small><br>
+          <small>Devise : Dinar Algérien (DZD)</small>
+        </div>
+      </div>
+      <div class="official-paper-title">ATTESTATION &amp; REÇU DE PAIEMENT OFFICIEL</div>
+      <p style="font-size:13px;color:#334155;margin-top:0;">
+        La Direction de l'établissement <strong>${esc(s.name_fr || "Institut El-Amel")}</strong> certifie avoir encaissé la somme détaillée ci-dessous :
+      </p>
+      <div class="official-paper-grid">
+        <div><small>Apprenant(e) :</small><strong>${esc(p.student_name)}</strong></div>
+        <div><small>Matricule :</small><strong>${esc(p.matricule || "-")}</strong></div>
+        <div><small>Nature du règlement :</small><strong>${esc(typeFrMap[p.payment_type] || p.payment_type || "Scolarité")}</strong></div>
+        <div><small>Objet / Groupe :</small><strong>${esc(p.period_label || p.group_code || "-")}</strong></div>
+        <div><small>Mode de paiement :</small><strong>${esc(methodFrMap[p.method] || p.method || "Espèces")}${p.reference ? ` (Réf: ${esc(p.reference)})` : ""}</strong></div>
+        <div><small>Reste à payer sur cycle :</small><strong>${esc(Number(p.remaining_dzd || 0).toLocaleString("fr-FR"))} DA</strong></div>
+      </div>
+      <div class="official-amount-box">
+        <div>
+          <small style="color:#475569;">Montant net encaissé (en chiffres &amp; en lettres) :</small>
+          <div style="font-size:18px;font-weight:800;color:#087F70;">${esc(Number(p.amount_dzd || 0).toLocaleString("fr-FR"))} DA</div>
+          <div style="font-size:12.5px;font-style:italic;color:#1e293b;">Arrêté le présent reçu à la somme de : <strong>${esc(amountWordsFr)} dinars algériens</strong>.</div>
+        </div>
+        <span class="badge badge-green">PAYÉ / ACQUITTÉ</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:12px;">
+        <span>Fait à ${esc(s.commune || "Alger")}, le ${esc(paidDate)}<br><small>Reçu généré et validé par la caisse (${esc(p.received_by || "Administration")}).</small></span>
+        <strong style="text-align:right;">Cachet &amp; Signature de la Direction</strong>
+      </div>
+    </div>`;
+
+  const ticketHtml = `
     <div class="thermal-receipt" id="receiptPrintBox">
       <center>
         <h4>${esc(s.name_fr || "Institut El-Amel")}</h4>
@@ -2154,44 +3603,151 @@ window.printPaymentReceipt = function (p) {
       <div class="thermal-divider"></div>
       <center><p>${esc(t("receipt_thanks"))}</p></center>
     </div>`;
+
   openModal(
     t("modal_receipt", { receipt: p.receipt_number }),
-    `${html}<div class="form-actions" style="margin-top:14px;"><button class="btn btn-primary" onclick="printHtmlElement('receiptPrintBox')">${esc(t("btn_print_receipt"))}</button></div>`
+    `<div class="panel" style="padding:0;border:none;box-shadow:none;">
+      <div class="segmented-tabs" style="margin-bottom:14px;">
+        <button type="button" class="seg-btn active" onclick="switchSubTab('rp','frpaper',this)">${esc(t("paper_tab_fr"))}</button>
+        <button type="button" class="seg-btn" onclick="switchSubTab('rp','ticket80',this)">${esc(t("paper_tab_80"))}</button>
+      </div>
+      <div class="ptab-pane active" id="rp-frpaper">
+        ${frenchPaperHtml}
+        <div class="form-actions" style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="printHtmlElement('frenchPaperPrintBox')">${esc(t("btn_print_paper_fr"))}</button>
+        </div>
+      </div>
+      <div class="ptab-pane" id="rp-ticket80">
+        ${ticketHtml}
+        <div class="form-actions" style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="printHtmlElement('receiptPrintBox')">${esc(t("btn_print_receipt"))}</button>
+        </div>
+      </div>
+    </div>`
   );
 };
 
+function computeAgeFromDateStr(dateStr) {
+  if (!dateStr) return null;
+  const bd = new Date(dateStr);
+  if (Number.isNaN(bd.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - bd.getFullYear();
+  const m = today.getMonth() - bd.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < bd.getDate())) age--;
+  return age;
+}
+
+function attachMinorParentValidation(formEl) {
+  const bdInput = formEl.elements["birth_date"];
+  const chkInput = formEl.elements["is_minor_declared"];
+  const pName = formEl.elements["parent_name"];
+  const pPhone = formEl.elements["parent_phone"];
+  const banner = formEl.querySelector("#minorAlertBanner");
+
+  function syncMinorReq() {
+    const age = computeAgeFromDateStr(bdInput.value);
+    const isMinor = chkInput.checked || (age !== null && age < 18);
+    pName.required = isMinor;
+    pPhone.required = isMinor;
+    if (banner) {
+      banner.style.display = isMinor ? "block" : "none";
+    }
+  }
+  bdInput.addEventListener("change", syncMinorReq);
+  chkInput.addEventListener("change", syncMinorReq);
+  syncMinorReq();
+}
+
+function renderStudentFormFields(s = {}) {
+  const wilOptions = state.wilayas
+    .map((w) => `<option value="${esc(w)}" ${(s.wilaya ? w === s.wilaya : w.startsWith("16")) ? "selected" : ""}>${esc(w)}</option>`)
+    .join("");
+  return `
+      <div class="form-field"><label>${esc(t("lbl_fullname_fr"))}</label><input name="full_name" class="input" value="${esc(s.full_name || "")}" required /></div>
+      <div class="form-field"><label>${esc(t("lbl_fullname_ar"))}</label><input name="full_name_ar" class="input" dir="rtl" value="${esc(s.full_name_ar || "")}" /></div>
+      <div class="form-field"><label>${esc(t("lbl_birth_date"))}</label><input name="birth_date" type="date" class="input" value="${esc(s.birth_date || "")}" /></div>
+      <div class="form-field" style="justify-content:flex-end;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:20px;">
+          <input type="checkbox" name="is_minor_declared" ${s.is_minor_declared || s.is_minor ? "checked" : ""} />
+          <span>${esc(t("lbl_minor_flag"))}</span>
+        </label>
+      </div>
+      <div class="form-field full-span" id="minorAlertBanner" style="display:none;">
+        <div class="badge badge-amber" style="display:block;padding:8px 12px;border-radius:8px;">${esc(t("err_minor_parent_req"))}</div>
+      </div>
+      <div class="form-field"><label>${esc(t("lbl_track"))}</label>
+        <select name="school_track" class="input">
+          <option value="langues" ${s.school_track === "langues" ? "selected" : ""}>${esc(t("opt_track_langues"))}</option>
+          <option value="soutien" ${s.school_track === "soutien" ? "selected" : ""}>${esc(t("opt_track_soutien"))}</option>
+          <option value="both" ${s.school_track === "both" ? "selected" : ""}>${esc(t("opt_track_both"))}</option>
+        </select>
+      </div>
+      <div class="form-field"><label>${esc(t("lbl_school_level"))}</label><input name="academic_level" class="input" value="${esc(s.academic_level || "3AS / Lycée")}" /></div>
+      <div class="form-field"><label>${esc(t("lbl_cefr_level"))}</label><input name="placement_level" class="input" value="${esc(s.placement_level || "A évaluer")}" /></div>
+      <div class="form-field"><label>${esc(t("lbl_student_phone"))}</label><input name="phone" class="input" placeholder="0550..." value="${esc(s.phone || "")}" /></div>
+      <div class="form-field"><label>${esc(t("lbl_parent_relation"))}</label>
+        <select name="parent_relation" class="input">
+          <option value="father" ${s.parent_relation === "father" ? "selected" : ""}>${esc(t("rel_father"))}</option>
+          <option value="mother" ${s.parent_relation === "mother" ? "selected" : ""}>${esc(t("rel_mother"))}</option>
+          <option value="guardian" ${s.parent_relation === "guardian" ? "selected" : ""}>${esc(t("rel_guardian"))}</option>
+        </select>
+      </div>
+      <div class="form-field"><label>${esc(t("lbl_parent_name"))}</label><input name="parent_name" class="input" value="${esc(s.parent_name || "")}" /></div>
+      <div class="form-field"><label>${esc(t("lbl_parent_phone"))}</label><input name="parent_phone" class="input" placeholder="0550..." value="${esc(s.parent_phone || "")}" /></div>
+      <div class="form-field"><label>${esc(t("lbl_parent_email"))}</label><input name="parent_email" type="email" class="input" placeholder="parent@email.dz" value="${esc(s.parent_email || "")}" /></div>
+      <div class="form-field"><label>${esc(t("lbl_wilaya"))}</label><select name="wilaya" class="input">${wilOptions}</select></div>
+      <div class="form-field"><label>${esc(t("lbl_commune"))}</label><input name="commune" class="input" value="${esc(s.commune || "")}" /></div>`;
+}
+
 window.openNewStudentModal = function () {
-  const wilOptions = state.wilayas.map((w) => `<option value="${esc(w)}" ${w.startsWith("16") ? "selected" : ""}>${esc(w)}</option>`).join("");
   openModal(
     t("modal_new_student"),
     `<form id="newStudentForm" class="form-grid">
-      <div class="form-field"><label>${esc(t("lbl_fullname_fr"))}</label><input name="full_name" class="input" required /></div>
-      <div class="form-field"><label>${esc(t("lbl_fullname_ar"))}</label><input name="full_name_ar" class="input" dir="rtl" /></div>
-      <div class="form-field"><label>${esc(t("lbl_track"))}</label>
-        <select name="school_track" class="input">
-          <option value="langues">${esc(t("opt_track_langues"))}</option>
-          <option value="soutien">${esc(t("opt_track_soutien"))}</option>
-          <option value="both">${esc(t("opt_track_both"))}</option>
-        </select>
-      </div>
-      <div class="form-field"><label>${esc(t("lbl_school_level"))}</label><input name="academic_level" class="input" value="3AS / Lycée" /></div>
-      <div class="form-field"><label>${esc(t("lbl_cefr_level"))}</label><input name="placement_level" class="input" value="A évaluer" /></div>
-      <div class="form-field"><label>${esc(t("lbl_student_phone"))}</label><input name="phone" class="input" placeholder="0550..." /></div>
-      <div class="form-field"><label>${esc(t("lbl_parent_name"))}</label><input name="parent_name" class="input" /></div>
-      <div class="form-field"><label>${esc(t("lbl_parent_phone"))}</label><input name="parent_phone" class="input" placeholder="0550..." /></div>
-      <div class="form-field"><label>${esc(t("lbl_wilaya"))}</label><select name="wilaya" class="input">${wilOptions}</select></div>
-      <div class="form-field"><label>${esc(t("lbl_commune"))}</label><input name="commune" class="input" /></div>
+      ${renderStudentFormFields({})}
       <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_create_student_qr"))}</button></div>
     </form>`
   );
-  document.getElementById("newStudentForm").onsubmit = async (e) => {
+  const formEl = document.getElementById("newStudentForm");
+  attachMinorParentValidation(formEl);
+  formEl.onsubmit = async (e) => {
     e.preventDefault();
-    const fd = Object.fromEntries(new FormData(e.target));
+    const raw = new FormData(e.target);
+    const fd = Object.fromEntries(raw);
+    fd.is_minor_declared = formEl.elements["is_minor_declared"].checked;
     try {
       const created = await api("/api/students", { method: "POST", body: JSON.stringify(fd) });
       closeModal();
       showToast(t("toast_student_created", { matricule: created.matricule }));
       await refreshCurrentView();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  };
+};
+
+window.openEditStudentModal = function (studentId) {
+  const s = state.students.find((x) => x.id === studentId) || state.activeStudentProfile;
+  if (!s) return;
+  openModal(
+    `${t("btn_edit_student")} — ${s.full_name}`,
+    `<form id="editStudentForm" class="form-grid">
+      ${renderStudentFormFields(s)}
+      <div class="form-field full-span"><label>${esc(t("lbl_notes"))}</label><input name="notes" class="input" value="${esc(s.notes || "")}" /></div>
+      <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_update"))}</button></div>
+    </form>`
+  );
+  const formEl = document.getElementById("editStudentForm");
+  attachMinorParentValidation(formEl);
+  formEl.onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    fd.is_minor_declared = formEl.elements["is_minor_declared"].checked;
+    try {
+      await api(`/api/students/${studentId}`, { method: "PATCH", body: JSON.stringify(fd) });
+      closeModal();
+      showToast(t("toast_student_updated"));
+      await openStudentProfile(studentId);
     } catch (err) {
       showToast(err.message, true);
     }
@@ -2375,6 +3931,8 @@ function openTeacherModal() {
         </select>
       </div>
       <div class="form-field"><label>${esc(t("lbl_rate"))}</label><input name="payout_rate" type="number" step="0.5" class="input" value="50" required /></div>
+      <div class="form-field"><label>${esc(t("lbl_teacher_login"))}</label><input name="username" class="input" placeholder="prof.ahmed" /></div>
+      <div class="form-field"><label>${esc(t("lbl_teacher_pass"))}</label><input name="password" type="password" class="input" placeholder="prof123" /></div>
       <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_add_teacher"))}</button></div>
     </form>`
   );
@@ -2382,6 +3940,8 @@ function openTeacherModal() {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(e.target));
     fd.payout_rate = Number(fd.payout_rate);
+    if (!fd.username) delete fd.username;
+    if (!fd.password) delete fd.password;
     try {
       await api("/api/teachers", { method: "POST", body: JSON.stringify(fd) });
       closeModal();
@@ -2436,11 +3996,23 @@ async function runGlobalSearch(query) {
 }
 
 function renderUserPopover() {
+  const loginAction = state.authUser
+    ? `<button type="button" class="popover-item" style="color:var(--danger);" onclick="document.getElementById('userPopover').classList.add('hidden');logoutAccount();">
+        <span><strong>${esc(t("btn_logout"))}</strong> (${esc(state.authUser.username)})</span>
+        <span class="badge badge-red">×</span>
+      </button>`
+    : `<button type="button" class="popover-item" onclick="document.getElementById('userPopover').classList.add('hidden');openLoginModal();">
+        <span><strong>${esc(t("btn_login"))}</strong><br><small style="color:var(--text-muted)">admin / yacine / sarah...</small></span>
+        <span class="badge badge-blue">→</span>
+      </button>`;
+
   document.getElementById("userPopover").innerHTML = `
+    ${loginAction}
+    <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
     <div style="padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--text-muted);">${esc(t("switch_role_head"))}</div>
     ${ROLES.map(
-      (r) => `<button type="button" class="popover-item" onclick="state.role='${r.id}';applyRoleUI();document.getElementById('userPopover').classList.add('hidden');">
-        <span><strong>${esc(state.lang === "ar" ? r.nameAr : r.nameFr)}</strong><br><small style="color:var(--text-muted)">${esc(t(r.roleKey))}</small></span>
+      (r) => `<button type="button" class="popover-item" onclick="state.authUser=null;state.role='${r.id}';applyRoleUI();document.getElementById('userPopover').classList.add('hidden');if('${r.id}'==='teacher'){switchView('teacher-portal');}">
+        <span><strong>${esc(state.lang === "ar" ? r.nameAr : state.lang === "en" ? r.nameEn : r.nameFr)}</strong><br><small style="color:var(--text-muted)">${esc(t(r.roleKey))}</small></span>
         ${state.role === r.id ? `<span class="badge badge-green">✓</span>` : ""}
       </button>`
     ).join("")}`;
@@ -2466,11 +4038,14 @@ document.getElementById("sidebarBackdrop").addEventListener("click", () => {
   document.getElementById("sidebarBackdrop").classList.add("hidden");
 });
 
-document.getElementById("langToggleBtn").addEventListener("click", () => {
-  state.lang = state.lang === "fr" ? "ar" : "fr";
-  applyLanguage();
-  renderActiveViewFromCache();
+document.querySelectorAll("#langSwitcher .lang-seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => switchLanguage(btn.dataset.lang));
 });
+
+const createUserBtnEl = document.getElementById("openCreateUserBtn");
+if (createUserBtnEl) {
+  createUserBtnEl.addEventListener("click", openCreateUserModal);
+}
 
 document.getElementById("globalSearchInput").addEventListener("input", (e) => runGlobalSearch(e.target.value));
 document.addEventListener("keydown", (e) => {
@@ -2584,23 +4159,51 @@ document.getElementById("openGroupModalBtn").addEventListener("click", () => {
     `<form id="newGroupForm" class="form-grid">
       <div class="form-field"><label>${esc(t("lbl_group_code"))}</label><input name="code" class="input" placeholder="ESP-A1-G01" required /></div>
       <div class="form-field"><label>${esc(t("lbl_group_name"))}</label><input name="name" class="input" placeholder="Espagnol A1 — Soir" required /></div>
-      <div class="form-field"><label>${esc(t("col_program"))}</label><select name="program_id" class="input">${state.programs.map((p) => `<option value="${p.id}">${esc(state.lang === "ar" && p.name_ar ? p.name_ar : p.name_fr)}</option>`).join("")}</select></div>
+      <div class="form-field"><label>${esc(t("col_program"))}</label><select name="program_id" class="input">${state.programs.map((p) => `<option value="${p.id}" data-spc="${p.sessions_per_cycle}">${esc(state.lang === "ar" && p.name_ar ? p.name_ar : p.name_fr)}</option>`).join("")}</select></div>
       <div class="form-field"><label>${esc(t("col_teacher"))}</label><select name="teacher_id" class="input">${state.teachers.map((tr) => `<option value="${tr.id}">${esc(tr.full_name)}</option>`).join("")}</select></div>
       <div class="form-field"><label>${esc(t("col_room"))}</label><select name="room_id" class="input">${state.rooms.map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join("")}</select></div>
       <div class="form-field"><label>${esc(t("lbl_days"))}</label><input name="schedule_days" class="input" value="Sam / Mar" required /></div>
+      <div class="form-field"><label>${esc(t("lbl_duration_type"))}</label>
+        <select name="duration_type" class="input" id="groupDurationTypeSel">
+          <option value="sessions">${esc(t("dur_sessions"))}</option>
+          <option value="months">${esc(t("dur_months"))}</option>
+          <option value="level">${esc(t("dur_level"))}</option>
+        </select>
+      </div>
+      <div class="form-field"><label>${esc(t("lbl_cycle_count"))}</label><input name="cycle_count" type="number" class="input" value="4" min="1" id="groupCycleCountInp" required /></div>
+      <div class="form-field"><label>${esc(t("lbl_sessions_per_cycle"))}</label><input name="sessions_per_cycle" type="number" class="input" value="4" min="1" id="groupSessionsPerCycleInp" required /></div>
+      <div class="form-field"><label>${esc(t("lbl_price_override"))}</label><input name="price_override_dzd" type="number" class="input" min="0" placeholder="Auto" /></div>
       <div class="form-field"><label>${esc(t("lbl_start_time"))}</label><input name="start_time" type="time" class="input" value="17:30" required /></div>
       <div class="form-field"><label>${esc(t("lbl_end_time"))}</label><input name="end_time" type="time" class="input" value="19:30" required /></div>
       <div class="form-field"><label>${esc(t("lbl_max_cap"))}</label><input name="max_students" type="number" class="input" value="18" min="1" /></div>
       <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_create_group"))}</button></div>
     </form>`
   );
-  document.getElementById("newGroupForm").onsubmit = async (e) => {
+  const gf = document.getElementById("newGroupForm");
+  function recalcSessions() {
+    const dt = gf.elements["duration_type"].value;
+    const cnt = Math.max(1, Number(gf.elements["cycle_count"].value || 1));
+    if (dt === "sessions") gf.elements["sessions_per_cycle"].value = cnt;
+    else if (dt === "months") gf.elements["sessions_per_cycle"].value = cnt * 4;
+    else if (dt === "level") gf.elements["sessions_per_cycle"].value = cnt * 12;
+  }
+  gf.elements["duration_type"].addEventListener("change", () => {
+    const dt = gf.elements["duration_type"].value;
+    gf.elements["cycle_count"].value = dt === "sessions" ? 8 : dt === "months" ? 2 : 1;
+    recalcSessions();
+  });
+  gf.elements["cycle_count"].addEventListener("input", recalcSessions);
+
+  gf.onsubmit = async (e) => {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(e.target));
     fd.program_id = Number(fd.program_id);
     fd.teacher_id = Number(fd.teacher_id);
     fd.room_id = Number(fd.room_id);
     fd.max_students = Number(fd.max_students);
+    fd.cycle_count = Number(fd.cycle_count);
+    fd.sessions_per_cycle = Number(fd.sessions_per_cycle);
+    fd.price_override_dzd = fd.price_override_dzd ? Number(fd.price_override_dzd) : null;
     try {
       await api("/api/groups", { method: "POST", body: JSON.stringify(fd) });
       closeModal();
@@ -2766,5 +4369,9 @@ document.getElementById("settingsForm").addEventListener("submit", async (e) => 
 (async function init() {
   await loadBootstrap();
   applyLanguage();
-  await loadDashboard();
+  if (state.role === "teacher") {
+    switchView("teacher-portal");
+  } else {
+    await loadDashboard();
+  }
 })();

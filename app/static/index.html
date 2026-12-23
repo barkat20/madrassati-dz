@@ -126,6 +126,28 @@
             <span class="nav-label" data-i18n="nav_teachers">Enseignants</span>
           </button>
 
+          <button class="nav-item" data-view="teacher-portal" id="nav-teacher-portal">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_teacher_portal">Espace Enseignant</span>
+          </button>
+
+          <button class="nav-item" data-view="reports" id="nav-reports">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+            </span>
+            <span class="nav-label" data-i18n="nav_reports">Rapports de Séances</span>
+          </button>
+
           <button class="nav-item" data-view="programs" id="nav-programs">
             <span class="nav-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -215,14 +237,11 @@
             <div class="popover-panel notif-popover hidden" id="notifPopover"></div>
           </div>
 
-          <button class="btn btn-secondary btn-sm lang-toggle-btn" id="langToggleBtn" data-i18n-title="toggle_lang_title" title="Changer de langue">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M2 12h20"/>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-            </svg>
-            <span id="langToggleLabel">FR / العربية</span>
-          </button>
+          <div class="lang-segmented" id="langSwitcher" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-seg-btn active" data-lang="fr">FR</button>
+            <button type="button" class="lang-seg-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-seg-btn" data-lang="ar">عربي</button>
+          </div>
 
           <div class="popover-anchor">
             <button class="user-pill-btn" id="userMenuBtn" type="button">
@@ -562,6 +581,40 @@
           <div id="teacherProfileContainer"></div>
         </section>
 
+        <!-- VIEW E3: TEACHER PORTAL (MY CLASSES, STUDENTS, ATTENDANCE, CLASS REPORT) -->
+        <section class="view" id="view-teacher-portal">
+          <div id="teacherPortalContainer"></div>
+        </section>
+
+        <!-- VIEW E4: ADMINISTRATION SESSION REPORTS -->
+        <section class="view" id="view-reports">
+          <div class="panel">
+            <div class="panel-header wrap-header">
+              <div>
+                <h2 data-i18n="reports_admin_title">Rapports de Séances Enseignants</h2>
+                <p class="panel-subtitle" data-i18n="reports_admin_sub">Comptes-rendus pédagogiques et présences envoyés par les enseignants après chaque séance</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="loadReportsView()" data-i18n="btn_refresh">Actualiser</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="adminReportsTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="col_date">Date</th>
+                    <th data-i18n="col_teacher">Enseignant</th>
+                    <th data-i18n="col_group">Groupe</th>
+                    <th data-i18n="col_topic">Contenu / Devoirs</th>
+                    <th data-i18n="col_att_summary">Présences</th>
+                    <th data-i18n="col_status">Statut</th>
+                    <th data-i18n="col_actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- VIEW F: LEVELS, LANGUAGES & PROGRAMS -->
         <section class="view" id="view-programs">
           <div class="panel">
@@ -786,8 +839,8 @@
               <div class="settings-cards-grid">
                 <div class="mini-card">
                   <h3 data-i18n="set_lang_pref_title">Langue de l'interface</h3>
-                  <p class="helper-text" data-i18n="set_lang_pref_desc">Basculez instantanément entre le Français (LTR) et l'Arabe (RTL) sur toute la plateforme.</p>
-                  <button type="button" class="btn btn-secondary" onclick="document.getElementById('langToggleBtn').click()" data-i18n="btn_switch_lang_now">Changer de langue (FR / العربية)</button>
+                  <p class="helper-text" data-i18n="set_lang_pref_desc">Basculez instantanément entre le Français (LTR), l'Anglais (LTR) et l'Arabe (RTL) sur toute la plateforme.</p>
+                  <button type="button" class="btn btn-secondary" onclick="cycleLanguage()" data-i18n="btn_switch_lang_now">Changer de langue (FR / EN / العربية)</button>
                 </div>
                 <div class="mini-card">
                   <h3 data-i18n="set_currency_title">Devise &amp; Facturation DZ</h3>
@@ -798,32 +851,22 @@
             </div>
 
             <div class="stab-pane" id="stab-roles">
+              <div class="panel-header wrap-header" style="margin-bottom:12px;">
+                <h3 style="margin:0;font-size:14.5px;" data-i18n="users_accounts_title">Comptes Enseignants &amp; Staff</h3>
+                <button type="button" class="btn btn-primary btn-sm" id="openCreateUserBtn" data-i18n="btn_create_account">+ Créer Compte</button>
+              </div>
               <div class="table-wrap">
-                <table class="data-table">
+                <table class="data-table" id="usersAccountsTable">
                   <thead>
                     <tr>
+                      <th data-i18n="col_username">Identifiant</th>
+                      <th data-i18n="col_name">Nom affiché</th>
                       <th data-i18n="col_role">Rôle</th>
-                      <th data-i18n="col_scope">Périmètre d'accès</th>
+                      <th data-i18n="col_teacher">Enseignant lié</th>
                       <th data-i18n="col_status">Statut</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong data-i18n="role_director">Direction</strong></td>
-                      <td data-i18n="role_director_scope">Accès complet : Caisse, Paie enseignants, Paramètres, Élèves, Groupes</td>
-                      <td><span class="badge badge-green" data-i18n="status_active">Actif</span></td>
-                    </tr>
-                    <tr>
-                      <td><strong data-i18n="role_reception">Réception &amp; Accueil</strong></td>
-                      <td data-i18n="role_reception_scope">Inscriptions, Pointage QR, Encaissements tranches, Reçus 80mm, Prospects</td>
-                      <td><span class="badge badge-green" data-i18n="status_active">Actif</span></td>
-                    </tr>
-                    <tr>
-                      <td><strong data-i18n="role_accounting">Comptabilité</strong></td>
-                      <td data-i18n="role_accounting_scope">Caisse nette, Dépenses, Relances impayés, Règlements enseignants</td>
-                      <td><span class="badge badge-green" data-i18n="status_active">Actif</span></td>
-                    </tr>
-                  </tbody>
+                  <tbody></tbody>
                 </table>
               </div>
             </div>

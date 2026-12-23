@@ -181,3 +181,110 @@ def test_profiles_and_attendance_endpoints():
     assert att.status_code == 200
     assert "stats" in att.json()
     assert "records" in att.json()
+
+
+def test_teacher_portal_documents_minors_and_outcomes():
+    # 1. Minor under 18 without parent phone must be rejected (422)
+    bad_minor = client.post(
+        "/api/students",
+        json={
+            "full_name": "Test Minor",
+            "birth_date": "2014-01-15",
+            "school_track": "soutien",
+        },
+    )
+    assert bad_minor.status_code == 422
+
+    # 2. Minor with parent name & phone succeeds
+    good_minor = client.post(
+        "/api/students",
+        json={
+            "full_name": "Sami Minor",
+            "birth_date": "2013-06-10",
+            "parent_name": "M. Omar",
+            "parent_phone": "0551 22 33 44",
+            "parent_relation": "Père",
+            "school_track": "soutien",
+        },
+    )
+    assert good_minor.status_code == 200
+    s_data = good_minor.json()
+    assert s_data["is_minor"] is True
+    assert s_data["parent_relation"] == "Père"
+
+    # 3. Upload dynamic student document (CNI / ID paper)
+    up = client.post(
+        f"/api/students/{s_data['id']}/documents",
+        data={"doc_type": "Carte d'identité", "title": "CNI Parent"},
+        files={"file": ("cni.png", b"\x89PNG\r\n\x1a\nfakeimgdata", "image/png")},
+    )
+    assert up.status_code == 200
+    doc_id = up.json()["id"]
+    dl = client.get(f"/api/students/{s_data['id']}/documents/{doc_id}/file")
+    assert dl.status_code == 200
+    dele = client.delete(f"/api/students/{s_data['id']}/documents/{doc_id}")
+    assert dele.status_code == 200
+
+    # 4. Group creation with duration_type="months"
+    progs = client.get("/api/programs").json()
+    teachers = client.get("/api/teachers").json()
+    rooms = client.get("/api/rooms").json()
+    grp = client.post(
+        "/api/groups",
+        json={
+            "code": "TRIAL-M3",
+            "name": "Cycle 3 Mois",
+            "program_id": progs[0]["id"],
+            "teacher_id": teachers[0]["id"],
+            "room_id": rooms[0]["id"],
+            "schedule_days": "Jeudi",
+            "start_time": "14:00",
+            "end_time": "16:00",
+            "duration_type": "months",
+            "cycle_count": 3,
+        },
+    )
+    assert grp.status_code == 200
+    assert grp.json()["sessions_per_cycle"] == 12
+
+    # 5. Enroll student and mark graduated / failed
+    enr = client.post(
+        "/api/enrollments",
+        json={"student_id": s_data["id"], "group_id": grp.json()["id"]},
+    )
+    assert enr.status_code == 200
+    enr_id = enr.json()["enrollments"][0]["id"]
+    out = client.patch(
+        f"/api/enrollments/{enr_id}/outcome",
+        json={"academic_result": "graduated", "final_score": "17/20", "evaluation_notes": "Excellent niveau"},
+    )
+    assert out.status_code == 200
+    assert out.json()["academic_result"] == "graduated"
+
+    # 6. Teacher login + Teacher portal workspace + Submit class report to Admin
+    login_res = client.post("/api/auth/login", json={"username": "yacine", "password": "prof123"})
+    assert login_res.status_code == 200
+    token = login_res.json()["token"]
+    assert login_res.json()["user"]["role"] == "teacher"
+
+    ws = client.get("/api/teacher-portal/workspace", headers={"Authorization": f"Bearer {token}"})
+    assert ws.status_code == 200
+    t_groups = ws.json()["groups"]
+    assert len(t_groups) >= 1
+
+    rep = client.post(
+        "/api/teacher-portal/reports",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "group_id": t_groups[0]["id"],
+            "topic": "Révision Bac Sujet 2026",
+            "homework": "Exercices 1-4",
+            "observations": "Très bonne séance",
+        },
+    )
+    assert rep.status_code == 200
+    assert rep.json()["status"] == "submitted"
+
+    all_reps = client.get("/api/reports")
+    assert all_reps.status_code == 200
+    assert len(all_reps.json()) >= 2

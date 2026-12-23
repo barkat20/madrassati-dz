@@ -1,17 +1,26 @@
 import io
 import os
+import uuid
+from contextlib import asynccontextmanager
 from datetime import date, datetime
 from typing import List, Optional
 
 import qrcode
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from .database import Base, SessionLocal, engine, get_db
+from .auth import (
+    create_access_token,
+    get_optional_user,
+    hash_password,
+    require_user,
+    verify_password,
+)
+from .database import Base, SessionLocal, engine, ensure_sqlite_columns, get_db
 from .models import (
     Attendance,
     ClassSession,
@@ -23,27 +32,39 @@ from .models import (
     Program,
     Room,
     SchoolSettings,
+    SessionReport,
     Student,
+    StudentDocument,
     Teacher,
     TeacherPayout,
+    UserAccount,
 )
 from .schemas import (
     AttendanceMarkRequest,
     CheckInRequest,
     EnrollmentCreate,
+    EnrollmentOutcomeUpdate,
     ExpenseCreate,
     GroupCreate,
     LeadCreate,
     LeadUpdate,
+    LoginRequest,
     PaymentCreate,
     ProgramCreate,
     RoomCreate,
     SchoolSettingsUpdate,
+    SessionReportCreate,
+    SessionReportReview,
     StudentCreate,
+    StudentUpdate,
     TeacherCreate,
     TeacherPayoutCreate,
+    UserAccountCreate,
 )
-from .seed import seed_database
+from .seed import seed_database, seed_default_accounts
+
+UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads", "students")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 ALGERIA_WILAYAS = [
     "01 - Adrar", "02 - Chlef", "03 - Laghouat", "04 - Oum El Bouaghi", "05 - Batna",
@@ -60,16 +81,17 @@ ALGERIA_WILAYAS = [
     "56 - Djanet", "57 - El M'Ghair", "58 - El Meniaa",
 ]
 
-from contextlib import asynccontextmanager
-
 Base.metadata.create_all(bind=engine)
+ensure_sqlite_columns()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    ensure_sqlite_columns()
     db = SessionLocal()
     try:
         seed_database(db)
+        seed_default_accounts(db)
     finally:
         db.close()
     yield
@@ -466,8 +488,23 @@ def list_teachers(db: Session = Depends(get_db)):
 
 @app.post("/api/teachers")
 def create_teacher(payload: TeacherCreate, db: Session = Depends(get_db)):
-    t = Teacher(**payload.model_dump())
+    data = payload.model_dump(exclude={"username", "password"})
+    t = Teacher(**data)
     db.add(t)
+    db.flush()
+
+    if payload.username and payload.password:
+        if db.query(UserAccount).filter(UserAccount.username == payload.username).first():
+            raise HTTPException(status_code=400, detail="Ce nom d'utilisateur existe déjà")
+        db.add(
+            UserAccount(
+                username=payload.username,
+                password_hash=hash_password(payload.password),
+                role="teacher",
+                display_name=t.full_name,
+                teacher_id=t.id,
+            )
+        )
     db.commit()
     db.refresh(t)
     return compute_teacher_summary(db, t)
@@ -528,7 +565,14 @@ def get_teacher_detail(teacher_id: int, db: Session = Depends(get_db)):
         }
         for s in sessions
     ]
-    return {**summary, "groups": groups, "payouts": payouts, "sessions": sessions_data}
+    account = db.query(UserAccount).filter(UserAccount.teacher_id == teacher.id).first()
+    return {
+        **summary,
+        "username": account.username if account else None,
+        "groups": groups,
+        "payouts": payouts,
+        "sessions": sessions_data,
+    }
 
 
 @app.get("/api/teacher-payouts")
@@ -574,7 +618,7 @@ def create_teacher_payout(payload: TeacherPayoutCreate, db: Session = Depends(ge
     return {"payout_id": payout.id, "teacher": compute_teacher_summary(db, teacher)}
 
 
-# ---------- Groups (with Room & Teacher conflict detection) ----------
+# ---------- Groups (with Room & Teacher conflict detection + Cycle Types) ----------
 
 @app.get("/api/groups")
 def list_groups(db: Session = Depends(get_db)):
@@ -583,6 +627,7 @@ def list_groups(db: Session = Depends(get_db)):
     for g in groups:
         price = g.price_override_dzd if g.price_override_dzd is not None else g.program.default_price_dzd
         active_enr = [e for e in g.enrollments if e.status == "active"]
+        eff_sessions = g.sessions_per_cycle if g.sessions_per_cycle is not None else g.program.sessions_per_cycle
         res.append({
             "id": g.id,
             "code": g.code,
@@ -593,7 +638,9 @@ def list_groups(db: Session = Depends(get_db)):
             "category": g.program.category,
             "level_label": g.program.level_label,
             "billing_mode": g.program.billing_mode,
-            "sessions_per_cycle": g.program.sessions_per_cycle,
+            "duration_type": g.duration_type,
+            "cycle_count": g.cycle_count,
+            "sessions_per_cycle": eff_sessions,
             "price_dzd": price,
             "teacher_id": g.teacher_id,
             "teacher_name": g.teacher.full_name,
@@ -616,6 +663,10 @@ def create_group(payload: GroupCreate, db: Session = Depends(get_db)):
     if payload.start_time >= payload.end_time:
         raise HTTPException(status_code=400, detail="L'heure de fin doit être après l'heure de début")
 
+    program = db.query(Program).filter(Program.id == payload.program_id).first()
+    if not program:
+        raise HTTPException(status_code=404, detail="Programme introuvable")
+
     # Conflict check: Room or Teacher double-booked on same day & overlapping time
     existing_groups = db.query(Group).filter(Group.status != "completed").all()
     for g in existing_groups:
@@ -633,14 +684,37 @@ def create_group(payload: GroupCreate, db: Session = Depends(get_db)):
                     detail=f"Conflit enseignant : {g.teacher.full_name} déjà affecté à {g.code} ({g.schedule_days} {g.start_time}-{g.end_time})",
                 )
 
-    group = Group(**payload.model_dump())
+    data = payload.model_dump()
+    if data.get("sessions_per_cycle") is None:
+        if data["duration_type"] == "sessions":
+            data["sessions_per_cycle"] = data["cycle_count"]
+        elif data["duration_type"] == "months":
+            data["sessions_per_cycle"] = data["cycle_count"] * 4
+        else:
+            data["sessions_per_cycle"] = program.sessions_per_cycle
+
+    group = Group(**data)
     db.add(group)
     db.commit()
     db.refresh(group)
-    return {"id": group.id, "code": group.code, "name": group.name}
+    return {
+        "id": group.id,
+        "code": group.code,
+        "name": group.name,
+        "duration_type": group.duration_type,
+        "cycle_count": group.cycle_count,
+        "sessions_per_cycle": group.sessions_per_cycle,
+    }
 
 
 # ---------- Students & QR Badges ----------
+
+def _calc_age(birth: Optional[date]) -> Optional[int]:
+    if not birth:
+        return None
+    today = date.today()
+    return today.year - birth.year - ((today.month, today.day) < (birth.month, birth.day))
+
 
 def _serialize_student(db: Session, s: Student) -> dict:
     enr_list = []
@@ -664,9 +738,28 @@ def _serialize_student(db: Session, s: Student) -> dict:
             "remaining_dzd": bal["remaining_dzd"],
             "sessions_remaining": e.sessions_remaining,
             "status": e.status,
+            "academic_result": e.academic_result or "in_progress",
+            "final_score": e.final_score or "",
+            "evaluation_notes": e.evaluation_notes or "",
+            "evaluated_at": e.evaluated_at.isoformat() if e.evaluated_at else None,
             "next_due_date": str(e.next_due_date) if e.next_due_date else None,
         })
     total_paid = sum(p.amount_dzd for p in s.payments)
+    age = _calc_age(s.birth_date)
+    is_minor = bool(s.is_minor_declared or (age is not None and age < 18))
+    docs = [
+        {
+            "id": d.id,
+            "doc_type": d.doc_type,
+            "title": d.title or d.doc_type,
+            "original_filename": d.original_filename,
+            "content_type": d.content_type,
+            "file_size": d.file_size,
+            "uploaded_at": d.uploaded_at.isoformat() if d.uploaded_at else None,
+            "url": f"/api/students/{s.id}/documents/{d.id}/file",
+        }
+        for d in sorted(s.documents, key=lambda x: x.uploaded_at or datetime.min, reverse=True)
+    ]
     return {
         "id": s.id,
         "matricule": s.matricule,
@@ -674,9 +767,14 @@ def _serialize_student(db: Session, s: Student) -> dict:
         "full_name_ar": s.full_name_ar,
         "gender": s.gender,
         "birth_date": str(s.birth_date) if s.birth_date else None,
+        "age": age,
+        "is_minor": is_minor,
+        "is_minor_declared": bool(s.is_minor_declared),
         "phone": s.phone,
         "parent_name": s.parent_name,
         "parent_phone": s.parent_phone,
+        "parent_relation": s.parent_relation or "Tuteur",
+        "parent_email": s.parent_email or "",
         "whatsapp_number": format_dz_whatsapp(s.parent_phone or s.phone),
         "wilaya": s.wilaya,
         "commune": s.commune,
@@ -688,6 +786,7 @@ def _serialize_student(db: Session, s: Student) -> dict:
         "total_paid_dzd": int(total_paid),
         "total_remaining_dzd": int(total_remaining),
         "enrollments": enr_list,
+        "documents": docs,
     }
 
 
@@ -716,6 +815,104 @@ def create_student(payload: StudentCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(student)
     return _serialize_student(db, student)
+
+
+@app.patch("/api/students/{student_id}")
+def update_student(student_id: int, payload: StudentUpdate, db: Session = Depends(get_db)):
+    student = db.query(Student).filter(Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Élève introuvable")
+    updates = payload.model_dump(exclude_unset=True)
+    for k, v in updates.items():
+        setattr(student, k, v)
+    age = _calc_age(student.birth_date)
+    if student.is_minor_declared or (age is not None and age < 18):
+        if not (student.parent_name or "").strip() or len("".join(c for c in (student.parent_phone or "") if c.isdigit())) < 9:
+            raise HTTPException(status_code=422, detail="Nom et téléphone du parent/tuteur obligatoires pour un mineur (-18 ans)")
+    db.commit()
+    db.refresh(student)
+    return _serialize_student(db, student)
+
+
+@app.post("/api/students/{student_id}/documents")
+async def upload_student_document(
+    student_id: int,
+    doc_type: str = Form("Carte d'identité"),
+    title: str = Form(""),
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+):
+    student = db.query(Student).filter(Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Élève introuvable")
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Fichier trop volumineux (max 10 Mo)")
+    ext = os.path.splitext(file.filename or "")[1].lower()
+    if ext not in {".pdf", ".jpg", ".jpeg", ".png", ".webp", ".doc", ".docx"}:
+        raise HTTPException(status_code=400, detail="Format non supporté (PDF, JPG, PNG, WEBP, DOC/DOCX)")
+
+    student_dir = os.path.join(UPLOAD_DIR, str(student_id))
+    os.makedirs(student_dir, exist_ok=True)
+    stored_name = f"{uuid.uuid4().hex}{ext}"
+    dest_path = os.path.join(student_dir, stored_name)
+    with open(dest_path, "wb") as f:
+        f.write(content)
+
+    doc = StudentDocument(
+        student_id=student.id,
+        doc_type=doc_type.strip() or "Document",
+        title=title.strip() or doc_type.strip() or (file.filename or "Document"),
+        original_filename=file.filename or f"document{ext}",
+        stored_filename=stored_name,
+        content_type=file.content_type or "application/octet-stream",
+        file_size=len(content),
+    )
+    db.add(doc)
+    db.commit()
+    db.refresh(doc)
+    return {
+        "id": doc.id,
+        "doc_type": doc.doc_type,
+        "title": doc.title,
+        "original_filename": doc.original_filename,
+        "content_type": doc.content_type,
+        "file_size": doc.file_size,
+        "uploaded_at": doc.uploaded_at.isoformat() if doc.uploaded_at else None,
+        "url": f"/api/students/{student.id}/documents/{doc.id}/file",
+    }
+
+
+@app.get("/api/students/{student_id}/documents/{doc_id}/file")
+def download_student_document(student_id: int, doc_id: int, db: Session = Depends(get_db)):
+    doc = (
+        db.query(StudentDocument)
+        .filter(StudentDocument.id == doc_id, StudentDocument.student_id == student_id)
+        .first()
+    )
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document introuvable")
+    path = os.path.join(UPLOAD_DIR, str(student_id), doc.stored_filename)
+    if not os.path.exists(path):
+        raise HTTPException(status_code=404, detail="Fichier introuvable sur le disque")
+    return FileResponse(path, media_type=doc.content_type, filename=doc.original_filename)
+
+
+@app.delete("/api/students/{student_id}/documents/{doc_id}")
+def delete_student_document(student_id: int, doc_id: int, db: Session = Depends(get_db)):
+    doc = (
+        db.query(StudentDocument)
+        .filter(StudentDocument.id == doc_id, StudentDocument.student_id == student_id)
+        .first()
+    )
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document introuvable")
+    path = os.path.join(UPLOAD_DIR, str(student_id), doc.stored_filename)
+    if os.path.exists(path):
+        os.remove(path)
+    db.delete(doc)
+    db.commit()
+    return {"ok": True}
 
 
 @app.get("/api/students/{student_id}")
@@ -782,6 +979,8 @@ def get_group_students(group_id: int, db: Session = Depends(get_db)):
             "full_name_ar": e.student.full_name_ar,
             "sessions_remaining": e.sessions_remaining,
             "remaining_dzd": bal["remaining_dzd"],
+            "academic_result": e.academic_result or "in_progress",
+            "final_score": e.final_score or "",
         })
     return rows
 
@@ -801,7 +1000,7 @@ def get_student_qr(student_id: int, db: Session = Depends(get_db)):
     return StreamingResponse(buf, media_type="image/png")
 
 
-# ---------- Enrollments & Payments (Tranches + Receipts) ----------
+# ---------- Enrollments & Payments (Tranches + Receipts + Outcomes) ----------
 
 @app.post("/api/enrollments")
 def create_enrollment(payload: EnrollmentCreate, db: Session = Depends(get_db)):
@@ -824,10 +1023,11 @@ def create_enrollment(payload: EnrollmentCreate, db: Session = Depends(get_db)):
 
     base_price = group.price_override_dzd if group.price_override_dzd is not None else group.program.default_price_dzd
     agreed = max(0, base_price - payload.discount_dzd)
+    eff_sessions = group.sessions_per_cycle if group.sessions_per_cycle is not None else group.program.sessions_per_cycle
     sessions_rem = (
         payload.sessions_remaining
         if payload.sessions_remaining is not None
-        else group.program.sessions_per_cycle
+        else eff_sessions
     )
 
     enr = Enrollment(
@@ -843,6 +1043,30 @@ def create_enrollment(payload: EnrollmentCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(enr)
     return _serialize_student(db, student)
+
+
+@app.patch("/api/enrollments/{enrollment_id}/outcome")
+def update_enrollment_outcome(enrollment_id: int, payload: EnrollmentOutcomeUpdate, db: Session = Depends(get_db)):
+    enr = db.query(Enrollment).filter(Enrollment.id == enrollment_id).first()
+    if not enr:
+        raise HTTPException(status_code=404, detail="Inscription introuvable")
+    enr.academic_result = payload.academic_result
+    enr.final_score = payload.final_score.strip()
+    enr.evaluation_notes = payload.evaluation_notes.strip()
+    enr.evaluated_at = datetime.utcnow()
+    if payload.academic_result == "graduated":
+        enr.status = "completed"
+    db.commit()
+    db.refresh(enr)
+    return {
+        "id": enr.id,
+        "student_id": enr.student_id,
+        "group_code": enr.group.code,
+        "academic_result": enr.academic_result,
+        "final_score": enr.final_score,
+        "evaluation_notes": enr.evaluation_notes,
+        "evaluated_at": enr.evaluated_at.isoformat() if enr.evaluated_at else None,
+    }
 
 
 @app.get("/api/payments")
@@ -1208,6 +1432,283 @@ def create_expense(payload: ExpenseCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(exp)
     return exp
+
+
+# ---------- Auth, User Accounts & Teacher Portal ----------
+
+@app.post("/api/auth/login")
+def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    user = (
+        db.query(UserAccount)
+        .filter(UserAccount.username == payload.username.strip().lower(), UserAccount.active.is_(True))
+        .first()
+    )
+    if not user or not verify_password(payload.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Identifiant ou mot de passe incorrect")
+    token = create_access_token(user)
+    return {
+        "token": token,
+        "user": {
+            "id": user.id,
+            "username": user.username,
+            "role": user.role,
+            "display_name": user.display_name,
+            "teacher_id": user.teacher_id,
+        },
+    }
+
+
+@app.get("/api/auth/me")
+def auth_me(user: Optional[UserAccount] = Depends(get_optional_user)):
+    if not user:
+        return None
+    return {
+        "id": user.id,
+        "username": user.username,
+        "role": user.role,
+        "display_name": user.display_name,
+        "teacher_id": user.teacher_id,
+    }
+
+
+@app.get("/api/users")
+def list_users(db: Session = Depends(get_db)):
+    users = db.query(UserAccount).order_by(UserAccount.id).all()
+    return [
+        {
+            "id": u.id,
+            "username": u.username,
+            "role": u.role,
+            "display_name": u.display_name,
+            "teacher_id": u.teacher_id,
+            "teacher_name": u.teacher.full_name if u.teacher else None,
+            "active": u.active,
+        }
+        for u in users
+    ]
+
+
+@app.post("/api/users")
+def create_user_account(payload: UserAccountCreate, db: Session = Depends(get_db)):
+    uname = payload.username.strip().lower()
+    if db.query(UserAccount).filter(UserAccount.username == uname).first():
+        raise HTTPException(status_code=400, detail="Ce nom d'utilisateur existe déjà")
+    if payload.role == "teacher" and not payload.teacher_id:
+        raise HTTPException(status_code=400, detail="Veuillez sélectionner un enseignant pour ce compte")
+    acc = UserAccount(
+        username=uname,
+        password_hash=hash_password(payload.password),
+        role=payload.role,
+        display_name=payload.display_name.strip(),
+        teacher_id=payload.teacher_id,
+    )
+    db.add(acc)
+    db.commit()
+    db.refresh(acc)
+    return {
+        "id": acc.id,
+        "username": acc.username,
+        "role": acc.role,
+        "display_name": acc.display_name,
+        "teacher_id": acc.teacher_id,
+    }
+
+
+def _resolve_teacher_for_portal(
+    teacher_id: Optional[int],
+    user: Optional[UserAccount],
+    db: Session,
+) -> Teacher:
+    target_id = user.teacher_id if (user and user.role == "teacher" and user.teacher_id) else teacher_id
+    if not target_id:
+        first_t = db.query(Teacher).order_by(Teacher.id).first()
+        if not first_t:
+            raise HTTPException(status_code=404, detail="Aucun enseignant enregistré")
+        return first_t
+    teacher = db.query(Teacher).filter(Teacher.id == target_id).first()
+    if not teacher:
+        raise HTTPException(status_code=404, detail="Enseignant introuvable")
+    return teacher
+
+
+@app.get("/api/teacher-portal/workspace")
+def teacher_portal_workspace(
+    teacher_id: Optional[int] = Query(default=None),
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    teacher = _resolve_teacher_for_portal(teacher_id, user, db)
+    summary = compute_teacher_summary(db, teacher)
+
+    groups_data = []
+    for g in teacher.groups:
+        students_list = []
+        for e in g.enrollments:
+            if e.status not in ("active", "completed"):
+                continue
+            s = e.student
+            age = _calc_age(s.birth_date)
+            is_minor = bool(s.is_minor_declared or (age is not None and age < 18))
+            students_list.append({
+                "student_id": s.id,
+                "enrollment_id": e.id,
+                "matricule": s.matricule,
+                "full_name": s.full_name,
+                "full_name_ar": s.full_name_ar,
+                "academic_level": s.academic_level,
+                "placement_level": s.placement_level,
+                "is_minor": is_minor,
+                "parent_name": s.parent_name,
+                "parent_phone": s.parent_phone or s.phone,
+                "sessions_remaining": e.sessions_remaining,
+                "status": e.status,
+                "academic_result": e.academic_result or "in_progress",
+                "final_score": e.final_score or "",
+                "evaluation_notes": e.evaluation_notes or "",
+            })
+        groups_data.append({
+            "id": g.id,
+            "code": g.code,
+            "name": g.name,
+            "category": g.program.category,
+            "program_name": g.program.name_fr,
+            "level_label": g.program.level_label,
+            "room_name": g.room.name,
+            "schedule_days": g.schedule_days,
+            "start_time": g.start_time,
+            "end_time": g.end_time,
+            "max_students": g.max_students,
+            "students": students_list,
+        })
+
+    reports = (
+        db.query(SessionReport)
+        .filter(SessionReport.teacher_id == teacher.id)
+        .order_by(SessionReport.report_date.desc(), SessionReport.id.desc())
+        .all()
+    )
+    reports_data = [
+        {
+            "id": r.id,
+            "group_id": r.group_id,
+            "group_code": r.group.code,
+            "group_name": r.group.name,
+            "report_date": str(r.report_date),
+            "topic": r.topic,
+            "homework": r.homework,
+            "observations": r.observations,
+            "present_count": r.present_count,
+            "absent_count": r.absent_count,
+            "late_count": r.late_count,
+            "status": r.status,
+            "admin_note": r.admin_note,
+        }
+        for r in reports
+    ]
+    return {"teacher": summary, "groups": groups_data, "reports": reports_data}
+
+
+@app.post("/api/teacher-portal/reports")
+def submit_session_report(
+    payload: SessionReportCreate,
+    teacher_id: Optional[int] = Query(default=None),
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    group = db.query(Group).filter(Group.id == payload.group_id).first()
+    if not group:
+        raise HTTPException(status_code=404, detail="Groupe introuvable")
+    teacher = _resolve_teacher_for_portal(teacher_id or group.teacher_id, user, db)
+    if group.teacher_id != teacher.id:
+        raise HTTPException(status_code=403, detail="Ce groupe n'est pas assigné à cet enseignant")
+
+    rep_date = payload.report_date or date.today()
+    session = (
+        db.query(ClassSession)
+        .filter(ClassSession.group_id == group.id, ClassSession.session_date == rep_date)
+        .first()
+    )
+    if not session:
+        session = ClassSession(
+            group_id=group.id,
+            teacher_id=teacher.id,
+            session_date=rep_date,
+            duration_hours=2.0,
+            topic=payload.topic,
+            teacher_present=True,
+        )
+        db.add(session)
+        db.flush()
+
+    present_c = sum(1 for a in session.attendances if a.status == "present")
+    absent_c = sum(1 for a in session.attendances if a.status == "absent")
+    late_c = sum(1 for a in session.attendances if a.status == "late")
+
+    rep = SessionReport(
+        group_id=group.id,
+        teacher_id=teacher.id,
+        report_date=rep_date,
+        topic=payload.topic.strip(),
+        homework=payload.homework.strip(),
+        observations=payload.observations.strip(),
+        present_count=present_c,
+        absent_count=absent_c,
+        late_count=late_c,
+        status="submitted",
+    )
+    db.add(rep)
+    db.commit()
+    db.refresh(rep)
+    return {
+        "id": rep.id,
+        "group_code": group.code,
+        "report_date": str(rep.report_date),
+        "topic": rep.topic,
+        "present_count": rep.present_count,
+        "absent_count": rep.absent_count,
+        "late_count": rep.late_count,
+        "status": rep.status,
+    }
+
+
+@app.get("/api/reports")
+def list_all_session_reports(db: Session = Depends(get_db)):
+    reports = (
+        db.query(SessionReport)
+        .order_by(SessionReport.report_date.desc(), SessionReport.id.desc())
+        .all()
+    )
+    return [
+        {
+            "id": r.id,
+            "group_id": r.group_id,
+            "group_code": r.group.code,
+            "group_name": r.group.name,
+            "teacher_id": r.teacher_id,
+            "teacher_name": r.teacher.full_name,
+            "report_date": str(r.report_date),
+            "topic": r.topic,
+            "homework": r.homework,
+            "observations": r.observations,
+            "present_count": r.present_count,
+            "absent_count": r.absent_count,
+            "late_count": r.late_count,
+            "status": r.status,
+            "admin_note": r.admin_note,
+        }
+        for r in reports
+    ]
+
+
+@app.patch("/api/reports/{report_id}/review")
+def review_session_report(report_id: int, payload: SessionReportReview, db: Session = Depends(get_db)):
+    rep = db.query(SessionReport).filter(SessionReport.id == report_id).first()
+    if not rep:
+        raise HTTPException(status_code=404, detail="Rapport introuvable")
+    rep.status = payload.status
+    rep.admin_note = payload.admin_note.strip()
+    db.commit()
+    return {"id": rep.id, "status": rep.status, "admin_note": rep.admin_note}
 
 
 # ---------- Static Frontend ----------

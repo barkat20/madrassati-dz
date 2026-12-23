@@ -1,5 +1,6 @@
 from datetime import date, datetime, timedelta
 from sqlalchemy.orm import Session
+from .auth import hash_password
 from .models import (
     SchoolSettings,
     Room,
@@ -11,7 +12,9 @@ from .models import (
     Payment,
     ClassSession,
     Attendance,
+    SessionReport,
     TeacherPayout,
+    UserAccount,
     Lead,
     Expense,
 )
@@ -499,4 +502,86 @@ def seed_database(db: Session) -> None:
         ),
     ])
 
+    # Mark sample minor birth dates & parent relations
+    students[2].birth_date = date(2012, 5, 14)  # Youssef Rahmani (14 yrs)
+    students[2].is_minor_declared = True
+    students[2].parent_relation = "Père"
+    students[4].birth_date = date(2009, 9, 22)  # Rayan Benmoussa (17 yrs)
+    students[4].is_minor_declared = True
+    students[4].parent_relation = "Mère"
+
+    groups[0].duration_type = "level"
+    groups[0].cycle_count = 1
+    groups[0].sessions_per_cycle = 16
+    groups[1].duration_type = "level"
+    groups[1].cycle_count = 1
+    groups[1].sessions_per_cycle = 16
+    groups[2].duration_type = "months"
+    groups[2].cycle_count = 1
+    groups[2].sessions_per_cycle = 4
+    groups[3].duration_type = "sessions"
+    groups[3].cycle_count = 4
+    groups[3].sessions_per_cycle = 4
+
+    db.add(
+        SessionReport(
+            group_id=groups[2].id,
+            teacher_id=teachers[0].id,
+            report_date=today - timedelta(days=1),
+            topic="Fonctions exponentielles & suites numériques (Sujet BAC)",
+            homework="Série d'exercices N°4 (Exercices 1 à 5)",
+            observations="Bonne participation du groupe. Amine et Rayan sont prêts pour le devoir.",
+            present_count=2,
+            absent_count=0,
+            late_count=0,
+            status="submitted",
+        )
+    )
+
+    db.commit()
+    seed_default_accounts(db)
+
+
+def seed_default_accounts(db: Session) -> None:
+    if db.query(UserAccount).first() is not None:
+        return
+    accounts = [
+        UserAccount(
+            username="admin",
+            password_hash=hash_password("admin123"),
+            role="admin",
+            display_name="Direction Générale",
+            teacher_id=None,
+        ),
+        UserAccount(
+            username="reception",
+            password_hash=hash_password("rec123"),
+            role="reception",
+            display_name="Samira (Accueil)",
+            teacher_id=None,
+        ),
+    ]
+    teachers = db.query(Teacher).order_by(Teacher.id).all()
+    for t in teachers:
+        base_user = (
+            t.full_name.lower()
+            .replace("pr.", "")
+            .replace("mme.", "")
+            .replace("m.", "")
+            .strip()
+            .split()[0]
+        )
+        uname = "".join(ch for ch in base_user if ch.isalnum()) or f"prof{t.id}"
+        if any(a.username == uname for a in accounts):
+            uname = f"{uname}{t.id}"
+        accounts.append(
+            UserAccount(
+                username=uname,
+                password_hash=hash_password("prof123"),
+                role="teacher",
+                display_name=t.full_name,
+                teacher_id=t.id,
+            )
+        )
+    db.add_all(accounts)
     db.commit()

@@ -1,6 +1,13 @@
 from datetime import date, datetime
 from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+
+def _calc_age(birth: Optional[date]) -> Optional[int]:
+    if not birth:
+        return None
+    today = date.today()
+    return today.year - birth.year - ((today.month, today.day) < (birth.month, birth.day))
 
 
 class SchoolSettingsUpdate(BaseModel):
@@ -40,6 +47,8 @@ class TeacherCreate(BaseModel):
     specialty: str = Field(min_length=2, max_length=120)
     payout_model: str = Field(default="percentage", pattern="^(percentage|per_session|hourly|fixed_monthly)$")
     payout_rate: float = Field(ge=0)
+    username: Optional[str] = Field(default=None, min_length=3, max_length=80)
+    password: Optional[str] = Field(default=None, min_length=4, max_length=120)
 
 
 class GroupCreate(BaseModel):
@@ -53,6 +62,9 @@ class GroupCreate(BaseModel):
     end_time: str = Field(pattern=r"^\d{2}:\d{2}$")
     max_students: int = Field(ge=1, le=200, default=18)
     price_override_dzd: Optional[int] = Field(default=None, ge=0)
+    duration_type: str = Field(default="sessions", pattern="^(sessions|months|level)$")
+    cycle_count: int = Field(default=4, ge=1, le=200)
+    sessions_per_cycle: Optional[int] = Field(default=None, ge=1, le=500)
 
 
 class StudentCreate(BaseModel):
@@ -60,9 +72,12 @@ class StudentCreate(BaseModel):
     full_name_ar: str = ""
     gender: str = Field(default="M", pattern="^(M|F)$")
     birth_date: Optional[date] = None
+    is_minor_declared: bool = False
     phone: str = ""
     parent_name: str = ""
     parent_phone: str = ""
+    parent_relation: str = "Tuteur"
+    parent_email: str = ""
     wilaya: str = "16 - Alger"
     commune: str = ""
     school_track: str = Field(default="langues", pattern="^(langues|soutien|both)$")
@@ -70,6 +85,35 @@ class StudentCreate(BaseModel):
     placement_level: str = "A évaluer"
     registration_fee_paid: bool = False
     notes: str = ""
+
+    @model_validator(mode="after")
+    def check_parent_if_minor(self):
+        age = _calc_age(self.birth_date)
+        is_minor = self.is_minor_declared or (age is not None and age < 18)
+        if is_minor:
+            if not self.parent_name.strip():
+                raise ValueError("Le nom du parent/tuteur est obligatoire pour un élève de moins de 18 ans")
+            if not self.parent_phone.strip() or len("".join(c for c in self.parent_phone if c.isdigit())) < 9:
+                raise ValueError("Un numéro de téléphone parent valide est obligatoire pour un élève de moins de 18 ans")
+        return self
+
+
+class StudentUpdate(BaseModel):
+    full_name: Optional[str] = Field(default=None, min_length=2, max_length=140)
+    full_name_ar: Optional[str] = None
+    birth_date: Optional[date] = None
+    is_minor_declared: Optional[bool] = None
+    phone: Optional[str] = None
+    parent_name: Optional[str] = None
+    parent_phone: Optional[str] = None
+    parent_relation: Optional[str] = None
+    parent_email: Optional[str] = None
+    wilaya: Optional[str] = None
+    commune: Optional[str] = None
+    school_track: Optional[str] = Field(default=None, pattern="^(langues|soutien|both)$")
+    academic_level: Optional[str] = None
+    placement_level: Optional[str] = None
+    notes: Optional[str] = None
 
 
 class EnrollmentCreate(BaseModel):
@@ -79,6 +123,12 @@ class EnrollmentCreate(BaseModel):
     discount_reason: str = ""
     sessions_remaining: Optional[int] = Field(default=None, ge=0)
     next_due_date: Optional[date] = None
+
+
+class EnrollmentOutcomeUpdate(BaseModel):
+    academic_result: str = Field(pattern="^(in_progress|graduated|failed)$")
+    final_score: str = ""
+    evaluation_notes: str = ""
 
 
 class PaymentCreate(BaseModel):
@@ -105,6 +155,32 @@ class AttendanceMarkRequest(BaseModel):
     status: str = Field(default="present", pattern="^(present|absent|late|excused)$")
     session_date: Optional[date] = None
     session_topic: str = ""
+
+
+class SessionReportCreate(BaseModel):
+    group_id: int
+    report_date: Optional[date] = None
+    topic: str = Field(min_length=2, max_length=200)
+    homework: str = ""
+    observations: str = ""
+
+
+class SessionReportReview(BaseModel):
+    status: str = Field(pattern="^(submitted|reviewed)$")
+    admin_note: str = ""
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=2, max_length=80)
+    password: str = Field(min_length=3, max_length=120)
+
+
+class UserAccountCreate(BaseModel):
+    username: str = Field(min_length=3, max_length=80)
+    password: str = Field(min_length=4, max_length=120)
+    role: str = Field(default="teacher", pattern="^(admin|reception|accounting|teacher)$")
+    display_name: str = Field(min_length=2, max_length=140)
+    teacher_id: Optional[int] = None
 
 
 class TeacherPayoutCreate(BaseModel):
