@@ -30,6 +30,7 @@ class SchoolSettings(Base):
     agrement_number = Column(String(80), nullable=False, default="AGR-MEN-16-2024-088")
     default_registration_fee_dzd = Column(Integer, nullable=False, default=1500)
     currency = Column(String(10), nullable=False, default="DZD")
+    logo_data = Column(Text, nullable=False, default="")
 
 
 class Room(Base):

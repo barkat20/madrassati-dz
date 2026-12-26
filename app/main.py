@@ -1,3 +1,4 @@
+import base64
 import io
 import os
 import uuid
@@ -224,8 +225,65 @@ def update_settings(payload: SchoolSettingsUpdate, db: Session = Depends(get_db)
     if not s:
         s = SchoolSettings()
         db.add(s)
-    for k, v in payload.model_dump().items():
+    for k, v in payload.model_dump(exclude_none=True).items():
         setattr(s, k, v)
+    db.commit()
+    db.refresh(s)
+    return s
+
+
+@app.post("/api/settings/logo")
+async def upload_school_logo(
+    file: Optional[UploadFile] = File(None),
+    preset_url: Optional[str] = Form(None),
+    db: Session = Depends(get_db),
+):
+    s = db.query(SchoolSettings).first()
+    if not s:
+        s = SchoolSettings()
+        db.add(s)
+
+    if preset_url:
+        allowed_presets = {"/static/logo.svg", "/static/logo-crest.svg", "/static/logo-quill.svg"}
+        if preset_url not in allowed_presets:
+            raise HTTPException(status_code=400, detail="Modèle de logo invalide")
+        s.logo_data = "" if preset_url == "/static/logo.svg" else preset_url
+        db.commit()
+        db.refresh(s)
+        return s
+
+    if not file:
+        raise HTTPException(status_code=400, detail="Aucun fichier fourni")
+
+    raw = await file.read()
+    if len(raw) == 0 or len(raw) > 2 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Fichier logo invalide (max 2 Mo)")
+
+    ext = os.path.splitext(file.filename or "")[1].lower()
+    mime_map = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".svg": "image/svg+xml",
+    }
+    mime = mime_map.get(ext) or (file.content_type if file.content_type in mime_map.values() else None)
+    if not mime:
+        raise HTTPException(status_code=400, detail="Format accepté : PNG, JPG, WEBP ou SVG")
+
+    b64 = base64.b64encode(raw).decode("ascii")
+    s.logo_data = f"data:{mime};base64,{b64}"
+    db.commit()
+    db.refresh(s)
+    return s
+
+
+@app.delete("/api/settings/logo")
+def reset_school_logo(db: Session = Depends(get_db)):
+    s = db.query(SchoolSettings).first()
+    if not s:
+        raise HTTPException(status_code=404, detail="Paramètres introuvables")
+    s.logo_data = ""
     db.commit()
     db.refresh(s)
     return s

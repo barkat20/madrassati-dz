@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>معهد الأمل للغات والدعم المدرسي — Financial Workspace</title>
   <meta name="description" content="Espace de gestion financière et pédagogique pour معهد الأمل للغات والدعم المدرسي : caisse DZD, transactions, impayés, paie enseignants, élèves et pointage QR." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23087F70'/%3E%3Cpath d='M16 7L5 12.5L16 18L27 12.5L16 7Z' fill='white'/%3E%3Cpath d='M9 15.5V21C9 21 12 24 16 24C20 24 23 21 23 21V15.5L16 19L9 15.5Z' fill='%23E7F5F1'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" id="appFavicon" />
   <link rel="preload" as="font" type="font/woff2" href="/static/fonts/inter-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/static/fonts/inter-600.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/static/fonts/ibm-plex-ar-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/static/fonts/ibm-plex-ar-500.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/static/fonts/ibm-plex-ar-600.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/static/fonts/ibm-plex-ar-700.woff2" crossorigin />
-  <link rel="stylesheet" href="/static/styles.css?v=20261226" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261226b" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -23,10 +23,7 @@
       <div class="sidebar-top">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-            </svg>
+            <img id="sidebarBrandLogo" src="/static/logo.svg" alt="Logo" class="brand-logo-img" />
           </div>
           <div class="brand-text">
             <div class="brand-name" id="sidebarSchoolName">معهد الأمل</div>
@@ -805,6 +802,37 @@
             </div>
 
             <div class="stab-pane active" id="stab-institute">
+              <div class="logo-studio-card" id="logoStudioCard">
+                <div class="logo-preview-frame">
+                  <img id="settingsLogoPreview" src="/static/logo.svg" alt="Institute Logo" />
+                </div>
+                <div style="min-width:0;flex:1;">
+                  <h3 style="margin:0 0 4px;font-size:14.5px;color:var(--navy);" data-i18n="logo_title">Logo &amp; Identité Visuelle de l'Institut</h3>
+                  <p class="helper-text" style="margin:0 0 10px;" data-i18n="logo_sub">Affiché dans le menu, la carte QR, les reçus officiels (FR), attestations et diplômes.</p>
+                  <div class="btn-row">
+                    <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                      <span data-i18n="btn_upload_logo">Importer un logo (PNG / SVG / JPG)</span>
+                      <input type="file" id="logoFileInput" accept=".png,.jpg,.jpeg,.webp,.svg" style="display:none;" onchange="uploadSchoolLogoFile(this)" />
+                    </label>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="resetSchoolLogo()" data-i18n="btn_reset_logo">Logo par défaut</button>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px;" data-i18n="logo_presets_lbl">Modèles intégrés :</div>
+                  <div class="logo-preset-grid" id="logoPresetGrid">
+                    <button type="button" class="logo-preset-btn active" data-preset="/static/logo.svg" onclick="selectLogoPreset('/static/logo.svg')" title="Al Amal">
+                      <img src="/static/logo.svg" alt="Preset 1" />
+                    </button>
+                    <button type="button" class="logo-preset-btn" data-preset="/static/logo-crest.svg" onclick="selectLogoPreset('/static/logo-crest.svg')" title="Crest">
+                      <img src="/static/logo-crest.svg" alt="Preset 2" />
+                    </button>
+                    <button type="button" class="logo-preset-btn" data-preset="/static/logo-quill.svg" onclick="selectLogoPreset('/static/logo-quill.svg')" title="Quill">
+                      <img src="/static/logo-quill.svg" alt="Preset 3" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               <form id="settingsForm" class="form-grid">
                 <div class="form-field">
                   <label data-i18n="set_name_fr">Nom de l'école (FR)</label>
@@ -915,6 +943,6 @@
   <div id="printContainer" class="print-only"></div>
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/static/app.js?v=20261226"></script>
+  <script src="/static/app.js?v=20261226b"></script>
 </body>
 </html>

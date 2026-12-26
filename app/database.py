@@ -45,6 +45,9 @@ def ensure_sqlite_columns():
             ("evaluation_notes", "VARCHAR(255) NOT NULL DEFAULT ''"),
             ("evaluated_at", "DATETIME"),
         ],
+        "school_settings": [
+            ("logo_data", "TEXT NOT NULL DEFAULT ''"),
+        ],
     }
     with engine.begin() as conn:
         for table, cols in migrations.items():

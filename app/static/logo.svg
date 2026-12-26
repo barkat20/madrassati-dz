@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="amalGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="55%" stop-color="#087F70"/>
+      <stop offset="100%" stop-color="#0B1422"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#amalGrad)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <!-- Open Book & Geometric Arch -->
+  <path d="M16 25C16 23.343 17.343 22 19 22H29C30.657 22 32 23.343 32 25V44C30.2 42.6 27.6 42 25 42H19C17.343 42 16 40.657 16 39V25Z" fill="rgba(255,255,255,0.95)"/>
+  <path d="M48 25C48 23.343 46.657 22 45 22H35C33.343 22 32 23.343 32 25V44C33.8 42.6 36.4 42 39 42H45C46.657 42 48 40.657 48 39V25Z" fill="rgba(230,246,242,0.88)"/>
+  <!-- Rising Star / Beacon -->
+  <path d="M32 10L34.4 15.2L40 16L35.8 19.6L36.8 25L32 22.3L27.2 25L28.2 19.6L24 16L29.6 15.2L32 10Z" fill="#A7F3D0"/>
+  <path d="M21 48H43" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

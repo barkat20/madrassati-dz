@@ -516,6 +516,13 @@ const I18N = {
     qa_finance: "Caisse & Impayés",
     qa_qr: "Pointage QR",
     total_volume_lbl: "Total",
+    logo_title: "Logo & Identité Visuelle de l'Institut",
+    logo_sub: "Affiché dans le menu, la carte QR, les reçus officiels (FR), attestations et diplômes.",
+    btn_upload_logo: "Importer un logo (PNG / SVG / JPG)",
+    btn_reset_logo: "Logo par défaut",
+    logo_presets_lbl: "Modèles intégrés :",
+    toast_logo_saved: "Logo de l'institut mis à jour",
+    toast_logo_reset: "Logo par défaut restauré",
   },
   ar: {
     brand_sub: "اللغات والدعم المدرسي",
@@ -1033,6 +1040,13 @@ const I18N = {
     qa_finance: "الصندوق والديون",
     qa_qr: "تسجيل الحضور QR",
     total_volume_lbl: "الإجمالي",
+    logo_title: "شعار المؤسسة والهوية البصرية",
+    logo_sub: "يظهر في القائمة الجانبية، بطاقة QR، الوصولات الرسمية (FR)، الشهادات والدبلومات.",
+    btn_upload_logo: "رفع شعار خاص (PNG / SVG / JPG)",
+    btn_reset_logo: "استعادة الشعار الافتراضي",
+    logo_presets_lbl: "نماذج جاهزة:",
+    toast_logo_saved: "تم تحديث شعار المؤسسة بنجاح",
+    toast_logo_reset: "تمت استعادة الشعار الافتراضي",
   },
   en: {
     brand_sub: "Languages & Academic Support",
@@ -1538,6 +1552,13 @@ const I18N = {
     qa_finance: "Cashbox & Debts",
     qa_qr: "QR Check-In",
     total_volume_lbl: "Total",
+    logo_title: "Institute Logo & Visual Identity",
+    logo_sub: "Shown in the sidebar, QR card, official receipts (FR), attestations, and diplomas.",
+    btn_upload_logo: "Upload Logo (PNG / SVG / JPG)",
+    btn_reset_logo: "Default Logo",
+    logo_presets_lbl: "Built-in presets:",
+    toast_logo_saved: "Institute logo updated",
+    toast_logo_reset: "Default logo restored",
   },
 };
 
@@ -1857,11 +1878,30 @@ async function refreshCurrentView() {
   }
 }
 
+function getActiveLogoSrc() {
+  const custom = state.settings && state.settings.logo_data;
+  return custom ? custom : "/static/logo.svg";
+}
+
+function applyLogoUI() {
+  const src = getActiveLogoSrc();
+  const sidebarImg = document.getElementById("sidebarBrandLogo");
+  if (sidebarImg) sidebarImg.src = src;
+  const previewImg = document.getElementById("settingsLogoPreview");
+  if (previewImg) previewImg.src = src;
+  const favicon = document.getElementById("appFavicon");
+  if (favicon) favicon.href = src;
+  document.querySelectorAll("#logoPresetGrid .logo-preset-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.preset === src);
+  });
+}
+
 async function loadBootstrap() {
   const [settings, wilayas] = await Promise.all([api("/api/settings"), api("/api/wilayas")]);
   state.settings = settings;
   state.wilayas = wilayas;
   document.getElementById("sidebarWilaya").textContent = settings.wilaya;
+  applyLogoUI();
   if (state.authToken) {
     try {
       const me = await api("/api/auth/me");
@@ -2548,10 +2588,13 @@ window.openCertificateModal = function (studentId, enrollmentId) {
     t("btn_print_diploma"),
     `<div class="official-paper" id="diplomaPaperArea">
       <div class="official-paper-head">
-        <div>
-          <strong style="font-size:15px;">${esc(st.name_fr || "Institut El-Amel")}</strong><br>
-          <small>${esc(st.address || "")} • ${esc(st.phone || "")}</small><br>
-          <small>Agrément : ${esc(st.agrement_number || "")}</small>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="${esc(getActiveLogoSrc())}" class="doc-logo-sm" alt="Logo" />
+          <div>
+            <strong style="font-size:15px;">${esc(st.name_fr || "Institut El-Amel")}</strong><br>
+            <small>${esc(st.address || "")} • ${esc(st.phone || "")}</small><br>
+            <small>Agrément : ${esc(st.agrement_number || "")}</small>
+          </div>
         </div>
         <div dir="rtl" style="text-align:end;">
           <strong style="font-size:15px;">${esc(st.name_ar || "معهد الأمل")}</strong><br>
@@ -3123,6 +3166,7 @@ async function loadSettings() {
   Object.keys(s).forEach((k) => {
     if (form.elements[k]) form.elements[k].value = s[k];
   });
+  applyLogoUI();
   renderUsersTable();
 }
 
@@ -3517,9 +3561,12 @@ window.openQrBadgeModal = function (studentId) {
   openModal(
     t("modal_qr_badge", { name: s.full_name }),
     `<div class="dz-id-card" id="badgeCardArea">
-      <div class="dz-id-head">
-        <div style="font-size:12px;font-weight:700;">${esc(schoolAr)}</div>
-        <div style="font-size:11px;opacity:0.85;">${esc(schoolFr)}</div>
+      <div class="dz-id-head" style="display:flex;align-items:center;justify-content:center;gap:10px;text-align:start;">
+        <img src="${esc(getActiveLogoSrc())}" style="width:36px;height:36px;border-radius:8px;background:#fff;padding:2px;object-fit:contain;flex-shrink:0;" alt="Logo" />
+        <div>
+          <div style="font-size:12px;font-weight:700;">${esc(schoolAr)}</div>
+          <div style="font-size:11px;opacity:0.85;">${esc(schoolFr)}</div>
+        </div>
       </div>
       <div class="dz-id-body">
         <div class="dz-id-avatar">${esc(initials(s.full_name))}</div>
@@ -3551,7 +3598,10 @@ window.openAttestationModal = function (studentId) {
     t("modal_attestation", { name: s.full_name }),
     `<div class="attestation-sheet" id="attestationSheetArea">
       <div class="attestation-header">
-        <div><strong>${esc(st.name_fr || "Institut El-Amel")}</strong><br><small>${esc(st.address || "")} • ${esc(st.phone || "")}</small></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="${esc(getActiveLogoSrc())}" class="doc-logo-sm" alt="Logo" />
+          <div><strong>${esc(st.name_fr || "Institut El-Amel")}</strong><br><small>${esc(st.address || "")} • ${esc(st.phone || "")}</small></div>
+        </div>
         <div dir="rtl" style="text-align:end;"><strong>${esc(st.name_ar || "معهد الأمل")}</strong><br><small>RC: ${esc(st.rc_number || "")} | Agr: ${esc(st.agrement_number || "")}</small></div>
       </div>
       <div class="attestation-title">${esc(t("att_doc_title"))}</div>
@@ -3628,11 +3678,14 @@ window.printPaymentReceipt = function (p) {
   const frenchPaperHtml = `
     <div class="official-paper" id="frenchPaperPrintBox" dir="ltr" style="text-align:left;">
       <div class="official-paper-head">
-        <div>
-          <strong style="font-size:15px;">${esc(s.name_fr || "Institut El-Amel")}</strong><br>
-          <small>${esc(s.address || "")} — ${esc(s.wilaya || "")}</small><br>
-          <small>Tél : ${esc(s.phone || "")} • Email : ${esc(s.email || "")}</small><br>
-          <small>RC : ${esc(s.rc_number || "")} | NIF : ${esc(s.nif_number || "")} | Agrément : ${esc(s.agrement_number || "")}</small>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="${esc(getActiveLogoSrc())}" class="doc-logo-sm" alt="Logo" />
+          <div>
+            <strong style="font-size:15px;">${esc(s.name_fr || "Institut El-Amel")}</strong><br>
+            <small>${esc(s.address || "")} — ${esc(s.wilaya || "")}</small><br>
+            <small>Tél : ${esc(s.phone || "")} • Email : ${esc(s.email || "")}</small><br>
+            <small>RC : ${esc(s.rc_number || "")} | NIF : ${esc(s.nif_number || "")} | Agrément : ${esc(s.agrement_number || "")}</small>
+          </div>
         </div>
         <div style="text-align:right;">
           <div style="font-weight:700;color:#087F70;">REÇU N° ${esc(p.receipt_number)}</div>
@@ -3669,6 +3722,7 @@ window.printPaymentReceipt = function (p) {
   const ticketHtml = `
     <div class="thermal-receipt" id="receiptPrintBox">
       <center>
+        <img src="${esc(getActiveLogoSrc())}" class="doc-logo-sm" style="margin-bottom:4px;" alt="Logo" />
         <h4>${esc(s.name_fr || "Institut El-Amel")}</h4>
         <p>${esc(s.name_ar || "")}</p>
         <p>${esc(s.address || "")} • ${esc(s.phone || "")}</p>
@@ -4442,12 +4496,51 @@ document.getElementById("settingsForm").addEventListener("submit", async (e) => 
   try {
     state.settings = await api("/api/settings", { method: "PUT", body: JSON.stringify(fd) });
     document.getElementById("sidebarWilaya").textContent = state.settings.wilaya;
+    applyLogoUI();
     applyLanguage();
     showToast(t("toast_settings_saved"));
   } catch (err) {
     showToast(err.message, true);
   }
 });
+
+window.uploadSchoolLogoFile = async function (input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const formData = new FormData();
+  formData.append("file", file);
+  try {
+    state.settings = await api("/api/settings/logo", { method: "POST", body: formData });
+    applyLogoUI();
+    showToast(t("toast_logo_saved"));
+  } catch (err) {
+    showToast(err.message, true);
+  } finally {
+    input.value = "";
+  }
+};
+
+window.selectLogoPreset = async function (presetUrl) {
+  const formData = new FormData();
+  formData.append("preset_url", presetUrl);
+  try {
+    state.settings = await api("/api/settings/logo", { method: "POST", body: formData });
+    applyLogoUI();
+    showToast(t("toast_logo_saved"));
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
+
+window.resetSchoolLogo = async function () {
+  try {
+    state.settings = await api("/api/settings/logo", { method: "DELETE" });
+    applyLogoUI();
+    showToast(t("toast_logo_reset"));
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
 
 (async function init() {
   await loadBootstrap();

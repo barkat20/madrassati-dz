@@ -288,3 +288,45 @@ def test_teacher_portal_documents_minors_and_outcomes():
     all_reps = client.get("/api/reports")
     assert all_reps.status_code == 200
     assert len(all_reps.json()) >= 2
+
+
+def test_institute_logo_studio_and_presets():
+    # 1. Select built-in preset SVG
+    res = client.post("/api/settings/logo", data={"preset_url": "/static/logo-crest.svg"})
+    assert res.status_code == 200
+    assert res.json()["logo_data"] == "/static/logo-crest.svg"
+
+    # 2. Normal settings update preserves existing logo_data
+    cur = client.get("/api/settings").json()
+    upd = client.put(
+        "/api/settings",
+        json={
+            "name_fr": cur["name_fr"],
+            "name_ar": cur["name_ar"],
+            "wilaya": cur["wilaya"],
+            "commune": cur["commune"],
+            "address": cur["address"],
+            "phone": cur["phone"],
+            "email": cur["email"],
+            "rc_number": cur["rc_number"],
+            "nif_number": cur["nif_number"],
+            "agrement_number": cur["agrement_number"],
+            "default_registration_fee_dzd": cur["default_registration_fee_dzd"],
+        },
+    )
+    assert upd.status_code == 200
+    assert upd.json()["logo_data"] == "/static/logo-crest.svg"
+
+    # 3. Upload custom PNG logo file
+    up = client.post(
+        "/api/settings/logo",
+        files={"file": ("brand.png", b"\x89PNG\r\n\x1a\ncustomlogo", "image/png")},
+    )
+    assert up.status_code == 200
+    assert up.json()["logo_data"].startswith("data:image/png;base64,")
+
+    # 4. Reset to default logo
+    reset = client.delete("/api/settings/logo")
+    assert reset.status_code == 200
+    assert reset.json()["logo_data"] == ""
+

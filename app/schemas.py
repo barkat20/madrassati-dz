@@ -22,6 +22,7 @@ class SchoolSettingsUpdate(BaseModel):
     nif_number: str
     agrement_number: str
     default_registration_fee_dzd: int = Field(ge=0)
+    logo_data: Optional[str] = None
 
 
 class RoomCreate(BaseModel):

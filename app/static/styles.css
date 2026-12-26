@@ -1866,3 +1866,94 @@ textarea.input {
   .panel { padding: 15px; }
   .exec-quickbar { padding: 12px; }
 }
+
+/* ==========================================================================
+   INSTITUTE LOGO, PRESETS & PRINTABLE DOCUMENT EMBLEM
+   ========================================================================== */
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+.doc-logo-sm {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  padding: 2px;
+}
+
+.logo-studio-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.logo-preview-frame {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-xs);
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.logo-preview-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.logo-preset-grid {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.logo-preset-btn {
+  width: 46px;
+  height: 46px;
+  padding: 3px;
+  border-radius: 11px;
+  border: 2px solid var(--border);
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.logo-preset-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+}
+
+.logo-preset-btn.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+.logo-preset-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 7px;
+  display: block;
+}
+
