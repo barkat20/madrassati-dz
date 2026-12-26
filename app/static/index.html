@@ -6,11 +6,13 @@
   <title>معهد الأمل للغات والدعم المدرسي — Financial Workspace</title>
   <meta name="description" content="Espace de gestion financière et pédagogique pour معهد الأمل للغات والدعم المدرسي : caisse DZD, transactions, impayés, paie enseignants, élèves et pointage QR." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23087F70'/%3E%3Cpath d='M16 7L5 12.5L16 18L27 12.5L16 7Z' fill='white'/%3E%3Cpath d='M9 15.5V21C9 21 12 24 16 24C20 24 23 21 23 21V15.5L16 19L9 15.5Z' fill='%23E7F5F1'/%3E%3C/svg%3E" />
+  <link rel="preload" as="font" type="font/woff2" href="/static/fonts/inter-400.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="/static/fonts/inter-600.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/static/fonts/ibm-plex-ar-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/static/fonts/ibm-plex-ar-500.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/static/fonts/ibm-plex-ar-600.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/static/fonts/ibm-plex-ar-700.woff2" crossorigin />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261226" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -261,6 +263,22 @@
       <main class="content" id="mainContent">
         <!-- VIEW A: FINANCIAL WORKSPACE DASHBOARD -->
         <section class="view active" id="view-dashboard">
+          <div class="exec-quickbar" id="dashQuickBar">
+            <div class="exec-status">
+              <span class="live-pulse-dot" aria-hidden="true"></span>
+              <div>
+                <strong id="dashExecTitle" style="font-size:13.5px;color:var(--navy);">معهد الأمل — Workspace</strong>
+                <span class="panel-subtitle" data-i18n="dash_exec_sub" style="margin-top:0;">Pilotage financier, trésorerie DZD &amp; suivi pédagogique en temps réel</span>
+              </div>
+            </div>
+            <div class="exec-actions">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openNewStudentModal()" data-i18n="btn_new_student">+ Nouvel Élève</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="switchView('finance')" data-i18n="qa_finance">Caisse &amp; Impayés</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="switchView('checkin')" data-i18n="qa_qr">Pointage QR</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="switchView('reports')" data-i18n="nav_reports">Rapports de Séances</button>
+            </div>
+          </div>
+
           <div class="kpi-grid kpi-grid-fin" id="dashboardKpis"></div>
 
           <div class="fin-analytics-grid">
@@ -283,7 +301,10 @@
               <div class="panel-header">
                 <h2 data-i18n="dash_methods_title">Répartition par Mode de Paiement</h2>
               </div>
-              <div class="method-bars" id="methodBars"></div>
+              <div class="methods-analytics-split">
+                <div class="donut-box" id="methodDonutBox"></div>
+                <div class="method-bars" id="methodBars"></div>
+              </div>
               <div class="panel-subhead" data-i18n="dash_payroll_debt_head">Indicateurs Paie Profs &amp; Recouvrement</div>
               <div id="dashFinRatiosBox"></div>
             </div>
@@ -894,6 +915,6 @@
   <div id="printContainer" class="print-only"></div>
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=20261226"></script>
 </body>
 </html>

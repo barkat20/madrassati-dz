@@ -512,6 +512,10 @@ const I18N = {
     reports_admin_sub: "Comptes-rendus pédagogiques et présences envoyés par les enseignants après chaque séance",
     btn_refresh: "Actualiser",
     col_att_summary: "Présences",
+    dash_exec_sub: "Pilotage financier, trésorerie DZD & suivi pédagogique en temps réel",
+    qa_finance: "Caisse & Impayés",
+    qa_qr: "Pointage QR",
+    total_volume_lbl: "Total",
   },
   ar: {
     brand_sub: "اللغات والدعم المدرسي",
@@ -1025,6 +1029,10 @@ const I18N = {
     reports_admin_sub: "التقارير البيداغوجية اليومية وحصيلة الحضور المرسلة بعد كل حصة",
     btn_refresh: "تحديث",
     col_att_summary: "الحضور",
+    dash_exec_sub: "متابعة الخزينة بالدينار، التحصيل الدراسي والنشاط البيداغوجي الفوري",
+    qa_finance: "الصندوق والديون",
+    qa_qr: "تسجيل الحضور QR",
+    total_volume_lbl: "الإجمالي",
   },
   en: {
     brand_sub: "Languages & Academic Support",
@@ -1526,6 +1534,10 @@ const I18N = {
     reports_admin_sub: "Daily class summaries & attendance reports sent by teachers after each session",
     btn_refresh: "Refresh",
     col_att_summary: "Attendance",
+    dash_exec_sub: "Real-time DZD treasury, tuition collection & academic operations",
+    qa_finance: "Cashbox & Debts",
+    qa_qr: "QR Check-In",
+    total_volume_lbl: "Total",
   },
 };
 
@@ -1681,9 +1693,25 @@ function kpiIcon(kind) {
 
 function showToast(msg, isError = false) {
   const el = document.getElementById("toast");
-  el.textContent = msg;
+  const icon = isError
+    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>`;
+  el.innerHTML = `${icon}<span>${esc(msg)}</span>`;
   el.className = `toast ${isError ? "error" : ""}`;
-  setTimeout(() => el.classList.add("hidden"), 3400);
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+}
+
+function tablePersonHtml(primaryHtml, subHtml = "", rawName = "", tone = "") {
+  const toneCls = tone ? ` tone-${tone}` : "";
+  return `
+    <div class="table-person">
+      <div class="table-avatar${toneCls}">${esc(initials(rawName || "AL"))}</div>
+      <div style="min-width:0;">
+        <div>${primaryHtml}</div>
+        ${subHtml ? `<small style="color:var(--text-muted)">${subHtml}</small>` : ""}
+      </div>
+    </div>`;
 }
 
 async function api(path, opts = {}) {
@@ -1776,6 +1804,8 @@ function applyLanguage() {
     const schoolTitle = state.lang === "ar" ? state.settings.name_ar : state.settings.name_fr;
     document.getElementById("sidebarSchoolName").textContent = schoolTitle;
     document.getElementById("breadcrumbRoot").textContent = schoolTitle;
+    const execTitle = document.getElementById("dashExecTitle");
+    if (execTitle) execTitle.textContent = `${schoolTitle} — ${state.settings.wilaya || ""}`;
   }
   applyRoleUI();
 }
@@ -1918,41 +1948,89 @@ function renderRevenueSvgChart(series) {
     box.innerHTML = `<div class="empty-cell">${esc(t("empty_payments"))}</div>`;
     return;
   }
-  const w = 540;
-  const h = 195;
-  const padL = 16;
-  const padR = 16;
-  const padT = 18;
-  const padB = 28;
+  const w = 560;
+  const h = 215;
+  const padL = 46;
+  const padR = 14;
+  const padT = 16;
+  const padB = 30;
   const innerW = w - padL - padR;
   const innerH = h - padT - padB;
   const maxVal = Math.max(1000, ...series.flatMap((d) => [d.revenue_dzd, d.expenses_dzd]));
   const slotW = innerW / series.length;
   const barW = Math.min(20, slotW * 0.34);
 
-  const gridLines = [0.25, 0.5, 0.75, 1]
+  const defs = `
+    <defs>
+      <linearGradient id="revBarGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#10B981" />
+        <stop offset="100%" stop-color="#087F70" />
+      </linearGradient>
+      <linearGradient id="expBarGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#F87171" />
+        <stop offset="100%" stop-color="#DC2626" />
+      </linearGradient>
+    </defs>`;
+
+  const gridLines = [0, 0.5, 1]
     .map((f) => {
       const y = padT + innerH * (1 - f);
-      return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#E5E7EB" stroke-dasharray="3 3" />`;
+      const val = Math.round(maxVal * f);
+      const shortVal = val >= 1000 ? `${Math.round(val / 1000)}k` : `${val}`;
+      return `
+        <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${f === 0 ? "rgba(15,23,42,0.14)" : "rgba(15,23,42,0.07)"}" ${f > 0 ? 'stroke-dasharray="3 3"' : ""} />
+        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748B">${shortVal}</text>`;
     })
     .join("");
 
   const bars = series
     .map((d, idx) => {
       const cx = padL + idx * slotW + slotW / 2;
-      const revH = Math.max(3, (d.revenue_dzd / maxVal) * innerH);
-      const expH = Math.max(d.expenses_dzd > 0 ? 3 : 0, (d.expenses_dzd / maxVal) * innerH);
+      const revH = Math.max(4, (d.revenue_dzd / maxVal) * innerH);
+      const expH = Math.max(d.expenses_dzd > 0 ? 4 : 0, (d.expenses_dzd / maxVal) * innerH);
       return `
-        <g onmousemove="showChartTooltip(event, '${esc(d.label)}', ${d.revenue_dzd}, ${d.expenses_dzd})" onmouseleave="hideChartTooltip()">
-          <rect x="${padL + idx * slotW}" y="${padT}" width="${slotW}" height="${innerH}" fill="transparent" />
-          <rect x="${cx - barW - 2}" y="${padT + innerH - revH}" width="${barW}" height="${revH}" rx="4" fill="#087F70" />
-          <rect x="${cx + 2}" y="${padT + innerH - expH}" width="${barW}" height="${expH}" rx="4" fill="#DC2626" />
-          <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#667085">${esc(d.label)}</text>
+        <g style="cursor:pointer;" onmousemove="showChartTooltip(event, '${esc(d.label)}', ${d.revenue_dzd}, ${d.expenses_dzd})" onmouseleave="hideChartTooltip()">
+          <rect x="${padL + idx * slotW + 2}" y="${padT}" width="${slotW - 4}" height="${innerH}" rx="6" fill="transparent" />
+          <rect x="${cx - barW - 2}" y="${padT + innerH - revH}" width="${barW}" height="${revH}" rx="5" fill="url(#revBarGrad)" />
+          <rect x="${cx + 2}" y="${padT + innerH - expH}" width="${barW}" height="${expH}" rx="5" fill="url(#expBarGrad)" />
+          <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748B">${esc(d.label)}</text>
         </g>`;
     })
     .join("");
 
-  box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Cash flow chart">${gridLines}${bars}</svg>`;
+  box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Cash flow chart">${defs}${gridLines}${bars}</svg>`;
+}
+
+function renderMethodDonutChart(methods, totalRev) {
+  const box = document.getElementById("methodDonutBox");
+  if (!box) return;
+  const colorMap = { cash: "#087F70", baridimob: "#D97706", cib: "#2563EB", ccp: "#64748B" };
+  const r = 50;
+  const c = 2 * Math.PI * r;
+  let offset = 0;
+  const entries = Object.entries(methods || {}).filter(([, val]) => val > 0);
+  const segs = entries.length === 0
+    ? `<circle cx="68" cy="68" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="14" />`
+    : entries
+        .map(([k, val]) => {
+          const frac = val / Math.max(1, totalRev);
+          const dash = Math.max(2, frac * c);
+          const seg = `<circle cx="68" cy="68" r="${r}" fill="none" stroke="${colorMap[k] || "#087F70"}" stroke-width="14" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${-offset}" transform="rotate(-90 68 68)" />`;
+          offset += dash;
+          return seg;
+        })
+        .join("");
+
+  const compactTotal = totalRev >= 1000 ? `${(totalRev / 1000).toFixed(totalRev % 1000 === 0 ? 0 : 1)}k` : `${totalRev}`;
+  box.innerHTML = `
+    <svg width="136" height="136" viewBox="0 0 136 136" role="img" aria-label="Payment methods distribution">
+      <circle cx="68" cy="68" r="${r}" fill="none" stroke="#F1F5F9" stroke-width="14" />
+      ${segs}
+    </svg>
+    <div class="donut-center-text">
+      <div class="donut-center-lbl">${esc(t("total_volume_lbl"))}</div>
+      <div class="donut-center-val amt">${esc(compactTotal)} ${state.lang === "ar" ? "دج" : "DA"}</div>
+    </div>`;
 }
 
 function renderDashboard(data) {
@@ -1987,18 +2065,22 @@ function renderDashboard(data) {
 
   renderRevenueSvgChart(data.revenue_series);
 
-  const methods = data.revenue_by_method;
+  const methods = data.revenue_by_method || {};
   const totalRev = Math.max(1, Object.values(methods).reduce((a, b) => a + b, 0));
+  const rawTotalRev = Object.values(methods).reduce((a, b) => a + b, 0);
+  renderMethodDonutChart(methods, rawTotalRev);
+  const methodColors = { cash: "#087F70", baridimob: "#D97706", cib: "#2563EB", ccp: "#64748B" };
   document.getElementById("methodBars").innerHTML = Object.entries(methods)
     .map(([key, val]) => {
       const pct = Math.round((val / totalRev) * 100);
+      const col = methodColors[key] || "#087F70";
       return `
       <div class="method-row">
         <div class="method-row-top">
-          <span>${esc(methodLabel(key, true))}</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="legend-dot" style="background:${col};"></span>${esc(methodLabel(key, true))}</span>
           <span>${fmtAmtHtml(val)} <small style="color:var(--text-muted)">(${pct}%)</small></span>
         </div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div>
       </div>`;
     })
     .join("");
@@ -2015,7 +2097,7 @@ function renderDashboard(data) {
       </div>
       <div class="method-row">
         <div class="method-row-top"><span>${esc(t("fin_payroll_ratio"))}</span><span>${payrollPct}%</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${payrollPct}%;background:#175CD3;"></div></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${payrollPct}%;background:#2563EB;"></div></div>
       </div>
     </div>`;
 
@@ -2035,10 +2117,11 @@ function renderDashboard(data) {
               : tx.party_type === "teacher"
               ? `<button class="btn btn-secondary btn-xs" onclick="openTeacherProfile(${tx.party_id})">${esc(t("btn_profile"))}</button>`
               : `<span style="color:var(--text-muted)">—</span>`;
+            const tone = tx.direction === "out" ? "amber" : tx.party_type === "teacher" ? "cobalt" : "";
             return `
             <tr>
               <td><strong>${ltr(tx.tx_id)}</strong></td>
-              <td><strong>${esc(partyDisplay)}</strong><br><small style="color:var(--text-muted)">${ltr(tx.party_sub)}</small></td>
+              <td>${tablePersonHtml(`<strong>${esc(partyDisplay)}</strong>`, ltr(tx.party_sub), partyDisplay, tone)}</td>
               <td><span class="badge ${tx.direction === "in" ? "badge-green" : "badge-slate"}">${esc(txTypeLabel(tx.tx_type))}</span></td>
               <td>${renderMethodBadge(tx.method)}</td>
               <td class="num-cell ${amtClass}"><span class="amt">${amtSign} ${esc(fmtDZD(tx.amount_dzd))}</span></td>
@@ -2062,7 +2145,7 @@ function renderDashboard(data) {
             const paidPct = Math.min(100, Math.round((u.paid_dzd / Math.max(1, u.total_agreed_dzd)) * 100));
             return `
             <tr>
-              <td><a href="#" onclick="openStudentProfile(${u.student_id});return false;" style="color:inherit;text-decoration:none;"><strong>${esc(u.student_name)}</strong></a><br><small style="color:var(--text-muted)">${ltr(u.matricule)}</small></td>
+              <td>${tablePersonHtml(`<a href="#" onclick="openStudentProfile(${u.student_id});return false;" style="color:inherit;text-decoration:none;"><strong>${esc(u.student_name)}</strong></a>`, ltr(u.matricule), u.student_name, "amber")}</td>
               <td>${ltr(u.group_code)}</td>
               <td style="min-width:130px;">
                 <div class="cap-meta"><span>${fmtAmtHtml(u.paid_dzd)}</span><span class="cap-pct">${paidPct}%</span></div>
@@ -2152,15 +2235,13 @@ function renderStudentsTable() {
               ? `<span class="badge badge-amber" style="margin-inline-start:6px;">${esc(t("badge_minor"))}</span>`
               : "";
             const firstEnrId = s.enrollments[0]?.id || "";
+            const mainName = state.lang === "ar" && s.full_name_ar ? s.full_name_ar : s.full_name;
+            const subName = state.lang === "ar" ? s.full_name : (s.full_name_ar || "");
+            const tone = s.school_track === "langues" ? "cobalt" : s.school_track === "both" ? "amber" : "";
             return `
             <tr>
               <td><strong>${ltr(s.matricule)}</strong></td>
-              <td>
-                <a href="#" onclick="openStudentProfile(${s.id});return false;" style="color:inherit;text-decoration:none;">
-                  <strong>${esc(state.lang === "ar" && s.full_name_ar ? s.full_name_ar : s.full_name)}</strong>
-                </a>${minorTag}<br>
-                <small style="color:var(--text-muted)">${esc(state.lang === "ar" ? s.full_name : (s.full_name_ar || ""))}</small>
-              </td>
+              <td>${tablePersonHtml(`<a href="#" onclick="openStudentProfile(${s.id});return false;" style="color:inherit;text-decoration:none;"><strong>${esc(mainName)}</strong></a>${minorTag}`, esc(subName), s.full_name, tone)}</td>
               <td>
                 <span class="badge ${s.school_track === "langues" ? "badge-blue" : s.school_track === "both" ? "badge-amber" : "badge-green"}">${esc(trackLabel(s.school_track))}</span><br>
                 <small>${esc(s.academic_level)} • ${ltr(s.placement_level)}</small>
@@ -2913,13 +2994,13 @@ async function loadFinance() {
 function renderFinanceView() {
   const k = state.dashboardData?.kpis || {};
   document.getElementById("financeSummaryKpis").innerHTML = [
-    { label: t("kpi_net_cashbox"), val: fmtDZD(k.net_cashbox_dzd), cls: "is-good", icon: "wallet" },
-    { label: t("fin_monthly_rev"), val: fmtDZD(k.monthly_revenue_dzd), cls: "", icon: "trend" },
-    { label: t("fin_monthly_exp"), val: fmtDZD(k.monthly_expenses_dzd), cls: "", icon: "alert" },
+    { label: t("kpi_net_cashbox"), val: fmtDZD(k.net_cashbox_dzd), cls: "kpi-hero", icon: "wallet" },
+    { label: t("fin_monthly_rev"), val: fmtDZD(k.monthly_revenue_dzd), cls: "is-good", icon: "trend" },
+    { label: t("fin_monthly_exp"), val: fmtDZD(k.monthly_expenses_dzd), cls: k.monthly_expenses_dzd > 0 ? "is-danger" : "", icon: "alert" },
     { label: t("kpi_teacher_due"), val: fmtDZD(k.total_teacher_due_dzd), cls: k.total_teacher_due_dzd > 0 ? "is-warn" : "", icon: "briefcase" },
   ]
     .map(
-      (c) => `<div class="kpi-card ${c.cls}"><div class="kpi-head"><div class="kpi-label">${esc(c.label)}</div><div class="kpi-icon">${kpiIcon(c.icon)}</div></div><div class="kpi-value">${esc(c.val)}</div></div>`
+      (c) => `<div class="kpi-card ${c.cls}"><div class="kpi-head"><div class="kpi-label">${esc(c.label)}</div><div class="kpi-icon">${kpiIcon(c.icon)}</div></div><div class="kpi-value amt">${esc(c.val)}</div></div>`
     )
     .join("");
 
@@ -2930,14 +3011,14 @@ function renderFinanceView() {
           .map(
             (tr) => `
           <tr>
-            <td><a href="#" onclick="openTeacherProfile(${tr.id});return false;" style="color:inherit;text-decoration:none;"><strong>${esc(tr.full_name)}</strong></a><br><small>${esc(tr.phone)}</small></td>
+            <td>${tablePersonHtml(`<a href="#" onclick="openTeacherProfile(${tr.id});return false;" style="color:inherit;text-decoration:none;"><strong>${esc(tr.full_name)}</strong></a>`, ltr(tr.phone), tr.full_name, "cobalt")}</td>
             <td>${esc(tr.specialty)}</td>
             <td><span class="badge badge-blue">${esc(formatPayoutModel(tr))}</span></td>
-            <td class="num-cell">${esc(fmtDZD(tr.collected_dzd))}</td>
+            <td class="num-cell">${fmtAmtHtml(tr.collected_dzd)}</td>
             <td>${tr.sessions_count} (${tr.total_hours}h)</td>
-            <td class="num-cell"><strong>${esc(fmtDZD(tr.earned_dzd))}</strong></td>
-            <td class="num-cell">${esc(fmtDZD(tr.already_paid_dzd))}</td>
-            <td class="num-cell"><span class="badge ${tr.balance_due_dzd > 0 ? "badge-amber" : "badge-green"}">${esc(fmtDZD(tr.balance_due_dzd))}</span></td>
+            <td class="num-cell"><strong>${fmtAmtHtml(tr.earned_dzd)}</strong></td>
+            <td class="num-cell">${fmtAmtHtml(tr.already_paid_dzd)}</td>
+            <td class="num-cell"><span class="badge ${tr.balance_due_dzd > 0 ? "badge-amber" : "badge-green"}">${fmtAmtHtml(tr.balance_due_dzd)}</span></td>
             <td><button class="btn btn-primary btn-xs" onclick="openTeacherPayoutModal(${tr.id}, '${esc(tr.full_name)}', ${tr.balance_due_dzd || 3000})">${esc(t("btn_settle"))}</button></td>
           </tr>`
           )
@@ -2950,10 +3031,10 @@ function renderFinanceView() {
           .map(
             (p) => `
           <tr>
-            <td><strong>${esc(p.receipt_number)}</strong></td>
-            <td>${esc(p.student_name)}<br><small>${esc(p.group_code)}</small></td>
+            <td><strong>${ltr(p.receipt_number)}</strong></td>
+            <td>${tablePersonHtml(`<strong>${esc(p.student_name)}</strong>`, ltr(p.group_code), p.student_name)}</td>
             <td>${esc(p.period_label)}</td>
-            <td class="num-cell"><strong>${esc(fmtDZD(p.amount_dzd))}</strong></td>
+            <td class="num-cell"><strong>${fmtAmtHtml(p.amount_dzd)}</strong></td>
             <td>${renderMethodBadge(p.method)}</td>
             <td><button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(p)})'>${esc(t("btn_receipt_80"))}</button></td>
           </tr>`
@@ -2968,10 +3049,10 @@ function renderFinanceView() {
           .map(
             (u) => `
           <tr>
-            <td><strong>${esc(u.student_name)}</strong> (${esc(u.matricule)})</td>
-            <td>${esc(u.group_code)}</td>
-            <td class="num-cell">${esc(fmtDZD(u.paid_dzd))}</td>
-            <td class="num-cell"><span class="badge badge-amber">${esc(fmtDZD(u.remaining_dzd))}</span></td>
+            <td>${tablePersonHtml(`<strong>${esc(u.student_name)}</strong>`, ltr(u.matricule), u.student_name, "amber")}</td>
+            <td>${ltr(u.group_code)}</td>
+            <td class="num-cell">${fmtAmtHtml(u.paid_dzd)}</td>
+            <td class="num-cell"><span class="badge badge-amber">${fmtAmtHtml(u.remaining_dzd)}</span></td>
             <td><button class="btn btn-primary btn-xs" onclick="openPaymentModal(${u.student_id}, ${u.enrollment_id}, ${u.remaining_dzd})">${esc(t("btn_collect"))}</button></td>
           </tr>`
           )
@@ -3182,7 +3263,7 @@ function renderTeacherPortal() {
   const teacherSwitcherHtml = isLockedTeacher
     ? ""
     : `<div class="header-controls">
-        <label style="font-size:12.5px;color:var(--text-muted);">${esc(t("tp_select_teacher"))}</label>
+        <label style="font-size:12.5px;">${esc(t("tp_select_teacher"))}</label>
         <select class="input" style="min-width:210px;" onchange="state.selectedTeacherId=Number(this.value);loadTeacherPortal();">
           ${state.teachers.map((x) => `<option value="${x.id}" ${x.id === tr.id ? "selected" : ""}>${esc(x.full_name)} — ${esc(x.specialty)}</option>`).join("")}
         </select>
@@ -3219,14 +3300,13 @@ function renderTeacherPortal() {
       ? `<tr><td colspan="6" class="empty-cell">${esc(t("empty_students"))}</td></tr>`
       : allStudents
           .map(
-            (st) => `
+            (st) => {
+              const stName = state.lang === "ar" && st.full_name_ar ? st.full_name_ar : st.full_name;
+              const minorPill = st.is_minor ? ` <span class="badge badge-amber">${esc(t("badge_minor"))}</span>` : "";
+              return `
           <tr>
-            <td>
-              <strong>${esc(state.lang === "ar" && st.full_name_ar ? st.full_name_ar : st.full_name)}</strong>
-              ${st.is_minor ? ` <span class="badge badge-amber">${esc(t("badge_minor"))}</span>` : ""}
-              <br><small style="color:var(--text-muted)">${ltr(st.matricule)} • ${esc(st.academic_level || "")}</small>
-            </td>
-            <td><strong>${ltr(st.group_code)}</strong><br><small>${esc(st.group_name)}</small></td>
+            <td>${tablePersonHtml(`<strong>${esc(stName)}</strong>${minorPill}`, `${ltr(st.matricule)} • ${esc(st.academic_level || "")}`, st.full_name, st.is_minor ? "amber" : "")}</td>
+            <td><strong>${ltr(st.group_code)}</strong><br><small style="color:var(--text-muted)">${esc(st.group_name)}</small></td>
             <td>
               ${esc(st.parent_name || "-")}<br>
               <small>${ltr(st.parent_phone || "-")}</small>
@@ -3239,7 +3319,8 @@ function renderTeacherPortal() {
               <button class="btn btn-secondary btn-xs" onclick="markTeacherRollcall(${st.student_id}, ${st.group_id}, 'absent')">${esc(t("att_absent"))}</button>
               <button class="btn btn-secondary btn-xs" onclick='openOutcomeModal(${st.student_id}, ${st.enrollment_id}, ${JSON.stringify(st.academic_result || "in_progress")}, ${JSON.stringify(st.final_score || "")}, ${JSON.stringify(st.evaluation_notes || "")})'>${esc(t("btn_evaluate"))}</button>
             </div></td>
-          </tr>`
+          </tr>`;
+            }
           )
           .join("");
 
@@ -3251,7 +3332,7 @@ function renderTeacherPortal() {
             (r) => `
           <tr>
             <td>${esc(r.report_date)}</td>
-            <td><strong>${ltr(r.group_code)}</strong><br><small>${esc(r.group_name)}</small></td>
+            <td><strong>${ltr(r.group_code)}</strong><br><small style="color:var(--text-muted)">${esc(r.group_name)}</small></td>
             <td><strong>${esc(r.topic)}</strong>${r.homework ? `<br><small style="color:var(--text-muted)">${esc(t("col_homework"))}: ${esc(r.homework)}</small>` : ""}${r.observations ? `<br><small style="color:var(--text-muted)">${esc(r.observations)}</small>` : ""}</td>
             <td><span class="badge badge-green">${r.present_count} P</span> <span class="badge badge-amber">${r.late_count} R</span> <span class="badge badge-red">${r.absent_count} A</span></td>
             <td><span class="badge ${r.status === "reviewed" ? "badge-green" : "badge-blue"}">${esc(t(r.status === "reviewed" ? "status_reviewed" : "status_submitted"))}</span>${r.admin_note ? `<br><small>${esc(r.admin_note)}</small>` : ""}</td>
@@ -3260,19 +3341,21 @@ function renderTeacherPortal() {
           .join("");
 
   container.innerHTML = `
-    <div class="panel">
-      <div class="panel-header wrap-header">
+    <div class="profile-banner">
+      <div class="profile-identity">
+        <div class="profile-avatar-lg">${esc(initials(tr.full_name))}</div>
         <div>
-          <h2>${esc(t("tp_title"))} — ${esc(tr.full_name)}</h2>
-          <p class="panel-subtitle">${esc(t("tp_subtitle"))}</p>
+          <h2 style="margin:0;">${esc(t("tp_title"))} — ${esc(tr.full_name)}</h2>
+          <div class="profile-meta-line">${esc(t("tp_subtitle"))}</div>
         </div>
-        ${teacherSwitcherHtml}
       </div>
-      <div class="kpi-grid kpi-grid-compact">
-        <div class="kpi-card"><div class="kpi-label">${esc(t("tp_my_groups"))}</div><div class="kpi-value">${groups.length}</div></div>
-        <div class="kpi-card is-good"><div class="kpi-label">${esc(t("tp_my_students"))}</div><div class="kpi-value">${allStudents.length}</div></div>
-        <div class="kpi-card"><div class="kpi-label">${esc(t("tp_report_history"))}</div><div class="kpi-value">${reports.length}</div></div>
-      </div>
+      ${teacherSwitcherHtml}
+    </div>
+
+    <div class="kpi-grid kpi-grid-compact">
+      <div class="kpi-card"><div class="kpi-label">${esc(t("tp_my_groups"))}</div><div class="kpi-value">${groups.length}</div></div>
+      <div class="kpi-card is-good"><div class="kpi-label">${esc(t("tp_my_students"))}</div><div class="kpi-value">${allStudents.length}</div></div>
+      <div class="kpi-card"><div class="kpi-label">${esc(t("tp_report_history"))}</div><div class="kpi-value">${reports.length}</div></div>
     </div>
 
     <div class="panel">
@@ -3378,9 +3461,9 @@ function renderReportsView() {
           .map(
             (r) => `
           <tr>
-            <td>${esc(r.report_date)}</td>
-            <td><strong>${esc(r.teacher_name)}</strong></td>
-            <td><strong>${ltr(r.group_code)}</strong><br><small>${esc(r.group_name)}</small></td>
+            <td>${ltr(r.report_date)}</td>
+            <td>${tablePersonHtml(`<strong>${esc(r.teacher_name)}</strong>`, "", r.teacher_name, "cobalt")}</td>
+            <td><strong>${ltr(r.group_code)}</strong><br><small style="color:var(--text-muted)">${esc(r.group_name)}</small></td>
             <td>
               <strong>${esc(r.topic)}</strong>
               ${r.homework ? `<br><small style="color:var(--text-muted)">${esc(t("col_homework"))}: ${esc(r.homework)}</small>` : ""}
