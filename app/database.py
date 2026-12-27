@@ -35,6 +35,7 @@ def ensure_sqlite_columns():
             ("sessions_per_cycle", "INTEGER"),
         ],
         "students": [
+            ("birth_date", "DATE"),
             ("is_minor_declared", "BOOLEAN NOT NULL DEFAULT 0"),
             ("parent_relation", "VARCHAR(40) NOT NULL DEFAULT 'Tuteur'"),
             ("parent_email", "VARCHAR(120) NOT NULL DEFAULT ''"),

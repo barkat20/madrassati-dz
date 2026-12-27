@@ -1,10 +1,11 @@
 import os
+import shutil
 from fastapi.testclient import TestClient
 
 os.environ["DATABASE_URL"] = "sqlite:///./test_madrassati_dz.db"
 
-from app.main import app  # noqa: E402
-from app.database import Base, engine, SessionLocal  # noqa: E402
+from app.main import app, UPLOAD_DIR, format_dz_whatsapp  # noqa: E402
+from app.database import Base, engine, SessionLocal, ensure_sqlite_columns  # noqa: E402
 from app.seed import seed_database  # noqa: E402
 
 
@@ -21,6 +22,9 @@ def setup_module():
 def teardown_module():
     if os.path.exists("./test_madrassati_dz.db"):
         os.remove("./test_madrassati_dz.db")
+    uploads_root = os.path.dirname(UPLOAD_DIR)
+    if os.path.exists(uploads_root):
+        shutil.rmtree(uploads_root, ignore_errors=True)
 
 
 client = TestClient(app)
@@ -550,6 +554,307 @@ def test_whatsapp_modes_and_parent_notifications():
             "whatsapp_absence_mode": "manual",
         },
     )
+
+
+def test_dashboard_expenses_and_whatsapp_phone_formatting():
+    # WhatsApp DZ normalization edge cases
+    assert format_dz_whatsapp("0550 12 34 56") == "213550123456"
+    assert format_dz_whatsapp("+213 550 12 34 56") == "213550123456"
+    assert format_dz_whatsapp("00213 550 12 34 56") == "213550123456"
+    assert format_dz_whatsapp("+213 0550 12 34 56") == "213550123456"
+    assert format_dz_whatsapp("550 12 34 56") == "213550123456"
+    assert format_dz_whatsapp("") == ""
+
+    before = client.get("/api/dashboard").json()["kpis"]
+    exp = client.post(
+        "/api/expenses",
+        json={"title": "Achat Marqueurs", "category": "fournitures", "amount_dzd": 1200, "notes": "Test"},
+    )
+    assert exp.status_code == 200
+    after = client.get("/api/dashboard").json()["kpis"]
+    assert after["total_expenses_dzd"] == before["total_expenses_dzd"] + 1200
+    assert after["net_cashbox_dzd"] == before["net_cashbox_dzd"] - 1200
+
+
+def test_students_patch_minor_documents_and_outcome_edge_cases():
+    # Empty birth_date string should be accepted as None on POST
+    s_res = client.post(
+        "/api/students",
+        json={
+            "full_name": "Nabil Kaci",
+            "birth_date": "",
+            "phone": "0550 44 55 66",
+            "school_track": "langues",
+        },
+    )
+    assert s_res.status_code == 200
+    sid = s_res.json()["id"]
+    assert s_res.json()["birth_date"] is None
+
+    # PATCH with null non-nullable string fields must NOT 500
+    ok_null = client.patch(f"/api/students/{sid}", json={"notes": None, "birth_date": ""})
+    assert ok_null.status_code == 200
+
+    # PATCH setting minor birth_date without parent_name/phone must fail with 422
+    bad_patch = client.patch(f"/api/students/{sid}", json={"birth_date": "2014-05-01"})
+    assert bad_patch.status_code == 422
+
+    # PATCH setting minor birth_date WITH parent info succeeds
+    good_patch = client.patch(
+        f"/api/students/{sid}",
+        json={"birth_date": "2014-05-01", "parent_name": "M. Kaci", "parent_phone": "0550 44 55 66"},
+    )
+    assert good_patch.status_code == 200
+    assert good_patch.json()["is_minor"] is True
+
+    # Document edge cases: empty file -> 400, bad extension -> 400
+    empty_doc = client.post(
+        f"/api/students/{sid}/documents",
+        data={"doc_type": "cni", "title": "Vide"},
+        files={"file": ("empty.png", b"", "image/png")},
+    )
+    assert empty_doc.status_code == 400
+
+    bad_ext = client.post(
+        f"/api/students/{sid}/documents",
+        data={"doc_type": "other", "title": "Script"},
+        files={"file": ("bad.exe", b"MZ1234", "application/octet-stream")},
+    )
+    assert bad_ext.status_code == 400
+
+    # Missing student 404
+    assert client.get("/api/students/999999").status_code == 404
+    assert client.get("/api/students/999999/qr").status_code == 404
+
+
+def test_groups_payments_and_checkin_edge_cases():
+    progs = client.get("/api/programs").json()
+    teachers = client.get("/api/teachers").json()
+    rooms = client.get("/api/rooms").json()
+
+    # Invalid time range -> 400
+    bad_time = client.post(
+        "/api/groups",
+        json={
+            "code": "BAD-TIME-01",
+            "name": "Bad Time",
+            "program_id": progs[0]["id"],
+            "teacher_id": teachers[0]["id"],
+            "room_id": rooms[0]["id"],
+            "schedule_days": "Lun",
+            "start_time": "18:00",
+            "end_time": "17:00",
+        },
+    )
+    assert bad_time.status_code == 400
+
+    # Non-existent teacher or room -> 404 (not 500)
+    bad_fk = client.post(
+        "/api/groups",
+        json={
+            "code": "BAD-FK-01",
+            "name": "Bad FK",
+            "program_id": progs[0]["id"],
+            "teacher_id": 999999,
+            "room_id": rooms[0]["id"],
+            "schedule_days": "Lun",
+            "start_time": "10:00",
+            "end_time": "12:00",
+        },
+    )
+    assert bad_fk.status_code == 404
+
+    # Duration type = level inherits program.sessions_per_cycle
+    lvl_grp = client.post(
+        "/api/groups",
+        json={
+            "code": "LVL-EDGE-01",
+            "name": "Level Duration",
+            "program_id": progs[0]["id"],
+            "teacher_id": teachers[0]["id"],
+            "room_id": rooms[0]["id"],
+            "schedule_days": "Mer",
+            "start_time": "18:00",
+            "end_time": "20:00",
+            "duration_type": "level",
+            "cycle_count": 1,
+        },
+    )
+    assert lvl_grp.status_code == 200
+    assert lvl_grp.json()["sessions_per_cycle"] == progs[0]["sessions_per_cycle"]
+
+    # Create two students, enroll one, try paying with mismatched enrollment_id -> 400
+    s1 = client.post(
+        "/api/students",
+        json={"full_name": "Student One", "phone": "0550 11 11 11", "parent_phone": "0550 22 22 22"},
+    ).json()
+    s2 = client.post(
+        "/api/students",
+        json={"full_name": "Student Two", "phone": "0550 33 33 33"},
+    ).json()
+    enr1 = client.post(
+        "/api/enrollments",
+        json={"student_id": s1["id"], "group_id": lvl_grp.json()["id"]},
+    ).json()["enrollments"][0]
+
+    mismatch_pay = client.post(
+        "/api/payments",
+        json={
+            "student_id": s2["id"],
+            "enrollment_id": enr1["id"],
+            "payment_type": "tuition",
+            "amount_dzd": 1000,
+        },
+    )
+    assert mismatch_pay.status_code == 400
+
+    # Registration payment flips registration_fee_paid
+    reg_pay = client.post(
+        "/api/payments",
+        json={
+            "student_id": s1["id"],
+            "payment_type": "registration",
+            "amount_dzd": 1500,
+            "method": "ccp",
+            "period_label": "Frais d'inscription",
+        },
+    )
+    assert reg_pay.status_code == 200
+    assert reg_pay.json()["whatsapp_number"] == "213550222222"
+    assert client.get(f"/api/students/{s1['id']}").json()["registration_fee_paid"] is True
+
+    # Check-in whitespace -> 422; wrong group_id -> 400
+    assert client.post("/api/checkin", json={"matricule_or_query": "   "}).status_code == 422
+    other_grp = next(g for g in client.get("/api/groups").json() if g["id"] != lvl_grp.json()["id"])
+    assert client.post(
+        "/api/checkin",
+        json={"matricule_or_query": s1["matricule"], "group_id": other_grp["id"]},
+    ).status_code == 400
+
+    # Valid check-in + duplicate check-in does NOT double decrement sessions_remaining
+    c1 = client.post("/api/checkin", json={"matricule_or_query": s1["matricule"]})
+    assert c1.status_code == 200
+    assert c1.json()["already_checked_in"] is False
+    rem_after_c1 = c1.json()["enrollment"]["sessions_remaining"]
+
+    c2 = client.post("/api/checkin", json={"matricule_or_query": s1["matricule"]})
+    assert c2.status_code == 200
+    assert c2.json()["already_checked_in"] is True
+    assert c2.json()["enrollment"]["sessions_remaining"] == rem_after_c1
+
+
+def test_teacher_scoping_reports_credentials_and_leads_edge_cases():
+    # Percentage > 100 and contract_end < contract_start -> 422
+    assert client.post(
+        "/api/teachers",
+        json={
+            "full_name": "Pr. Bad Pct",
+            "phone": "0550 77 88 99",
+            "specialty": "Physique",
+            "payout_model": "percentage",
+            "payout_rate": 150,
+        },
+    ).status_code == 422
+
+    assert client.post(
+        "/api/teachers",
+        json={
+            "full_name": "Pr. Bad Dates",
+            "phone": "0550 77 88 99",
+            "specialty": "Physique",
+            "payout_model": "hourly",
+            "payout_rate": 2000,
+            "contract_start": "2026-12-01",
+            "contract_end": "2026-01-01",
+        },
+    ).status_code == 422
+
+    # Admin reset-credentials on existing teacher works & logs in
+    t_list = client.get("/api/teachers").json()
+    sarah = next(t for t in t_list if "Sarah" in t["full_name"])
+    reset = client.post(f"/api/teachers/{sarah['id']}/reset-credentials")
+    assert reset.status_code == 200
+    r_creds = reset.json()
+    login_s = client.post("/api/auth/login", json=r_creds)
+    assert login_s.status_code == 200
+    s_headers = {"Authorization": f"Bearer {login_s.json()['token']}"}
+
+    # Wrong current_password on change-credentials -> 400
+    bad_ch = client.post(
+        "/api/auth/change-credentials",
+        headers=s_headers,
+        json={"current_password": "wrongpass", "new_password": "newpass99"},
+    )
+    assert bad_ch.status_code == 400
+
+    # Strict teacher scoping on /api/reports & /api/reports/{id}/review
+    sarah_reports = client.get("/api/reports", headers=s_headers).json()
+    assert all(r["teacher_id"] == sarah["id"] for r in sarah_reports)
+
+    all_reports = client.get("/api/reports").json()
+    other_rep = next((r for r in all_reports if r["teacher_id"] != sarah["id"]), None)
+    if other_rep:
+        assert client.patch(
+            f"/api/reports/{other_rep['id']}/review",
+            headers=s_headers,
+            json={"status": "reviewed", "admin_note": "Self hack"},
+        ).status_code == 403
+        admin_rev = client.patch(
+            f"/api/reports/{other_rep['id']}/review",
+            json={"status": "reviewed", "admin_note": "Validé"},
+        )
+        assert admin_rev.status_code == 200
+        assert admin_rev.json()["status"] == "reviewed"
+
+    # Strict teacher scoping on other teacher's student profile, QR, document & enrollment outcome
+    all_groups = client.get("/api/groups").json()
+    other_grp = next(g for g in all_groups if g["teacher_id"] != sarah["id"])
+    roster = client.get(f"/api/groups/{other_grp['id']}/students").json()
+    if roster:
+        other_stu_id = roster[0]["student_id"]
+        other_enr_id = roster[0]["enrollment_id"]
+        # Ensure this student isn't also in Sarah's group
+        sarah_stu_ids = {s["id"] for s in client.get("/api/students", headers=s_headers).json()}
+        if other_stu_id not in sarah_stu_ids:
+            assert client.get(f"/api/students/{other_stu_id}", headers=s_headers).status_code == 403
+            assert client.get(f"/api/students/{other_stu_id}/qr", headers=s_headers).status_code == 403
+            assert client.patch(
+                f"/api/enrollments/{other_enr_id}/outcome",
+                headers=s_headers,
+                json={"academic_result": "failed", "final_score": "08/20"},
+            ).status_code == 403
+
+    # Leads CRM: score, convert, duplicate conversion -> 400, 404
+    assert client.patch("/api/leads/999999", json={"status": "lost"}).status_code == 404
+    assert client.post("/api/leads/999999/convert").status_code == 404
+    ld = client.post(
+        "/api/leads",
+        json={"full_name": "Karima Slimani", "phone": "0556 78 90 12", "interested_in": "Allemand A1"},
+    ).json()
+    upd_ld = client.patch(
+        f"/api/leads/{ld['id']}",
+        json={"status": "trial_done", "test_score": "16/20", "recommended_level": "B1", "notes": "Bon niveau"},
+    )
+    assert upd_ld.status_code == 200
+    assert upd_ld.json()["recommended_level"] == "B1"
+
+    conv1 = client.post(f"/api/leads/{ld['id']}/convert")
+    assert conv1.status_code == 200
+    assert conv1.json()["placement_level"] == "B1"
+    conv2 = client.post(f"/api/leads/{ld['id']}/convert")
+    assert conv2.status_code == 400
+
+    # Logo upload security & validation edge cases
+    assert client.post("/api/settings/logo", data={"preset_url": "/etc/passwd"}).status_code == 400
+    assert client.post("/api/settings/logo").status_code == 400
+    assert client.post(
+        "/api/settings/logo",
+        files={"file": ("evil.exe", b"MZ123", "image/png")},
+    ).status_code == 400
+
+    # SQLite migration helper is idempotent
+    ensure_sqlite_columns()
+
 
 
 

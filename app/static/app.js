@@ -3,7 +3,6 @@ const I18N = {
     brand_sub: "Langues & Soutien Scolaire",
     currency_tag: "Devise : DZD (DA)",
     toggle_sidebar: "Réduire / Agrandir le menu",
-    toggle_lang_title: "Changer de langue (FR / العربية)",
     notifications_title: "Notifications",
     global_search_placeholder: "Rechercher élève, prof, groupe... (/)",
     nav_grp_overview: "Vue d'ensemble",
@@ -602,7 +601,6 @@ const I18N = {
     brand_sub: "اللغات والدعم المدرسي",
     currency_tag: "العملة: دج",
     toggle_sidebar: "طي / توسيع القائمة",
-    toggle_lang_title: "تغيير اللغة (FR / العربية)",
     notifications_title: "التنبيهات",
     global_search_placeholder: "ابحث عن تلميذ، أستاذ، فوج... (/)",
     nav_grp_overview: "نظرة عامة",
@@ -1853,6 +1851,10 @@ function esc(str) {
     .replace(/'/g, "&#39;");
 }
 
+function jsonAttr(val) {
+  return esc(JSON.stringify(val));
+}
+
 function fmtDZD(n) {
   const num = Number(n || 0).toLocaleString("fr-FR");
   return state.lang === "ar" ? `${num} دج` : `${num} DA`;
@@ -2258,7 +2260,7 @@ function renderRevenueSvgChart(series) {
       const revH = Math.max(4, (d.revenue_dzd / maxVal) * innerH);
       const expH = Math.max(d.expenses_dzd > 0 ? 4 : 0, (d.expenses_dzd / maxVal) * innerH);
       return `
-        <g style="cursor:pointer;" onmousemove="showChartTooltip(event, '${esc(d.label)}', ${d.revenue_dzd}, ${d.expenses_dzd})" onmouseleave="hideChartTooltip()">
+        <g style="cursor:pointer;" onmousemove="showChartTooltip(event, ${jsonAttr(d.label)}, ${d.revenue_dzd}, ${d.expenses_dzd})" onmouseleave="hideChartTooltip()">
           <rect x="${padL + idx * slotW + 2}" y="${padT}" width="${slotW - 4}" height="${innerH}" rx="6" fill="transparent" />
           <rect x="${cx - barW - 2}" y="${padT + innerH - revH}" width="${barW}" height="${revH}" rx="5" fill="url(#revBarGrad)" />
           <rect x="${cx + 2}" y="${padT + innerH - expH}" width="${barW}" height="${expH}" rx="5" fill="url(#expBarGrad)" />
@@ -2382,9 +2384,9 @@ function renderDashboard(data) {
             const amtClass = tx.direction === "in" ? "tx-in" : "tx-out";
             const dateStr = (tx.date || "").slice(0, 10);
             const actBtn = tx.receipt_payload
-              ? `<div class="btn-row"><button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(tx.receipt_payload)})'>${esc(t("btn_receipt_paper"))}</button><button class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppPaymentThanks(${JSON.stringify(tx.receipt_payload)})'>${esc(t("btn_wa_short"))}</button></div>`
+              ? `<div class="btn-row"><button class="btn btn-secondary btn-xs" onclick="printPaymentReceipt(${jsonAttr(tx.receipt_payload)})">${esc(t("btn_receipt_paper"))}</button><button class="btn btn-whatsapp btn-xs" onclick="sendWhatsAppPaymentThanks(${jsonAttr(tx.receipt_payload)})">${esc(t("btn_wa_short"))}</button></div>`
               : tx.teacher_payout_payload
-              ? `<button class="btn btn-secondary btn-xs" onclick='printTeacherPayoutReceipt(${JSON.stringify(tx.teacher_payout_payload)})'>${esc(t("btn_print_decharge"))}</button>`
+              ? `<button class="btn btn-secondary btn-xs" onclick="printTeacherPayoutReceipt(${jsonAttr(tx.teacher_payout_payload)})">${esc(t("btn_print_decharge"))}</button>`
               : tx.party_type === "teacher"
               ? `<button class="btn btn-secondary btn-xs" onclick="openTeacherProfile(${tx.party_id})">${esc(t("btn_profile"))}</button>`
               : `<span style="color:var(--text-muted)">—</span>`;
@@ -2538,9 +2540,18 @@ function renderStudentsTable() {
     </div>`;
 }
 
+function normalizeParentRelation(rel) {
+  const v = String(rel || "").trim().toLowerCase();
+  if (v === "father" || v === "père" || v === "pere") return "father";
+  if (v === "mother" || v === "mère" || v === "mere") return "mother";
+  if (v === "guardian" || v === "tuteur") return "guardian";
+  return rel || "";
+}
+
 function relationLabel(rel) {
+  const norm = normalizeParentRelation(rel);
   const map = { father: "rel_father", mother: "rel_mother", guardian: "rel_guardian" };
-  return map[rel] ? t(map[rel]) : (rel || "-");
+  return map[norm] ? t(map[norm]) : (rel || "-");
 }
 
 function docTypeLabel(dt) {
@@ -2660,7 +2671,7 @@ function renderStudentProfile(s) {
                     ${e.final_score ? `<div><small>${esc(e.final_score)}</small></div>` : ""}
                   </td>
                   <td class="actions-cell"><div class="btn-row">
-                    <button class="btn btn-secondary btn-xs" onclick='openOutcomeModal(${s.id}, ${e.id}, ${JSON.stringify(e.academic_result || "in_progress")}, ${JSON.stringify(e.final_score || "")}, ${JSON.stringify(e.evaluation_notes || "")})'>${esc(t("btn_evaluate"))}</button>
+                    <button class="btn btn-secondary btn-xs" onclick="openOutcomeModal(${s.id}, ${e.id}, ${jsonAttr(e.academic_result || "in_progress")}, ${jsonAttr(e.final_score || "")}, ${jsonAttr(e.evaluation_notes || "")})">${esc(t("btn_evaluate"))}</button>
                     ${e.academic_result === "graduated" ? `<button class="btn btn-primary btn-xs" onclick="openCertificateModal(${s.id}, ${e.id})">${esc(t("btn_print_diploma"))}</button>` : ""}
                   </div></td>
                 </tr>`).join("")}
@@ -2681,8 +2692,8 @@ function renderStudentProfile(s) {
                   <td class="num-cell">${esc(fmtDZD(p.amount_dzd))}</td>
                   <td>${renderMethodBadge(p.method)}</td>
                   <td><div class="btn-row">
-                    <button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(p)})'>${esc(t("btn_receipt_paper"))}</button>
-                    <button class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppPaymentThanks(${JSON.stringify(p)})'>${esc(t("btn_wa_short"))}</button>
+                    <button class="btn btn-secondary btn-xs" onclick="printPaymentReceipt(${jsonAttr(p)})">${esc(t("btn_receipt_paper"))}</button>
+                    <button class="btn btn-whatsapp btn-xs" onclick="sendWhatsAppPaymentThanks(${jsonAttr(p)})">${esc(t("btn_wa_short"))}</button>
                   </div></td>
                 </tr>`).join("")}
             </tbody>
@@ -2701,7 +2712,7 @@ function renderStudentProfile(s) {
                   <td><strong>${esc(a.group_code)}</strong></td>
                   <td>${esc(a.topic)}</td>
                   <td>${attBadge(a.status)}</td>
-                  <td>${a.status === "absent" ? `<button type="button" class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppAbsenceNotice(${JSON.stringify(a)})'>${esc(t("btn_wa_absent"))}</button>` : `<span style="color:var(--text-muted)">—</span>`}</td>
+                  <td>${a.status === "absent" ? `<button type="button" class="btn btn-whatsapp btn-xs" onclick="sendWhatsAppAbsenceNotice(${jsonAttr(a)})">${esc(t("btn_wa_absent"))}</button>` : `<span style="color:var(--text-muted)">—</span>`}</td>
                 </tr>`).join("")}
             </tbody>
           </table>
@@ -2740,7 +2751,7 @@ function renderStudentProfile(s) {
               ${docs.length === 0 ? `<tr><td colspan="4" class="empty-cell">${esc(t("empty_documents"))}</td></tr>` : docs.map((d) => `
                 <tr>
                   <td><span class="badge badge-blue">${esc(docTypeLabel(d.doc_type))}</span></td>
-                  <td><strong>${esc(d.title || d.original_filename)}</strong><br><small style="color:var(--text-muted)">${esc(d.original_filename)} (${Math.max(1, Math.round((d.size_bytes || 0) / 1024))} KB)</small></td>
+                  <td><strong>${esc(d.title || d.original_filename)}</strong><br><small style="color:var(--text-muted)">${esc(d.original_filename)} (${Math.max(1, Math.round((d.file_size || d.size_bytes || 0) / 1024))} KB)</small></td>
                   <td>${esc((d.uploaded_at || "").slice(0, 10))}</td>
                   <td class="actions-cell"><div class="btn-row">
                     <a class="btn btn-secondary btn-xs" href="/api/students/${s.id}/documents/${d.id}/file" target="_blank" rel="noopener noreferrer">${esc(t("btn_download"))}</a>
@@ -2782,7 +2793,15 @@ window.deleteStudentDoc = async function (studentId, docId) {
 };
 
 window.openOutcomeModal = function (studentId, enrollmentId, curResult, curScore, curNotes) {
-  const s = state.activeStudentProfile || { full_name: "" };
+  let s = (state.activeStudentProfile && state.activeStudentProfile.id === studentId ? state.activeStudentProfile : null)
+    || state.students.find((x) => x.id === studentId);
+  if (!s && state.teacherWorkspace) {
+    for (const g of state.teacherWorkspace.groups || []) {
+      const found = (g.students || []).find((st) => st.student_id === studentId);
+      if (found) { s = found; break; }
+    }
+  }
+  s = s || { full_name: "" };
   openModal(
     t("modal_evaluate", { name: s.full_name }),
     `<form id="outcomeForm" class="form-grid">
@@ -3006,7 +3025,7 @@ function renderCheckinView() {
 
   document.getElementById("checkinQuickChips").innerHTML = state.students
     .slice(0, 5)
-    .map((s) => `<button type="button" class="chip" onclick="quickFillCheckin('${esc(s.matricule)}')">${esc(s.matricule)} • ${esc(s.full_name)}</button>`)
+    .map((s) => `<button type="button" class="chip" onclick="quickFillCheckin(${jsonAttr(s.matricule)})">${esc(s.matricule)} • ${esc(s.full_name)}</button>`)
     .join("");
 
   const checkinSection = document.getElementById("view-checkin");
@@ -3041,7 +3060,7 @@ function renderCheckinView() {
             </div>
             <div class="btn-row">
               ${attBadge(r.status)}
-              ${r.status === "absent" ? `<button type="button" class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppAbsenceNotice(${JSON.stringify(r)})'>${esc(t("btn_wa_absent"))}</button>` : ""}
+              ${r.status === "absent" ? `<button type="button" class="btn btn-whatsapp btn-xs" onclick="sendWhatsAppAbsenceNotice(${jsonAttr(r)})">${esc(t("btn_wa_absent"))}</button>` : ""}
             </div>
           </div>`
           )
@@ -3061,7 +3080,7 @@ function renderCheckinView() {
             <td><strong>${esc(r.student_name)}</strong><br><small>${esc(r.matricule)}</small></td>
             <td>${esc(r.group_code)}</td>
             <td>${attBadge(r.status)}</td>
-            <td>${r.status === "absent" ? `<button type="button" class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppAbsenceNotice(${JSON.stringify(r)})'>${esc(t("btn_wa_absent"))}</button>` : `<span style="color:var(--text-muted)">—</span>`}</td>
+            <td>${r.status === "absent" ? `<button type="button" class="btn btn-whatsapp btn-xs" onclick="sendWhatsAppAbsenceNotice(${jsonAttr(r)})">${esc(t("btn_wa_absent"))}</button>` : `<span style="color:var(--text-muted)">—</span>`}</td>
           </tr>`
           )
           .join("");
@@ -3102,7 +3121,7 @@ async function loadRollcallRoster() {
               <button class="btn btn-primary btn-xs" onclick="markRollcall(${st.student_id}, ${gid}, 'present')">${esc(t("att_present"))}</button>
               <button class="btn btn-secondary btn-xs" onclick="markRollcall(${st.student_id}, ${gid}, 'late')">${esc(t("att_late"))}</button>
               <button class="btn btn-secondary btn-xs" onclick="markRollcall(${st.student_id}, ${gid}, 'absent')">${esc(t("att_absent"))}</button>
-              <button class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppAbsenceNotice(${JSON.stringify(absPayload)})'>${esc(t("btn_wa_absent"))}</button>
+              <button class="btn btn-whatsapp btn-xs" onclick="sendWhatsAppAbsenceNotice(${jsonAttr(absPayload)})">${esc(t("btn_wa_absent"))}</button>
             </div>
           </div>`;
             }
@@ -3182,7 +3201,7 @@ function renderTeachersDirectory() {
             </div>
             <div class="btn-row">
               <button class="btn btn-secondary btn-sm" onclick="openTeacherProfile(${tr.id})">${esc(t("btn_profile"))}</button>
-              <button class="btn btn-primary btn-sm" onclick="openTeacherPayoutModal(${tr.id}, '${esc(tr.full_name)}', ${tr.balance_due_dzd || 3000}, '${esc(tr.compensation_type || "contract")}')">${esc(t("btn_settle"))}</button>
+              <button class="btn btn-primary btn-sm" onclick="openTeacherPayoutModal(${tr.id}, ${jsonAttr(tr.full_name)}, ${tr.balance_due_dzd || 3000}, ${jsonAttr(tr.compensation_type || "contract")})">${esc(t("btn_settle"))}</button>
             </div>
           </div>`
           )
@@ -3226,7 +3245,7 @@ function renderTeacherProfile(tr) {
       <div class="btn-row">
         <button class="btn btn-secondary btn-sm" onclick="openEditTeacherContractModal(${tr.id})">${esc(t("btn_edit_contract"))}</button>
         <button class="btn btn-secondary btn-sm" onclick="printTeacherContractOrPayslip(${tr.id})">${esc(isSal ? t("btn_print_payslip") : t("btn_print_contract"))}</button>
-        <button class="btn btn-primary btn-sm" onclick="openTeacherPayoutModal(${tr.id}, '${esc(tr.full_name)}', ${tr.balance_due_dzd || 3000}, '${esc(tr.compensation_type || "contract")}')">${esc(t("btn_settle"))}</button>
+        <button class="btn btn-primary btn-sm" onclick="openTeacherPayoutModal(${tr.id}, ${jsonAttr(tr.full_name)}, ${tr.balance_due_dzd || 3000}, ${jsonAttr(tr.compensation_type || "contract")})">${esc(t("btn_settle"))}</button>
       </div>
     </div>
 
@@ -3277,7 +3296,7 @@ function renderTeacherProfile(tr) {
             <strong>${esc(t("lbl_teacher_account_box"))}</strong>
             <p style="margin:8px 0 4px;font-size:13px;"><strong>${esc(t("col_username"))}:</strong> <span dir="ltr" style="font-family:monospace;font-weight:700;">${esc(tr.username || "-")}</span></p>
             <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">${esc(t("creds_change_later_note"))}</p>
-            <button type="button" class="btn btn-secondary btn-xs" onclick="resetTeacherCredentials(${tr.id}, '${esc(tr.full_name)}')">↻ ${esc(t("btn_reset_teacher_pass"))}</button>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="resetTeacherCredentials(${tr.id}, ${jsonAttr(tr.full_name)})">↻ ${esc(t("btn_reset_teacher_pass"))}</button>
           </div>
         </div>
       </div>
@@ -3296,7 +3315,7 @@ function renderTeacherProfile(tr) {
           <table class="data-table">
             <thead><tr><th>${esc(t("lbl_period"))}</th><th>${esc(t("lbl_payout_category"))}</th><th>${esc(t("col_amount"))}</th><th>${esc(t("col_method"))}</th><th>${esc(t("lbl_notes"))}</th><th>${esc(t("col_actions"))}</th></tr></thead>
             <tbody>
-              ${tr.payouts.length === 0 ? `<tr><td colspan="6" class="empty-cell">${esc(t("empty_payments"))}</td></tr>` : tr.payouts.map((p) => `<tr><td><strong>${esc(p.period_label)}</strong></td><td><span class="badge ${p.payout_category === "salary" ? "badge-green" : "badge-slate"}">${esc(t(p.payout_category === "salary" ? "badge_salary_short" : "badge_contract_short"))}</span></td><td class="num-cell">${esc(fmtDZD(p.paid_amount_dzd))}</td><td>${renderMethodBadge(p.method)}</td><td>${esc(p.notes || "-")}</td><td><button type="button" class="btn btn-secondary btn-xs" onclick='printTeacherPayoutReceipt(${JSON.stringify(p)})'>${esc(t("btn_print_decharge"))}</button></td></tr>`).join("")}
+              ${tr.payouts.length === 0 ? `<tr><td colspan="6" class="empty-cell">${esc(t("empty_payments"))}</td></tr>` : tr.payouts.map((p) => `<tr><td><strong>${esc(p.period_label)}</strong></td><td><span class="badge ${p.payout_category === "salary" ? "badge-green" : "badge-slate"}">${esc(t(p.payout_category === "salary" ? "badge_salary_short" : "badge_contract_short"))}</span></td><td class="num-cell">${esc(fmtDZD(p.paid_amount_dzd))}</td><td>${renderMethodBadge(p.method)}</td><td>${esc(p.notes || "-")}</td><td><button type="button" class="btn btn-secondary btn-xs" onclick="printTeacherPayoutReceipt(${jsonAttr(p)})">${esc(t("btn_print_decharge"))}</button></td></tr>`).join("")}
             </tbody>
           </table>
         </div>
@@ -3380,7 +3399,7 @@ function renderFinanceView() {
             <td class="num-cell"><strong>${fmtAmtHtml(tr.earned_dzd)}</strong></td>
             <td class="num-cell">${fmtAmtHtml(tr.already_paid_dzd)}</td>
             <td class="num-cell"><span class="badge ${tr.balance_due_dzd > 0 ? "badge-amber" : "badge-green"}">${fmtAmtHtml(tr.balance_due_dzd)}</span></td>
-            <td><div class="btn-row"><button class="btn btn-primary btn-xs" onclick="openTeacherPayoutModal(${tr.id}, '${esc(tr.full_name)}', ${tr.balance_due_dzd || 3000}, '${esc(tr.compensation_type || "contract")}')">${esc(t("btn_settle"))}</button><button class="btn btn-secondary btn-xs" onclick="openEditTeacherContractModal(${tr.id})">${esc(t("btn_contract_short"))}</button></div></td>
+            <td><div class="btn-row"><button class="btn btn-primary btn-xs" onclick="openTeacherPayoutModal(${tr.id}, ${jsonAttr(tr.full_name)}, ${tr.balance_due_dzd || 3000}, ${jsonAttr(tr.compensation_type || "contract")})">${esc(t("btn_settle"))}</button><button class="btn btn-secondary btn-xs" onclick="openEditTeacherContractModal(${tr.id})">${esc(t("btn_contract_short"))}</button></div></td>
           </tr>`
           )
           .join("");
@@ -3400,7 +3419,7 @@ function renderFinanceView() {
               <td>${esc(tp.period_label)} <span class="badge ${tp.payout_category === "salary" ? "badge-green" : "badge-slate"}">${esc(t(tp.payout_category === "salary" ? "badge_salary_short" : "badge_contract_short"))}</span></td>
               <td class="num-cell"><strong>${fmtAmtHtml(tp.paid_amount_dzd)}</strong></td>
               <td>${renderMethodBadge(tp.method)}</td>
-              <td><button class="btn btn-secondary btn-xs" onclick='printTeacherPayoutReceipt(${JSON.stringify(tp)})'>${esc(t("btn_print_decharge"))}</button></td>
+              <td><button class="btn btn-secondary btn-xs" onclick="printTeacherPayoutReceipt(${jsonAttr(tp)})">${esc(t("btn_print_decharge"))}</button></td>
             </tr>`
             )
             .join("");
@@ -3437,8 +3456,8 @@ function renderFinanceView() {
             <td class="num-cell"><strong>${fmtAmtHtml(p.amount_dzd)}</strong></td>
             <td>${renderMethodBadge(p.method)}</td>
             <td><div class="btn-row">
-              <button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(p)})'>${esc(t("btn_receipt_paper"))}</button>
-              <button class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppPaymentThanks(${JSON.stringify(p)})'>${esc(t("btn_wa_short"))}</button>
+              <button class="btn btn-secondary btn-xs" onclick="printPaymentReceipt(${jsonAttr(p)})">${esc(t("btn_receipt_paper"))}</button>
+              <button class="btn btn-whatsapp btn-xs" onclick="sendWhatsAppPaymentThanks(${jsonAttr(p)})">${esc(t("btn_wa_short"))}</button>
             </div></td>
           </tr>`
           )
@@ -3772,7 +3791,7 @@ function renderTeacherPortal() {
               <button type="button" class="btn btn-xs ${curAtt === "present" ? "btn-primary" : "btn-secondary"}" onclick="setTpRollStatus(${st.group_id}, ${st.student_id}, 'present')">${esc(t("att_present"))}</button>
               <button type="button" class="btn btn-xs ${curAtt === "late" ? "btn-amber" : "btn-secondary"}" onclick="setTpRollStatus(${st.group_id}, ${st.student_id}, 'late')">${esc(t("att_late"))}</button>
               <button type="button" class="btn btn-xs ${curAtt === "absent" ? "btn-danger" : "btn-secondary"}" onclick="setTpRollStatus(${st.group_id}, ${st.student_id}, 'absent')">${esc(t("att_absent"))}</button>
-              <button type="button" class="btn btn-secondary btn-xs" onclick='openOutcomeModal(${st.student_id}, ${st.enrollment_id}, ${JSON.stringify(st.academic_result || "in_progress")}, ${JSON.stringify(st.final_score || "")}, ${JSON.stringify(st.evaluation_notes || "")})'>${esc(t("btn_evaluate"))}</button>
+              <button type="button" class="btn btn-secondary btn-xs" onclick="openOutcomeModal(${st.student_id}, ${st.enrollment_id}, ${jsonAttr(st.academic_result || "in_progress")}, ${jsonAttr(st.final_score || "")}, ${jsonAttr(st.evaluation_notes || "")})">${esc(t("btn_evaluate"))}</button>
             </div></td>
           </tr>`;
             }
@@ -4204,7 +4223,7 @@ window.printPaymentReceipt = function (p) {
 
   const waUrl = buildWhatsAppPaymentUrl(p);
   const waBtnHtml = waUrl
-    ? `<button type="button" class="btn btn-whatsapp" onclick='sendWhatsAppPaymentThanks(${JSON.stringify(p)})'>${esc(t("btn_wa_pay_thanks"))}</button>`
+    ? `<button type="button" class="btn btn-whatsapp" onclick="sendWhatsAppPaymentThanks(${jsonAttr(p)})">${esc(t("btn_wa_pay_thanks"))}</button>`
     : "";
 
   openModal(
@@ -4233,9 +4252,12 @@ window.printPaymentReceipt = function (p) {
 };
 
 function formatDzWhatsAppClient(phone) {
-  const digits = String(phone || "").replace(/\D+/g, "");
-  if (digits.startsWith("0") && digits.length === 10) return "213" + digits.slice(1);
-  if (digits.startsWith("213")) return digits;
+  let digits = String(phone || "").replace(/\D+/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("00213")) digits = digits.slice(2);
+  if (digits.startsWith("2130") && digits.length >= 13) digits = "213" + digits.slice(4);
+  else if (digits.startsWith("0") && (digits.length === 9 || digits.length === 10)) digits = "213" + digits.slice(1);
+  else if (digits.length === 9 && "567".includes(digits[0])) digits = "213" + digits;
   return digits;
 }
 
@@ -4343,7 +4365,7 @@ window.openReportAbsentsWhatsAppModal = function (reportId) {
                     <strong>${esc(st.student_name)}</strong> <small>(${esc(st.matricule || "")})</small><br>
                     <small>${esc(st.parent_name || "-")} • ${ltr(st.parent_phone || "-")}</small>
                   </div>
-                  <button type="button" class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppAbsenceNotice(${JSON.stringify(payload)})'>${esc(t("btn_wa_absent"))}</button>
+                  <button type="button" class="btn btn-whatsapp btn-xs" onclick="sendWhatsAppAbsenceNotice(${jsonAttr(payload)})">${esc(t("btn_wa_absent"))}</button>
                 </div>`;
               })
               .join("")
@@ -4490,9 +4512,9 @@ function renderStudentFormFields(s = {}) {
       <div class="form-field"><label>${esc(t("lbl_student_phone"))}</label><input name="phone" class="input" placeholder="0550..." value="${esc(s.phone || "")}" /></div>
       <div class="form-field"><label>${esc(t("lbl_parent_relation"))}</label>
         <select name="parent_relation" class="input">
-          <option value="father" ${s.parent_relation === "father" ? "selected" : ""}>${esc(t("rel_father"))}</option>
-          <option value="mother" ${s.parent_relation === "mother" ? "selected" : ""}>${esc(t("rel_mother"))}</option>
-          <option value="guardian" ${s.parent_relation === "guardian" ? "selected" : ""}>${esc(t("rel_guardian"))}</option>
+          <option value="father" ${normalizeParentRelation(s.parent_relation) === "father" ? "selected" : ""}>${esc(t("rel_father"))}</option>
+          <option value="mother" ${normalizeParentRelation(s.parent_relation) === "mother" ? "selected" : ""}>${esc(t("rel_mother"))}</option>
+          <option value="guardian" ${normalizeParentRelation(s.parent_relation) === "guardian" ? "selected" : ""}>${esc(t("rel_guardian"))}</option>
         </select>
       </div>
       <div class="form-field"><label>${esc(t("lbl_parent_name"))}</label><input name="parent_name" class="input" value="${esc(s.parent_name || "")}" /></div>
@@ -4517,6 +4539,7 @@ window.openNewStudentModal = function () {
     const raw = new FormData(e.target);
     const fd = Object.fromEntries(raw);
     fd.is_minor_declared = formEl.elements["is_minor_declared"].checked;
+    if (!fd.birth_date) fd.birth_date = null;
     try {
       const created = await api("/api/students", { method: "POST", body: JSON.stringify(fd) });
       closeModal();
@@ -4545,6 +4568,7 @@ window.openEditStudentModal = function (studentId) {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(e.target));
     fd.is_minor_declared = formEl.elements["is_minor_declared"].checked;
+    if (!fd.birth_date) fd.birth_date = null;
     try {
       await api(`/api/students/${studentId}`, { method: "PATCH", body: JSON.stringify(fd) });
       closeModal();
@@ -4857,14 +4881,14 @@ window.showTeacherCredentialsModal = function (name, username, password, isNew =
             <small style="color:var(--text-muted);">${esc(t("col_username"))}</small>
             <div style="font-size:16px;font-weight:700;font-family:monospace;" dir="ltr">${esc(username)}</div>
           </div>
-          <button type="button" class="btn btn-secondary btn-xs" onclick="copyCredText('${esc(username)}')">${esc(t("btn_copy"))}</button>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="copyCredText(${jsonAttr(username)})">${esc(t("btn_copy"))}</button>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border);">
           <div>
             <small style="color:var(--text-muted);">${esc(t("lbl_password"))}</small>
             <div style="font-size:16px;font-weight:700;font-family:monospace;color:var(--primary);" dir="ltr">${esc(password)}</div>
           </div>
-          <button type="button" class="btn btn-secondary btn-xs" onclick="copyCredText('${esc(password)}')">${esc(t("btn_copy"))}</button>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="copyCredText(${jsonAttr(password)})">${esc(t("btn_copy"))}</button>
         </div>
       </div>
       <small style="color:var(--text-muted);">${esc(t("creds_change_later_note"))}</small>
@@ -4970,8 +4994,8 @@ window.openEditTeacherContractModal = async function (teacherId) {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(e.target));
     fd.payout_rate = Number(fd.payout_rate);
-    if (!fd.contract_start) delete fd.contract_start;
-    if (!fd.contract_end) delete fd.contract_end;
+    if (!fd.contract_start) fd.contract_start = null;
+    if (!fd.contract_end) fd.contract_end = null;
     try {
       await api(`/api/teachers/${teacherId}/contract`, { method: "PATCH", body: JSON.stringify(fd) });
       closeModal();
@@ -5095,7 +5119,7 @@ function renderUserPopover() {
     <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
     <div style="padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--text-muted);">${esc(t("switch_role_head"))}</div>
     ${ROLES.map(
-      (r) => `<button type="button" class="popover-item" onclick="state.authUser=null;state.role='${r.id}';applyRoleUI();document.getElementById('userPopover').classList.add('hidden');if('${r.id}'==='teacher'){switchView('teacher-portal');}">
+      (r) => `<button type="button" class="popover-item" onclick="state.authToken='';localStorage.removeItem('madrassati_token');state.authUser=null;state.role='${r.id}';applyRoleUI();document.getElementById('userPopover').classList.add('hidden');if('${r.id}'==='teacher'){switchView('teacher-portal');}">
         <span><strong>${esc(state.lang === "ar" ? r.nameAr : state.lang === "en" ? r.nameEn : r.nameFr)}</strong><br><small style="color:var(--text-muted)">${esc(t(r.roleKey))}</small></span>
         ${state.role === r.id ? `<span class="badge badge-green">✓</span>` : ""}
       </button>`

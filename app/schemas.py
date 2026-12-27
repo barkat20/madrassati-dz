@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from typing import List, Optional
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 def _calc_age(birth: Optional[date]) -> Optional[int]:
@@ -59,6 +59,11 @@ class TeacherCreate(BaseModel):
     username: Optional[str] = Field(default=None, max_length=80)
     password: Optional[str] = Field(default=None, max_length=120)
 
+    @field_validator("contract_start", "contract_end", mode="before")
+    @classmethod
+    def empty_contract_dates_to_none(cls, v):
+        return None if v == "" else v
+
 
 class TeacherContractUpdate(BaseModel):
     compensation_type: str = Field(pattern="^(contract|salary)$")
@@ -69,6 +74,11 @@ class TeacherContractUpdate(BaseModel):
     contract_terms: str = ""
     payout_model: Optional[str] = Field(default=None, pattern="^(percentage|per_session|hourly|fixed_monthly)$")
     payout_rate: float = Field(ge=0)
+
+    @field_validator("contract_start", "contract_end", mode="before")
+    @classmethod
+    def empty_contract_dates_to_none(cls, v):
+        return None if v == "" else v
 
 
 class GroupCreate(BaseModel):
@@ -106,6 +116,19 @@ class StudentCreate(BaseModel):
     registration_fee_paid: bool = False
     notes: str = ""
 
+    @field_validator("birth_date", mode="before")
+    @classmethod
+    def empty_birth_date_to_none(cls, v):
+        return None if v == "" else v
+
+    @field_validator("full_name")
+    @classmethod
+    def full_name_non_blank(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Le nom complet doit contenir au moins 2 caractères")
+        return cleaned
+
     @model_validator(mode="after")
     def check_parent_if_minor(self):
         age = _calc_age(self.birth_date)
@@ -134,6 +157,21 @@ class StudentUpdate(BaseModel):
     academic_level: Optional[str] = None
     placement_level: Optional[str] = None
     notes: Optional[str] = None
+
+    @field_validator("birth_date", mode="before")
+    @classmethod
+    def empty_birth_date_to_none(cls, v):
+        return None if v == "" else v
+
+    @field_validator("full_name")
+    @classmethod
+    def full_name_non_blank(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        cleaned = v.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Le nom complet doit contenir au moins 2 caractères")
+        return cleaned
 
 
 class EnrollmentCreate(BaseModel):

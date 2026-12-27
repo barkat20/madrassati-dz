@@ -121,10 +121,16 @@ app.add_middleware(
 
 def format_dz_whatsapp(phone: str) -> str:
     digits = "".join(ch for ch in (phone or "") if ch.isdigit())
-    if digits.startswith("0") and len(digits) == 10:
-        return "213" + digits[1:]
-    if digits.startswith("213"):
-        return digits
+    if not digits:
+        return ""
+    if digits.startswith("00213"):
+        digits = digits[2:]
+    if digits.startswith("2130") and len(digits) >= 13:
+        digits = "213" + digits[4:]
+    elif digits.startswith("0") and len(digits) in (9, 10):
+        digits = "213" + digits[1:]
+    elif len(digits) == 9 and digits[0] in "567":
+        digits = "213" + digits
     return digits
 
 
@@ -282,7 +288,10 @@ async def upload_school_logo(
         ".webp": "image/webp",
         ".svg": "image/svg+xml",
     }
-    mime = mime_map.get(ext) or (file.content_type if file.content_type in mime_map.values() else None)
+    if ext:
+        mime = mime_map.get(ext)
+    else:
+        mime = file.content_type if file.content_type in mime_map.values() else None
     if not mime:
         raise HTTPException(status_code=400, detail="Format accepté : PNG, JPG, WEBP ou SVG")
 
@@ -596,6 +605,10 @@ def create_teacher(payload: TeacherCreate, db: Session = Depends(get_db)):
         data["payout_model"] = "fixed_monthly"
         if not data.get("contract_type"):
             data["contract_type"] = "CDI / Salarié"
+    if data.get("payout_model") == "percentage" and data.get("payout_rate", 0) > 100:
+        raise HTTPException(status_code=422, detail="Le pourcentage ne peut pas dépasser 100%")
+    if data.get("contract_start") and data.get("contract_end") and data["contract_end"] < data["contract_start"]:
+        raise HTTPException(status_code=422, detail="La date de fin de contrat doit être postérieure à la date de début")
     t = Teacher(**data)
     db.add(t)
     db.flush()
@@ -650,14 +663,19 @@ def update_teacher_contract(
     teacher = db.query(Teacher).filter(Teacher.id == teacher_id).first()
     if not teacher:
         raise HTTPException(status_code=404, detail="Enseignant introuvable")
+    if payload.contract_start and payload.contract_end and payload.contract_end < payload.contract_start:
+        raise HTTPException(status_code=422, detail="La date de fin de contrat doit être postérieure à la date de début")
     teacher.compensation_type = payload.compensation_type
     if payload.compensation_type == "salary":
         teacher.payout_model = "fixed_monthly"
         teacher.contract_type = payload.contract_type.strip() or "CDI / Salarié"
     else:
-        teacher.payout_model = payload.payout_model or (
+        next_model = payload.payout_model or (
             teacher.payout_model if teacher.payout_model != "fixed_monthly" else "percentage"
         )
+        if next_model == "percentage" and payload.payout_rate > 100:
+            raise HTTPException(status_code=422, detail="Le pourcentage ne peut pas dépasser 100%")
+        teacher.payout_model = next_model
         teacher.contract_type = payload.contract_type.strip() or "Vacataire / Contrat"
     teacher.payout_rate = payload.payout_rate
     if payload.contract_ref.strip():
@@ -822,7 +840,9 @@ def list_groups(
     db: Session = Depends(get_db),
 ):
     query = db.query(Group)
-    if user and user.role == "teacher" and user.teacher_id:
+    if user and user.role == "teacher":
+        if not user.teacher_id:
+            return []
         query = query.filter(Group.teacher_id == user.teacher_id)
     groups = query.order_by(Group.code).all()
     res = []
@@ -868,6 +888,10 @@ def create_group(payload: GroupCreate, db: Session = Depends(get_db)):
     program = db.query(Program).filter(Program.id == payload.program_id).first()
     if not program:
         raise HTTPException(status_code=404, detail="Programme introuvable")
+    if not db.query(Teacher).filter(Teacher.id == payload.teacher_id).first():
+        raise HTTPException(status_code=404, detail="Enseignant introuvable")
+    if not db.query(Room).filter(Room.id == payload.room_id).first():
+        raise HTTPException(status_code=404, detail="Salle introuvable")
 
     # Conflict check: Room or Teacher double-booked on same day & overlapping time
     existing_groups = db.query(Group).filter(Group.status != "completed").all()
@@ -992,6 +1016,27 @@ def _serialize_student(db: Session, s: Student) -> dict:
     }
 
 
+def _next_student_matricule(db: Session) -> str:
+    seq = (db.query(func.max(Student.id)).scalar() or 0) + 1
+    yr = date.today().year
+    while db.query(Student).filter(Student.matricule == f"DZ-{yr}-{seq:04d}").first():
+        seq += 1
+    return f"DZ-{yr}-{seq:04d}"
+
+
+def _ensure_teacher_student_access(user: Optional[UserAccount], student: Student) -> None:
+    if user and user.role == "teacher":
+        if not user.teacher_id:
+            raise HTTPException(status_code=403, detail="Accès limité aux élèves de vos classes")
+        is_member = any(
+            e.group.teacher_id == user.teacher_id
+            for e in student.enrollments
+            if e.status in ("active", "completed")
+        )
+        if not is_member:
+            raise HTTPException(status_code=403, detail="Accès limité aux élèves de vos classes")
+
+
 @app.get("/api/students")
 def list_students(
     q: Optional[str] = Query(default=None),
@@ -999,7 +1044,9 @@ def list_students(
     db: Session = Depends(get_db),
 ):
     query = db.query(Student)
-    if user and user.role == "teacher" and user.teacher_id:
+    if user and user.role == "teacher":
+        if not user.teacher_id:
+            return []
         query = (
             query.join(Enrollment, Enrollment.student_id == Student.id)
             .join(Group, Enrollment.group_id == Group.id)
@@ -1021,8 +1068,7 @@ def list_students(
 
 @app.post("/api/students")
 def create_student(payload: StudentCreate, db: Session = Depends(get_db)):
-    last_id = db.query(func.max(Student.id)).scalar() or 0
-    matricule = f"DZ-2026-{last_id + 1:04d}"
+    matricule = _next_student_matricule(db)
     student = Student(matricule=matricule, **payload.model_dump())
     db.add(student)
     db.commit()
@@ -1037,10 +1083,13 @@ def update_student(student_id: int, payload: StudentUpdate, db: Session = Depend
         raise HTTPException(status_code=404, detail="Élève introuvable")
     updates = payload.model_dump(exclude_unset=True)
     for k, v in updates.items():
+        if v is None and k != "birth_date":
+            continue
         setattr(student, k, v)
     age = _calc_age(student.birth_date)
     if student.is_minor_declared or (age is not None and age < 18):
         if not (student.parent_name or "").strip() or len("".join(c for c in (student.parent_phone or "") if c.isdigit())) < 9:
+            db.rollback()
             raise HTTPException(status_code=422, detail="Nom et téléphone du parent/tuteur obligatoires pour un mineur (-18 ans)")
     db.commit()
     db.refresh(student)
@@ -1053,12 +1102,16 @@ async def upload_student_document(
     doc_type: str = Form("Carte d'identité"),
     title: str = Form(""),
     file: UploadFile = File(...),
+    user: Optional[UserAccount] = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Élève introuvable")
+    _ensure_teacher_student_access(user, student)
     content = await file.read()
+    if len(content) == 0:
+        raise HTTPException(status_code=400, detail="Fichier vide")
     if len(content) > 10 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="Fichier trop volumineux (max 10 Mo)")
     ext = os.path.splitext(file.filename or "")[1].lower()
@@ -1097,7 +1150,16 @@ async def upload_student_document(
 
 
 @app.get("/api/students/{student_id}/documents/{doc_id}/file")
-def download_student_document(student_id: int, doc_id: int, db: Session = Depends(get_db)):
+def download_student_document(
+    student_id: int,
+    doc_id: int,
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    student = db.query(Student).filter(Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Élève introuvable")
+    _ensure_teacher_student_access(user, student)
     doc = (
         db.query(StudentDocument)
         .filter(StudentDocument.id == doc_id, StudentDocument.student_id == student_id)
@@ -1112,7 +1174,16 @@ def download_student_document(student_id: int, doc_id: int, db: Session = Depend
 
 
 @app.delete("/api/students/{student_id}/documents/{doc_id}")
-def delete_student_document(student_id: int, doc_id: int, db: Session = Depends(get_db)):
+def delete_student_document(
+    student_id: int,
+    doc_id: int,
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    student = db.query(Student).filter(Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Élève introuvable")
+    _ensure_teacher_student_access(user, student)
     doc = (
         db.query(StudentDocument)
         .filter(StudentDocument.id == doc_id, StudentDocument.student_id == student_id)
@@ -1137,14 +1208,7 @@ def get_student_profile(
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Élève introuvable")
-    if user and user.role == "teacher" and user.teacher_id:
-        is_member = any(
-            e.group.teacher_id == user.teacher_id
-            for e in student.enrollments
-            if e.status in ("active", "completed")
-        )
-        if not is_member:
-            raise HTTPException(status_code=403, detail="Accès limité aux élèves de vos classes")
+    _ensure_teacher_student_access(user, student)
     base = _serialize_student(db, student)
     wa_phone = student.parent_phone or student.phone
     wa_num = format_dz_whatsapp(wa_phone)
@@ -1234,10 +1298,15 @@ def get_group_students(
 
 
 @app.get("/api/students/{student_id}/qr")
-def get_student_qr(student_id: int, db: Session = Depends(get_db)):
+def get_student_qr(
+    student_id: int,
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Élève introuvable")
+    _ensure_teacher_student_access(user, student)
     qr = qrcode.QRCode(box_size=8, border=2)
     qr.add_data(student.matricule)
     qr.make(fit=True)
@@ -1294,10 +1363,17 @@ def create_enrollment(payload: EnrollmentCreate, db: Session = Depends(get_db)):
 
 
 @app.patch("/api/enrollments/{enrollment_id}/outcome")
-def update_enrollment_outcome(enrollment_id: int, payload: EnrollmentOutcomeUpdate, db: Session = Depends(get_db)):
+def update_enrollment_outcome(
+    enrollment_id: int,
+    payload: EnrollmentOutcomeUpdate,
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
     enr = db.query(Enrollment).filter(Enrollment.id == enrollment_id).first()
     if not enr:
         raise HTTPException(status_code=404, detail="Inscription introuvable")
+    if user and user.role == "teacher" and enr.group.teacher_id != user.teacher_id:
+        raise HTTPException(status_code=403, detail="Vous ne pouvez évaluer que les élèves de vos classes")
     enr.academic_result = payload.academic_result
     enr.final_score = payload.final_score.strip()
     enr.evaluation_notes = payload.evaluation_notes.strip()
@@ -1356,9 +1432,14 @@ def create_payment(payload: PaymentCreate, db: Session = Depends(get_db)):
         enr = db.query(Enrollment).filter(Enrollment.id == payload.enrollment_id).first()
         if not enr:
             raise HTTPException(status_code=404, detail="Inscription introuvable")
+        if enr.student_id != student.id:
+            raise HTTPException(status_code=400, detail="Cette inscription n'appartient pas à cet élève")
 
-    last_id = db.query(func.max(Payment.id)).scalar() or 0
-    receipt_number = f"REC-2026-{last_id + 1:05d}"
+    seq = (db.query(func.max(Payment.id)).scalar() or 0) + 1
+    yr = date.today().year
+    while db.query(Payment).filter(Payment.receipt_number == f"REC-{yr}-{seq:05d}").first():
+        seq += 1
+    receipt_number = f"REC-{yr}-{seq:05d}"
 
     payment = Payment(
         receipt_number=receipt_number,
@@ -1415,6 +1496,8 @@ def create_payment(payload: PaymentCreate, db: Session = Depends(get_db)):
 @app.post("/api/checkin")
 def qr_checkin(payload: CheckInRequest, db: Session = Depends(get_db)):
     q = payload.matricule_or_query.strip()
+    if not q:
+        raise HTTPException(status_code=422, detail="Veuillez saisir un matricule ou nom")
     student = (
         db.query(Student)
         .filter(
@@ -1431,10 +1514,11 @@ def qr_checkin(payload: CheckInRequest, db: Session = Depends(get_db)):
     if not active_enrollments:
         raise HTTPException(status_code=400, detail="Cet élève n'a aucune inscription active")
 
-    target_enr = None
-    if payload.group_id:
+    if payload.group_id is not None:
         target_enr = next((e for e in active_enrollments if e.group_id == payload.group_id), None)
-    if not target_enr:
+        if not target_enr:
+            raise HTTPException(status_code=400, detail="Cet élève n'est pas inscrit dans le groupe sélectionné")
+    else:
         target_enr = active_enrollments[0]
 
     today = date.today()
@@ -1460,7 +1544,7 @@ def qr_checkin(payload: CheckInRequest, db: Session = Depends(get_db)):
         .filter(Attendance.session_id == session.id, Attendance.student_id == student.id)
         .first()
     )
-    already_checked = existing_att is not None
+    already_checked = existing_att is not None and existing_att.status in ("present", "late")
     if not existing_att:
         att = Attendance(
             session_id=session.id,
@@ -1469,6 +1553,12 @@ def qr_checkin(payload: CheckInRequest, db: Session = Depends(get_db)):
             checked_in_via=payload.checked_in_via,
         )
         db.add(att)
+        if target_enr.sessions_remaining > 0:
+            target_enr.sessions_remaining -= 1
+        db.commit()
+    elif existing_att.status not in ("present", "late"):
+        existing_att.status = "present"
+        existing_att.checked_in_via = payload.checked_in_via
         if target_enr.sessions_remaining > 0:
             target_enr.sessions_remaining -= 1
         db.commit()
@@ -1514,7 +1604,9 @@ def recent_attendance(
     db: Session = Depends(get_db),
 ):
     q = db.query(Attendance).join(ClassSession, Attendance.session_id == ClassSession.id)
-    if user and user.role == "teacher" and user.teacher_id:
+    if user and user.role == "teacher":
+        if not user.teacher_id:
+            return []
         q = q.filter(ClassSession.teacher_id == user.teacher_id)
     rows = q.order_by(Attendance.checked_at.desc()).limit(15).all()
     return [
@@ -1546,7 +1638,9 @@ def list_attendance(
     db: Session = Depends(get_db),
 ):
     q = db.query(Attendance).join(ClassSession, Attendance.session_id == ClassSession.id)
-    if user and user.role == "teacher" and user.teacher_id:
+    if user and user.role == "teacher":
+        if not user.teacher_id:
+            return {"stats": {"present": 0, "absent": 0, "late": 0, "excused": 0, "total": 0, "rate_pct": 100}, "records": []}
         q = q.filter(ClassSession.teacher_id == user.teacher_id)
     rows = q.order_by(Attendance.checked_at.desc()).all()
     filtered = []
@@ -1619,9 +1713,25 @@ def mark_attendance(
         .filter(Attendance.session_id == session.id, Attendance.student_id == student.id)
         .first()
     )
+    enr = (
+        db.query(Enrollment)
+        .filter(
+            Enrollment.student_id == student.id,
+            Enrollment.group_id == group.id,
+            Enrollment.status == "active",
+        )
+        .first()
+    )
     if existing:
+        prev_attended = existing.status in ("present", "late")
+        now_attended = payload.status in ("present", "late")
         existing.status = payload.status
         existing.checked_in_via = "manual"
+        if enr:
+            if not prev_attended and now_attended and enr.sessions_remaining > 0:
+                enr.sessions_remaining -= 1
+            elif prev_attended and not now_attended:
+                enr.sessions_remaining += 1
     else:
         db.add(
             Attendance(
@@ -1631,18 +1741,8 @@ def mark_attendance(
                 checked_in_via="manual",
             )
         )
-        if payload.status in ("present", "late"):
-            enr = (
-                db.query(Enrollment)
-                .filter(
-                    Enrollment.student_id == student.id,
-                    Enrollment.group_id == group.id,
-                    Enrollment.status == "active",
-                )
-                .first()
-            )
-            if enr and enr.sessions_remaining > 0:
-                enr.sessions_remaining -= 1
+        if payload.status in ("present", "late") and enr and enr.sessions_remaining > 0:
+            enr.sessions_remaining -= 1
     db.commit()
     wa_phone = student.parent_phone or student.phone
     return {
@@ -1694,8 +1794,9 @@ def convert_lead_to_student(lead_id: int, db: Session = Depends(get_db)):
     lead = db.query(Lead).filter(Lead.id == lead_id).first()
     if not lead:
         raise HTTPException(status_code=404, detail="Prospect introuvable")
-    last_id = db.query(func.max(Student.id)).scalar() or 0
-    matricule = f"DZ-2026-{last_id + 1:04d}"
+    if lead.status == "converted":
+        raise HTTPException(status_code=400, detail="Ce prospect a déjà été converti en élève")
+    matricule = _next_student_matricule(db)
     student = Student(
         matricule=matricule,
         full_name=lead.full_name,
@@ -1825,6 +1926,8 @@ def create_user_account(payload: UserAccountCreate, db: Session = Depends(get_db
         raise HTTPException(status_code=400, detail="Ce nom d'utilisateur existe déjà")
     if payload.role == "teacher" and not payload.teacher_id:
         raise HTTPException(status_code=400, detail="Veuillez sélectionner un enseignant pour ce compte")
+    if payload.teacher_id is not None and not db.query(Teacher).filter(Teacher.id == payload.teacher_id).first():
+        raise HTTPException(status_code=404, detail="Enseignant introuvable")
     acc = UserAccount(
         username=uname,
         password_hash=hash_password(payload.password),
@@ -2007,6 +2110,8 @@ def submit_teacher_session_attendance_and_report(
             existing.checked_in_via = "manual"
             if not prev_attended and now_attended and enr.sessions_remaining > 0:
                 enr.sessions_remaining -= 1
+            elif prev_attended and not now_attended:
+                enr.sessions_remaining += 1
         else:
             db.add(
                 Attendance(
@@ -2117,12 +2222,16 @@ def submit_session_report(
 
 
 @app.get("/api/reports")
-def list_all_session_reports(db: Session = Depends(get_db)):
-    reports = (
-        db.query(SessionReport)
-        .order_by(SessionReport.report_date.desc(), SessionReport.id.desc())
-        .all()
-    )
+def list_all_session_reports(
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    query = db.query(SessionReport)
+    if user and user.role == "teacher":
+        if not user.teacher_id:
+            return []
+        query = query.filter(SessionReport.teacher_id == user.teacher_id)
+    reports = query.order_by(SessionReport.report_date.desc(), SessionReport.id.desc()).all()
     out = []
     for r in reports:
         sess = (
@@ -2167,7 +2276,14 @@ def list_all_session_reports(db: Session = Depends(get_db)):
 
 
 @app.patch("/api/reports/{report_id}/review")
-def review_session_report(report_id: int, payload: SessionReportReview, db: Session = Depends(get_db)):
+def review_session_report(
+    report_id: int,
+    payload: SessionReportReview,
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    if user and user.role == "teacher":
+        raise HTTPException(status_code=403, detail="Seule l'administration peut valider un rapport")
     rep = db.query(SessionReport).filter(SessionReport.id == report_id).first()
     if not rep:
         raise HTTPException(status_code=404, detail="Rapport introuvable")
