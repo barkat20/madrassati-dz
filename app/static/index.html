@@ -568,6 +568,7 @@
                       <th data-i18n="col_student">Élève</th>
                       <th data-i18n="col_group">Groupe</th>
                       <th data-i18n="col_status">Statut</th>
+                      <th data-i18n="col_actions">Actions</th>
                     </tr>
                   </thead>
                   <tbody></tbody>
@@ -896,6 +897,20 @@
                   <label data-i18n="set_agrement">N° Agrément</label>
                   <input type="text" name="agrement_number" class="input" required />
                 </div>
+                <div class="form-field">
+                  <label data-i18n="set_wa_pay_mode">WhatsApp Paiement (Parent)</label>
+                  <select name="whatsapp_payment_mode" class="input">
+                    <option value="manual" data-i18n="opt_wa_manual">Manuel (Bouton WhatsApp)</option>
+                    <option value="auto" data-i18n="opt_wa_auto">Automatique (Envoi dès paiement)</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label data-i18n="set_wa_abs_mode">WhatsApp Absence (Parent)</label>
+                  <select name="whatsapp_absence_mode" class="input">
+                    <option value="manual" data-i18n="opt_wa_manual">Manuel (Bouton WhatsApp)</option>
+                    <option value="auto" data-i18n="opt_wa_abs_auto">Automatique (Dès qu'il est absent)</option>
+                  </select>
+                </div>
                 <div class="form-actions full-span">
                   <button type="submit" class="btn btn-primary" data-i18n="btn_save_settings">Enregistrer les paramètres</button>
                 </div>
@@ -961,6 +976,6 @@
   <div id="printContainer" class="print-only"></div>
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/static/app.js?v=20261227b"></script>
+  <script src="/static/app.js?v=20261227c"></script>
 </body>
 </html>

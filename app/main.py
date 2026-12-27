@@ -428,6 +428,9 @@ def get_dashboard(db: Session = Depends(get_db)):
                 "student_name": p.student.full_name,
                 "student_name_ar": p.student.full_name_ar,
                 "matricule": p.student.matricule,
+                "parent_name": p.student.parent_name or p.student.full_name,
+                "parent_phone": p.student.parent_phone or p.student.phone,
+                "whatsapp_number": format_dz_whatsapp(p.student.parent_phone or p.student.phone),
                 "group_code": p.enrollment.group.code if p.enrollment else "Frais divers",
                 "payment_type": p.payment_type,
                 "amount_dzd": p.amount_dzd,
@@ -1143,6 +1146,8 @@ def get_student_profile(
         if not is_member:
             raise HTTPException(status_code=403, detail="Accès limité aux élèves de vos classes")
     base = _serialize_student(db, student)
+    wa_phone = student.parent_phone or student.phone
+    wa_num = format_dz_whatsapp(wa_phone)
     payments = [
         {
             "id": p.id,
@@ -1150,6 +1155,9 @@ def get_student_profile(
             "student_name": student.full_name,
             "student_name_ar": student.full_name_ar,
             "matricule": student.matricule,
+            "parent_name": student.parent_name or student.full_name,
+            "parent_phone": wa_phone,
+            "whatsapp_number": wa_num,
             "group_code": p.enrollment.group.code if p.enrollment else "Frais divers",
             "payment_type": p.payment_type,
             "amount_dzd": p.amount_dzd,
@@ -1165,6 +1173,12 @@ def get_student_profile(
     attendances = [
         {
             "id": a.id,
+            "student_id": student.id,
+            "student_name": student.full_name,
+            "student_name_ar": student.full_name_ar,
+            "parent_name": student.parent_name or student.full_name,
+            "parent_phone": wa_phone,
+            "whatsapp_number": wa_num,
             "group_code": a.session.group.code,
             "group_name": a.session.group.name,
             "session_date": str(a.session.session_date),
@@ -1201,12 +1215,16 @@ def get_group_students(
         if e.status != "active":
             continue
         bal = compute_enrollment_balance(db, e)
+        wa_phone = e.student.parent_phone or e.student.phone
         rows.append({
             "student_id": e.student_id,
             "enrollment_id": e.id,
             "matricule": e.student.matricule,
             "full_name": e.student.full_name,
             "full_name_ar": e.student.full_name_ar,
+            "parent_name": e.student.parent_name or e.student.full_name,
+            "parent_phone": wa_phone,
+            "whatsapp_number": format_dz_whatsapp(wa_phone),
             "sessions_remaining": e.sessions_remaining,
             "remaining_dzd": bal["remaining_dzd"],
             "academic_result": e.academic_result or "in_progress",
@@ -1310,6 +1328,9 @@ def list_payments(db: Session = Depends(get_db)):
             "student_name": p.student.full_name,
             "student_name_ar": p.student.full_name_ar,
             "matricule": p.student.matricule,
+            "parent_name": p.student.parent_name or p.student.full_name,
+            "parent_phone": p.student.parent_phone or p.student.phone,
+            "whatsapp_number": format_dz_whatsapp(p.student.parent_phone or p.student.phone),
             "enrollment_id": p.enrollment_id,
             "group_code": p.enrollment.group.code if p.enrollment else "Frais divers",
             "payment_type": p.payment_type,
@@ -1359,17 +1380,24 @@ def create_payment(payload: PaymentCreate, db: Session = Depends(get_db)):
 
     remaining_dzd = 0
     group_name = "Frais d'inscription / Divers"
+    group_code = "Frais divers"
     if payment.enrollment:
         bal = compute_enrollment_balance(db, payment.enrollment)
         remaining_dzd = bal["remaining_dzd"]
         group_name = f"{payment.enrollment.group.code} — {payment.enrollment.group.name}"
+        group_code = payment.enrollment.group.code
 
+    wa_phone = student.parent_phone or student.phone
     return {
         "id": payment.id,
         "receipt_number": payment.receipt_number,
         "student_name": student.full_name,
         "student_name_ar": student.full_name_ar,
         "matricule": student.matricule,
+        "parent_name": student.parent_name or student.full_name,
+        "parent_phone": wa_phone,
+        "whatsapp_number": format_dz_whatsapp(wa_phone),
+        "group_code": group_code,
         "group_name": group_name,
         "payment_type": payment.payment_type,
         "amount_dzd": payment.amount_dzd,
@@ -1494,9 +1522,14 @@ def recent_attendance(
             "id": a.id,
             "student_id": a.student_id,
             "student_name": a.student.full_name,
+            "student_name_ar": a.student.full_name_ar,
             "matricule": a.student.matricule,
+            "parent_name": a.student.parent_name or a.student.full_name,
+            "parent_phone": a.student.parent_phone or a.student.phone,
+            "whatsapp_number": format_dz_whatsapp(a.student.parent_phone or a.student.phone),
             "group_id": a.session.group_id,
             "group_code": a.session.group.code,
+            "session_date": str(a.session.session_date),
             "status": a.status,
             "checked_in_via": a.checked_in_via,
             "checked_at": a.checked_at.isoformat() if a.checked_at else None,
@@ -1524,11 +1557,16 @@ def list_attendance(
             continue
         if status and a.status != status:
             continue
+        wa_phone = a.student.parent_phone or a.student.phone
         filtered.append({
             "id": a.id,
             "student_id": a.student_id,
             "student_name": a.student.full_name,
+            "student_name_ar": a.student.full_name_ar,
             "matricule": a.student.matricule,
+            "parent_name": a.student.parent_name or a.student.full_name,
+            "parent_phone": wa_phone,
+            "whatsapp_number": format_dz_whatsapp(wa_phone),
             "group_id": a.session.group_id,
             "group_code": a.session.group.code,
             "group_name": a.session.group.name,
@@ -1606,7 +1644,21 @@ def mark_attendance(
             if enr and enr.sessions_remaining > 0:
                 enr.sessions_remaining -= 1
     db.commit()
-    return {"ok": True, "student_id": student.id, "group_id": group.id, "status": payload.status}
+    wa_phone = student.parent_phone or student.phone
+    return {
+        "ok": True,
+        "student_id": student.id,
+        "student_name": student.full_name,
+        "student_name_ar": student.full_name_ar,
+        "parent_name": student.parent_name or student.full_name,
+        "parent_phone": wa_phone,
+        "whatsapp_number": format_dz_whatsapp(wa_phone),
+        "group_id": group.id,
+        "group_code": group.code,
+        "group_name": group.name,
+        "session_date": str(target_date),
+        "status": payload.status,
+    }
 
 
 # ---------- Leads (CRM + Placement Tests) & Expenses ----------
@@ -2071,8 +2123,29 @@ def list_all_session_reports(db: Session = Depends(get_db)):
         .order_by(SessionReport.report_date.desc(), SessionReport.id.desc())
         .all()
     )
-    return [
-        {
+    out = []
+    for r in reports:
+        sess = (
+            db.query(ClassSession)
+            .filter(ClassSession.group_id == r.group_id, ClassSession.session_date == r.report_date)
+            .first()
+        )
+        absent_students = []
+        if sess:
+            for a in sess.attendances:
+                if a.status == "absent":
+                    st = a.student
+                    wa_phone = st.parent_phone or st.phone
+                    absent_students.append({
+                        "student_id": st.id,
+                        "student_name": st.full_name,
+                        "student_name_ar": st.full_name_ar,
+                        "matricule": st.matricule,
+                        "parent_name": st.parent_name or st.full_name,
+                        "parent_phone": wa_phone,
+                        "whatsapp_number": format_dz_whatsapp(wa_phone),
+                    })
+        out.append({
             "id": r.id,
             "group_id": r.group_id,
             "group_code": r.group.code,
@@ -2086,11 +2159,11 @@ def list_all_session_reports(db: Session = Depends(get_db)):
             "present_count": r.present_count,
             "absent_count": r.absent_count,
             "late_count": r.late_count,
+            "absent_students": absent_students,
             "status": r.status,
             "admin_note": r.admin_note,
-        }
-        for r in reports
-    ]
+        })
+    return out
 
 
 @app.patch("/api/reports/{report_id}/review")

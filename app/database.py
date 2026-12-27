@@ -47,6 +47,8 @@ def ensure_sqlite_columns():
         ],
         "school_settings": [
             ("logo_data", "TEXT NOT NULL DEFAULT ''"),
+            ("whatsapp_payment_mode", "VARCHAR(16) NOT NULL DEFAULT 'manual'"),
+            ("whatsapp_absence_mode", "VARCHAR(16) NOT NULL DEFAULT 'manual'"),
         ],
         "teachers": [
             ("compensation_type", "VARCHAR(20) NOT NULL DEFAULT 'contract'"),

@@ -23,6 +23,8 @@ class SchoolSettingsUpdate(BaseModel):
     agrement_number: str
     default_registration_fee_dzd: int = Field(ge=0)
     logo_data: Optional[str] = None
+    whatsapp_payment_mode: Optional[str] = Field(default=None, pattern="^(manual|auto)$")
+    whatsapp_absence_mode: Optional[str] = Field(default=None, pattern="^(manual|auto)$")
 
 
 class RoomCreate(BaseModel):

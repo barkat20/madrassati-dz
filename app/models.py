@@ -31,6 +31,8 @@ class SchoolSettings(Base):
     default_registration_fee_dzd = Column(Integer, nullable=False, default=1500)
     currency = Column(String(10), nullable=False, default="DZD")
     logo_data = Column(Text, nullable=False, default="")
+    whatsapp_payment_mode = Column(String(16), nullable=False, default="manual")  # 'manual' | 'auto'
+    whatsapp_absence_mode = Column(String(16), nullable=False, default="manual")  # 'manual' | 'auto'
 
 
 class Room(Base):

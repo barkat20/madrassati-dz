@@ -578,6 +578,25 @@ const I18N = {
     modal_decharge: "Décharge de Paiement Enseignant — {receipt}",
     btn_print_signed_paper: "Imprimer Décharge à Signer",
     btn_receipt_paper: "Reçu / Papier",
+    set_wa_pay_mode: "WhatsApp Remerciement Paiement (Parent)",
+    set_wa_abs_mode: "WhatsApp Avis d'Absence (Parent)",
+    opt_wa_manual: "Manuel (Bouton WhatsApp)",
+    opt_wa_auto: "Automatique (Envoi dès paiement)",
+    opt_wa_abs_auto: "Automatique (Dès qu'il est absent)",
+    wa_mode_manual_short: "Manuel",
+    wa_mode_auto_short: "Auto au paiement",
+    wa_mode_abs_auto_short: "Auto à l'absence",
+    chk_send_wa_pay_thanks: "Ouvrir automatiquement le merci WhatsApp au parent",
+    btn_wa_pay_thanks: "WhatsApp Merci Parent",
+    btn_wa_short: "WhatsApp",
+    btn_wa_absent: "WhatsApp Parent",
+    btn_wa_absent_count: "WhatsApp Absents ({count})",
+    modal_report_absents: "Élèves Absents — {group} ({date})",
+    desc_report_absents: "Cliquez sur WhatsApp pour informer chaque parent que l'élève n'est pas venu aujourd'hui :",
+    toast_no_parent_phone: "Aucun numéro de téléphone parent enregistré pour cet élève",
+    toast_wa_opened: "Message WhatsApp préparé pour le parent",
+    toast_wa_auto_opened: "Notification WhatsApp automatique ouverte pour le parent",
+    toast_wa_mode_saved: "Mode WhatsApp mis à jour",
   },
   ar: {
     brand_sub: "اللغات والدعم المدرسي",
@@ -1157,6 +1176,25 @@ const I18N = {
     modal_decharge: "وصل استلام مستحقات الأستاذ — {receipt}",
     btn_print_signed_paper: "طباعة وصل التوقيع",
     btn_receipt_paper: "وصل الدفع / الورقة",
+    set_wa_pay_mode: "واتساب شكر الدفع (للولي)",
+    set_wa_abs_mode: "واتساب إشعار الغياب (للولي)",
+    opt_wa_manual: "يدوي (زر واتساب)",
+    opt_wa_auto: "تلقائي (يُفتح فور الدفع)",
+    opt_wa_abs_auto: "تلقائي (يُفتح فور الغياب)",
+    wa_mode_manual_short: "يدوي",
+    wa_mode_auto_short: "تلقائي عند الدفع",
+    wa_mode_abs_auto_short: "تلقائي عند الغياب",
+    chk_send_wa_pay_thanks: "فتح رسالة شكر واتساب للولي تلقائياً بعد الدفع",
+    btn_wa_pay_thanks: "واتساب شكر للولي",
+    btn_wa_short: "واتساب",
+    btn_wa_absent: "واتساب للولي (غياب)",
+    btn_wa_absent_count: "إشعار الغائبين ({count})",
+    modal_report_absents: "التلاميذ الغائبون — {group} ({date})",
+    desc_report_absents: "اضغط على واتساب لإخبار الولي بأن التلميذ لم يحضر اليوم:",
+    toast_no_parent_phone: "لا يوجد رقم هاتف للولي مسجل لهذا التلميذ",
+    toast_wa_opened: "تم تحضير رسالة واتساب للولي",
+    toast_wa_auto_opened: "تم فتح إشعار واتساب التلقائي للولي",
+    toast_wa_mode_saved: "تم تحديث وضع واتساب",
   },
   en: {
     brand_sub: "Languages & Academic Support",
@@ -1724,6 +1762,25 @@ const I18N = {
     modal_decharge: "Signed Payment Voucher — {receipt}",
     btn_print_signed_paper: "Print Voucher to Sign",
     btn_receipt_paper: "Receipt / Paper",
+    set_wa_pay_mode: "WhatsApp Payment Thank-You (Parent)",
+    set_wa_abs_mode: "WhatsApp Absence Alert (Parent)",
+    opt_wa_manual: "Manual (WhatsApp Button)",
+    opt_wa_auto: "Automatic (Open on payment)",
+    opt_wa_abs_auto: "Automatic (Open when absent)",
+    wa_mode_manual_short: "Manual",
+    wa_mode_auto_short: "Auto on Payment",
+    wa_mode_abs_auto_short: "Auto on Absence",
+    chk_send_wa_pay_thanks: "Automatically open WhatsApp Thank-You to parent",
+    btn_wa_pay_thanks: "WhatsApp Thank-You Parent",
+    btn_wa_short: "WhatsApp",
+    btn_wa_absent: "WhatsApp Parent",
+    btn_wa_absent_count: "WhatsApp Absents ({count})",
+    modal_report_absents: "Absent Students — {group} ({date})",
+    desc_report_absents: "Click WhatsApp to inform each parent that their child did not attend today:",
+    toast_no_parent_phone: "No parent phone number saved for this student",
+    toast_wa_opened: "WhatsApp message prepared for parent",
+    toast_wa_auto_opened: "Auto WhatsApp notification opened for parent",
+    toast_wa_mode_saved: "WhatsApp mode updated",
   },
 };
 
@@ -2325,7 +2382,7 @@ function renderDashboard(data) {
             const amtClass = tx.direction === "in" ? "tx-in" : "tx-out";
             const dateStr = (tx.date || "").slice(0, 10);
             const actBtn = tx.receipt_payload
-              ? `<button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(tx.receipt_payload)})'>${esc(t("btn_receipt_paper"))}</button>`
+              ? `<div class="btn-row"><button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(tx.receipt_payload)})'>${esc(t("btn_receipt_paper"))}</button><button class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppPaymentThanks(${JSON.stringify(tx.receipt_payload)})'>${esc(t("btn_wa_short"))}</button></div>`
               : tx.teacher_payout_payload
               ? `<button class="btn btn-secondary btn-xs" onclick='printTeacherPayoutReceipt(${JSON.stringify(tx.teacher_payout_payload)})'>${esc(t("btn_print_decharge"))}</button>`
               : tx.party_type === "teacher"
@@ -2623,7 +2680,10 @@ function renderStudentProfile(s) {
                   <td>${esc(p.period_label)}</td>
                   <td class="num-cell">${esc(fmtDZD(p.amount_dzd))}</td>
                   <td>${renderMethodBadge(p.method)}</td>
-                  <td><button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(p)})'>${esc(t("btn_receipt_paper"))}</button></td>
+                  <td><div class="btn-row">
+                    <button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(p)})'>${esc(t("btn_receipt_paper"))}</button>
+                    <button class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppPaymentThanks(${JSON.stringify(p)})'>${esc(t("btn_wa_short"))}</button>
+                  </div></td>
                 </tr>`).join("")}
             </tbody>
           </table>
@@ -2633,14 +2693,15 @@ function renderStudentProfile(s) {
       <div class="ptab-pane" id="sp-attendance">
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>${esc(t("col_date"))}</th><th>${esc(t("col_group"))}</th><th>${esc(t("col_label"))}</th><th>${esc(t("col_status"))}</th></tr></thead>
+            <thead><tr><th>${esc(t("col_date"))}</th><th>${esc(t("col_group"))}</th><th>${esc(t("col_label"))}</th><th>${esc(t("col_status"))}</th><th>${esc(t("col_actions"))}</th></tr></thead>
             <tbody>
-              ${s.attendances.length === 0 ? `<tr><td colspan="4" class="empty-cell">${esc(t("empty_attendance"))}</td></tr>` : s.attendances.map((a) => `
+              ${s.attendances.length === 0 ? `<tr><td colspan="5" class="empty-cell">${esc(t("empty_attendance"))}</td></tr>` : s.attendances.map((a) => `
                 <tr>
                   <td>${esc(a.session_date)}</td>
                   <td><strong>${esc(a.group_code)}</strong></td>
                   <td>${esc(a.topic)}</td>
                   <td>${attBadge(a.status)}</td>
+                  <td>${a.status === "absent" ? `<button type="button" class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppAbsenceNotice(${JSON.stringify(a)})'>${esc(t("btn_wa_absent"))}</button>` : `<span style="color:var(--text-muted)">—</span>`}</td>
                 </tr>`).join("")}
             </tbody>
           </table>
@@ -2948,6 +3009,25 @@ function renderCheckinView() {
     .map((s) => `<button type="button" class="chip" onclick="quickFillCheckin('${esc(s.matricule)}')">${esc(s.matricule)} • ${esc(s.full_name)}</button>`)
     .join("");
 
+  const checkinSection = document.getElementById("view-checkin");
+  if (checkinSection) {
+    let waAbsBar = document.getElementById("waAbsModeBar");
+    if (!waAbsBar) {
+      waAbsBar = document.createElement("div");
+      waAbsBar.id = "waAbsModeBar";
+      waAbsBar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:var(--primary-soft);border:1px solid var(--border);";
+      const strip = document.getElementById("attendanceStatsStrip");
+      if (strip && strip.parentNode) strip.parentNode.insertBefore(waAbsBar, strip.nextSibling);
+    }
+    const absMode = state.settings?.whatsapp_absence_mode || "manual";
+    waAbsBar.innerHTML = `
+      <div style="font-size:12.5px;font-weight:600;color:var(--navy);">${esc(t("set_wa_abs_mode"))}</div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-xs ${absMode === "manual" ? "btn-primary" : "btn-secondary"}" onclick="toggleWhatsAppSettingQuick('whatsapp_absence_mode','manual')">${esc(t("wa_mode_manual_short"))}</button>
+        <button type="button" class="btn btn-xs ${absMode === "auto" ? "btn-whatsapp" : "btn-secondary"}" onclick="toggleWhatsAppSettingQuick('whatsapp_absence_mode','auto')">${esc(t("wa_mode_abs_auto_short"))}</button>
+      </div>`;
+  }
+
   document.getElementById("recentAttendanceList").innerHTML =
     d.recent.length === 0
       ? `<div class="empty-cell">${esc(t("empty_attendance"))}</div>`
@@ -2959,7 +3039,10 @@ function renderCheckinView() {
               <strong>${esc(r.student_name)}</strong> (${esc(r.matricule)})<br>
               <small>${esc(r.group_code)} • ${esc(r.checked_in_via.toUpperCase())}</small>
             </div>
-            ${attBadge(r.status)}
+            <div class="btn-row">
+              ${attBadge(r.status)}
+              ${r.status === "absent" ? `<button type="button" class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppAbsenceNotice(${JSON.stringify(r)})'>${esc(t("btn_wa_absent"))}</button>` : ""}
+            </div>
           </div>`
           )
           .join("");
@@ -2968,7 +3051,7 @@ function renderCheckinView() {
   const records = statusFilter ? d.records.filter((r) => r.status === statusFilter) : d.records;
   document.querySelector("#attendanceHistoryTable tbody").innerHTML =
     records.length === 0
-      ? `<tr><td colspan="4" class="empty-cell">${esc(t("empty_attendance"))}</td></tr>`
+      ? `<tr><td colspan="5" class="empty-cell">${esc(t("empty_attendance"))}</td></tr>`
       : records
           .slice(0, 20)
           .map(
@@ -2978,6 +3061,7 @@ function renderCheckinView() {
             <td><strong>${esc(r.student_name)}</strong><br><small>${esc(r.matricule)}</small></td>
             <td>${esc(r.group_code)}</td>
             <td>${attBadge(r.status)}</td>
+            <td>${r.status === "absent" ? `<button type="button" class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppAbsenceNotice(${JSON.stringify(r)})'>${esc(t("btn_wa_absent"))}</button>` : `<span style="color:var(--text-muted)">—</span>`}</td>
           </tr>`
           )
           .join("");
@@ -2990,13 +3074,25 @@ async function loadRollcallRoster() {
     box.innerHTML = `<div class="empty-cell">${esc(t("empty_groups"))}</div>`;
     return;
   }
+  const grpObj = state.groups.find((g) => String(g.id) === String(gid)) || {};
   const roster = await api(`/api/groups/${gid}/students`);
   box.innerHTML =
     roster.length === 0
       ? `<div class="empty-cell">${esc(t("empty_students"))}</div>`
       : roster
           .map(
-            (st) => `
+            (st) => {
+              const absPayload = {
+                student_id: st.student_id,
+                student_name: st.full_name,
+                student_name_ar: st.full_name_ar,
+                parent_name: st.parent_name,
+                parent_phone: st.parent_phone,
+                whatsapp_number: st.whatsapp_number,
+                group_code: grpObj.code || "",
+                group_name: grpObj.name || "",
+              };
+              return `
           <div class="compact-item">
             <div>
               <strong>${esc(st.full_name)}</strong> <small>(${esc(st.matricule)})</small><br>
@@ -3006,19 +3102,24 @@ async function loadRollcallRoster() {
               <button class="btn btn-primary btn-xs" onclick="markRollcall(${st.student_id}, ${gid}, 'present')">${esc(t("att_present"))}</button>
               <button class="btn btn-secondary btn-xs" onclick="markRollcall(${st.student_id}, ${gid}, 'late')">${esc(t("att_late"))}</button>
               <button class="btn btn-secondary btn-xs" onclick="markRollcall(${st.student_id}, ${gid}, 'absent')">${esc(t("att_absent"))}</button>
+              <button class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppAbsenceNotice(${JSON.stringify(absPayload)})'>${esc(t("btn_wa_absent"))}</button>
             </div>
-          </div>`
+          </div>`;
+            }
           )
           .join("");
 }
 
 window.markRollcall = async function (studentId, groupId, status) {
   try {
-    await api("/api/attendance/mark", {
+    const res = await api("/api/attendance/mark", {
       method: "POST",
       body: JSON.stringify({ student_id: studentId, group_id: groupId, status }),
     });
     showToast(t("toast_att_marked"));
+    if (res.status === "absent" && (state.settings?.whatsapp_absence_mode || "manual") === "auto") {
+      sendWhatsAppAbsenceNotice(res, true);
+    }
     await loadCheckinView();
   } catch (err) {
     showToast(err.message, true);
@@ -3305,6 +3406,24 @@ function renderFinanceView() {
             .join("");
   }
 
+  const ftabTx = document.getElementById("ftab-transactions");
+  if (ftabTx) {
+    let bar = document.getElementById("waPayModeBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "waPayModeBar";
+      bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:var(--primary-soft);border:1px solid var(--border);";
+      ftabTx.prepend(bar);
+    }
+    const payMode = state.settings?.whatsapp_payment_mode || "manual";
+    bar.innerHTML = `
+      <div style="font-size:12.5px;font-weight:600;color:var(--navy);">${esc(t("set_wa_pay_mode"))}</div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-xs ${payMode === "manual" ? "btn-primary" : "btn-secondary"}" onclick="toggleWhatsAppSettingQuick('whatsapp_payment_mode','manual')">${esc(t("wa_mode_manual_short"))}</button>
+        <button type="button" class="btn btn-xs ${payMode === "auto" ? "btn-whatsapp" : "btn-secondary"}" onclick="toggleWhatsAppSettingQuick('whatsapp_payment_mode','auto')">${esc(t("wa_mode_auto_short"))}</button>
+      </div>`;
+  }
+
   document.querySelector("#paymentsTable tbody").innerHTML =
     state.payments.length === 0
       ? `<tr><td colspan="6" class="empty-cell">${esc(t("empty_payments"))}</td></tr>`
@@ -3317,7 +3436,10 @@ function renderFinanceView() {
             <td>${esc(p.period_label)}</td>
             <td class="num-cell"><strong>${fmtAmtHtml(p.amount_dzd)}</strong></td>
             <td>${renderMethodBadge(p.method)}</td>
-            <td><button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(p)})'>${esc(t("btn_receipt_paper"))}</button></td>
+            <td><div class="btn-row">
+              <button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(p)})'>${esc(t("btn_receipt_paper"))}</button>
+              <button class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppPaymentThanks(${JSON.stringify(p)})'>${esc(t("btn_wa_short"))}</button>
+            </div></td>
           </tr>`
           )
           .join("");
@@ -3847,9 +3969,10 @@ function renderReportsView() {
             </td>
             <td><span class="badge badge-green">${r.present_count} P</span> <span class="badge badge-amber">${r.late_count} R</span> <span class="badge badge-red">${r.absent_count} A</span></td>
             <td><span class="badge ${r.status === "reviewed" ? "badge-green" : "badge-blue"}">${esc(t(r.status === "reviewed" ? "status_reviewed" : "status_submitted"))}</span></td>
-            <td class="actions-cell">
+            <td class="actions-cell"><div class="btn-row">
+              ${r.absent_count > 0 ? `<button type="button" class="btn btn-whatsapp btn-xs" onclick="openReportAbsentsWhatsAppModal(${r.id})">${esc(t("btn_wa_absent_count", { count: r.absent_count }))}</button>` : ""}
               ${r.status !== "reviewed" ? `<button class="btn btn-primary btn-xs" onclick="markReportReviewed(${r.id})">${esc(t("btn_mark_reviewed"))}</button>` : `<small>${esc(r.admin_note || "✓")}</small>`}
-            </td>
+            </div></td>
           </tr>`
           )
           .join("");
@@ -4079,6 +4202,11 @@ window.printPaymentReceipt = function (p) {
       <center><p>${esc(t("receipt_thanks"))}</p></center>
     </div>`;
 
+  const waUrl = buildWhatsAppPaymentUrl(p);
+  const waBtnHtml = waUrl
+    ? `<button type="button" class="btn btn-whatsapp" onclick='sendWhatsAppPaymentThanks(${JSON.stringify(p)})'>${esc(t("btn_wa_pay_thanks"))}</button>`
+    : "";
+
   openModal(
     t("modal_receipt", { receipt: p.receipt_number }),
     `<div class="panel" style="padding:0;border:none;box-shadow:none;">
@@ -4089,15 +4217,137 @@ window.printPaymentReceipt = function (p) {
       <div class="ptab-pane active" id="rp-frpaper">
         ${frenchPaperHtml}
         <div class="form-actions" style="margin-top:14px;">
+          ${waBtnHtml}
           <button class="btn btn-primary" onclick="printHtmlElement('frenchPaperPrintBox')">${esc(t("btn_print_paper_fr"))}</button>
         </div>
       </div>
       <div class="ptab-pane" id="rp-ticket80">
         ${ticketHtml}
         <div class="form-actions" style="margin-top:14px;">
+          ${waBtnHtml}
           <button class="btn btn-primary" onclick="printHtmlElement('receiptPrintBox')">${esc(t("btn_print_receipt"))}</button>
         </div>
       </div>
+    </div>`
+  );
+};
+
+function formatDzWhatsAppClient(phone) {
+  const digits = String(phone || "").replace(/\D+/g, "");
+  if (digits.startsWith("0") && digits.length === 10) return "213" + digits.slice(1);
+  if (digits.startsWith("213")) return digits;
+  return digits;
+}
+
+function buildPaymentThanksMessage(p) {
+  const st = state.settings || {};
+  const school = state.lang === "ar" ? (st.name_ar || "معهد الأمل") : (st.name_fr || "Institut El-Amel");
+  const parent = p.parent_name || p.student_name || "";
+  const student = state.lang === "ar" && p.student_name_ar ? p.student_name_ar : (p.student_name || "");
+  const amt = fmtDZD(p.amount_dzd);
+  const rem = fmtDZD(p.remaining_dzd || 0);
+  const obj = p.period_label || p.group_code || "";
+  if (state.lang === "ar") {
+    return `السلام عليكم ${parent}،\nشكراً لتسديدكم مبلغ *${amt}* الخاص بـ *${student}* (${obj} — وصل رقم ${p.receipt_number}).\nالمبلغ المتبقي: ${rem}.\nمع تحيات ${school}.`;
+  }
+  if (state.lang === "en") {
+    return `Hello ${parent},\nThank you for your payment of *${amt}* for *${student}* (${obj} — Receipt ${p.receipt_number}).\nRemaining balance: ${rem}.\nBest regards, ${school}.`;
+  }
+  return `Bonjour ${parent},\nMerci pour votre paiement de *${amt}* pour *${student}* (${obj} — Reçu N° ${p.receipt_number}).\nReste à payer : ${rem}.\nCordialement, ${school}.`;
+}
+
+function buildAbsenceNoticeMessage(r) {
+  const st = state.settings || {};
+  const school = state.lang === "ar" ? (st.name_ar || "معهد الأمل") : (st.name_fr || "Institut El-Amel");
+  const parent = r.parent_name || r.student_name || "";
+  const student = state.lang === "ar" && r.student_name_ar ? r.student_name_ar : (r.student_name || "");
+  const grp = r.group_code || r.group_name || "";
+  const dt = r.session_date || new Date().toISOString().slice(0, 10);
+  if (state.lang === "ar") {
+    return `السلام عليكم ${parent}،\nنحيطكم علماً أن التلميذ(ة) *${student}* تغيّب(ت) اليوم (${dt}) عن حصة الفوج *${grp}*.\nيرجى التواصل مع إدارة ${school} (${st.phone || ""}).`;
+  }
+  if (state.lang === "en") {
+    return `Hello ${parent},\nPlease note that *${student}* did not attend today's class (${dt}) for group *${grp}*.\nPlease contact ${school} administration (${st.phone || ""}).`;
+  }
+  return `Bonjour ${parent},\nNous vous informons que l'apprenant(e) *${student}* ne s'est pas présenté(e) aujourd'hui (${dt}) au cours du groupe *${grp}*.\nMerci de contacter l'administration de ${school} (${st.phone || ""}).`;
+}
+
+function buildWhatsAppPaymentUrl(p) {
+  const num = formatDzWhatsAppClient(p.whatsapp_number || p.parent_phone || p.phone || "");
+  if (!num) return "";
+  return `https://wa.me/${num}?text=${encodeURIComponent(buildPaymentThanksMessage(p))}`;
+}
+
+function buildWhatsAppAbsenceUrl(r) {
+  const num = formatDzWhatsAppClient(r.whatsapp_number || r.parent_phone || r.phone || "");
+  if (!num) return "";
+  return `https://wa.me/${num}?text=${encodeURIComponent(buildAbsenceNoticeMessage(r))}`;
+}
+
+function openWhatsAppUrl(url, isAuto = false) {
+  if (!url) {
+    showToast(t("toast_no_parent_phone"), true);
+    return;
+  }
+  const win = window.open(url, "_blank", "noopener,noreferrer");
+  if (!win && !isAuto) {
+    window.location.href = url;
+  }
+  showToast(t(isAuto ? "toast_wa_auto_opened" : "toast_wa_opened"));
+}
+
+window.sendWhatsAppPaymentThanks = function (p, isAuto = false) {
+  openWhatsAppUrl(buildWhatsAppPaymentUrl(p), isAuto);
+};
+
+window.sendWhatsAppAbsenceNotice = function (r, isAuto = false) {
+  openWhatsAppUrl(buildWhatsAppAbsenceUrl(r), isAuto);
+};
+
+window.toggleWhatsAppSettingQuick = async function (field, value) {
+  if (!state.settings) return;
+  const payload = { ...state.settings, [field]: value };
+  delete payload.id;
+  try {
+    state.settings = await api("/api/settings", { method: "PUT", body: JSON.stringify(payload) });
+    const form = document.getElementById("settingsForm");
+    if (form && form.elements[field]) form.elements[field].value = value;
+    showToast(t("toast_wa_mode_saved"));
+    renderActiveViewFromCache();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
+
+window.openReportAbsentsWhatsAppModal = function (reportId) {
+  const r = (state.reports || []).find((x) => x.id === reportId);
+  if (!r) return;
+  const list = r.absent_students || [];
+  openModal(
+    t("modal_report_absents", { group: r.group_code, date: r.report_date }),
+    `<div style="display:flex;flex-direction:column;gap:10px;">
+      <p style="margin:0;color:var(--text-secondary);font-size:13px;">${esc(t("desc_report_absents"))}</p>
+      ${
+        list.length === 0
+          ? `<div class="empty-cell">${esc(t("empty_attendance"))}</div>`
+          : list
+              .map((st) => {
+                const payload = {
+                  ...st,
+                  group_code: r.group_code,
+                  group_name: r.group_name,
+                  session_date: r.report_date,
+                };
+                return `<div class="compact-item">
+                  <div>
+                    <strong>${esc(st.student_name)}</strong> <small>(${esc(st.matricule || "")})</small><br>
+                    <small>${esc(st.parent_name || "-")} • ${ltr(st.parent_phone || "-")}</small>
+                  </div>
+                  <button type="button" class="btn btn-whatsapp btn-xs" onclick='sendWhatsAppAbsenceNotice(${JSON.stringify(payload)})'>${esc(t("btn_wa_absent"))}</button>
+                </div>`;
+              })
+              .join("")
+      }
     </div>`
   );
 };
@@ -4370,6 +4620,12 @@ window.openPaymentModal = function (studentId, enrollmentId, suggestedAmount = 3
       </div>
       <div class="form-field"><label>${esc(t("lbl_pay_ref"))}</label><input type="text" name="reference" class="input" /></div>
       <div class="form-field"><label>${esc(t("lbl_pay_period"))}</label><input type="text" name="period_label" class="input" value="${esc(t("val_default_period"))}" required /></div>
+      <div class="form-field full-span">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:#128C7E;">
+          <input type="checkbox" id="paySendWaCheck" ${(state.settings?.whatsapp_payment_mode || "manual") === "auto" ? "checked" : ""} />
+          <span>${esc(t("chk_send_wa_pay_thanks"))}</span>
+        </label>
+      </div>
       <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_collect_receipt"))}</button></div>
     </form>`
   );
@@ -4379,10 +4635,12 @@ window.openPaymentModal = function (studentId, enrollmentId, suggestedAmount = 3
     fd.student_id = Number(fd.student_id);
     fd.enrollment_id = fd.enrollment_id ? Number(fd.enrollment_id) : null;
     fd.amount_dzd = Number(fd.amount_dzd);
+    const shouldAutoWa = document.getElementById("paySendWaCheck")?.checked;
     try {
       const receipt = await api("/api/payments", { method: "POST", body: JSON.stringify(fd) });
       showToast(t("toast_receipt_paid", { receipt: receipt.receipt_number }));
       printPaymentReceipt(receipt);
+      if (shouldAutoWa) sendWhatsAppPaymentThanks(receipt, true);
       if (state.view === "student-profile") await openStudentProfile(fd.student_id);
       else await refreshCurrentView();
     } catch (err) {

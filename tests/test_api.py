@@ -468,3 +468,88 @@ def test_teacher_auto_account_contract_salary_and_strict_scoping():
     assert sub.json()["status"] == "submitted"
 
 
+def test_whatsapp_modes_and_parent_notifications():
+    # 1. Switch WhatsApp payment & absence modes between auto and manual in SchoolSettings
+    cur = client.get("/api/settings").json()
+    upd = client.put(
+        "/api/settings",
+        json={
+            "name_fr": cur["name_fr"],
+            "name_ar": cur["name_ar"],
+            "wilaya": cur["wilaya"],
+            "commune": cur["commune"],
+            "address": cur["address"],
+            "phone": cur["phone"],
+            "email": cur["email"],
+            "rc_number": cur["rc_number"],
+            "nif_number": cur["nif_number"],
+            "agrement_number": cur["agrement_number"],
+            "default_registration_fee_dzd": cur["default_registration_fee_dzd"],
+            "whatsapp_payment_mode": "auto",
+            "whatsapp_absence_mode": "auto",
+        },
+    )
+    assert upd.status_code == 200
+    assert upd.json()["whatsapp_payment_mode"] == "auto"
+    assert upd.json()["whatsapp_absence_mode"] == "auto"
+
+    # 2. Student payment returns parent WhatsApp number (213...)
+    students = client.get("/api/students").json()
+    s = next(x for x in students if x["parent_phone"])
+    pay = client.post(
+        "/api/payments",
+        json={
+            "student_id": s["id"],
+            "payment_type": "tuition",
+            "amount_dzd": 3500,
+            "method": "cash",
+            "period_label": "Mensualité Test WA",
+        },
+    )
+    assert pay.status_code == 200
+    assert pay.json()["whatsapp_number"].startswith("213")
+
+    # 3. Marking student absent returns parent WhatsApp contact & populates report absent_students
+    groups = client.get("/api/groups").json()
+    g_id = s["enrollments"][0]["group_id"] if s["enrollments"] else groups[0]["id"]
+    mark = client.post(
+        "/api/attendance/mark",
+        json={"student_id": s["id"], "group_id": g_id, "status": "absent"},
+    )
+    assert mark.status_code == 200
+    assert mark.json()["status"] == "absent"
+    assert mark.json()["whatsapp_number"].startswith("213")
+    assert mark.json()["parent_name"]
+
+    # Submit report for that group today -> GET /api/reports exposes absent_students with WhatsApp info
+    rep = client.post(
+        "/api/teacher-portal/reports",
+        json={"group_id": g_id, "topic": "Test Absence WA"},
+    )
+    assert rep.status_code == 200
+    reports = client.get("/api/reports").json()
+    latest = next(r for r in reports if r["id"] == rep.json()["id"])
+    assert any(st["student_id"] == s["id"] and st["whatsapp_number"].startswith("213") for st in latest["absent_students"])
+
+    # Restore manual defaults cleanly
+    client.put(
+        "/api/settings",
+        json={
+            "name_fr": cur["name_fr"],
+            "name_ar": cur["name_ar"],
+            "wilaya": cur["wilaya"],
+            "commune": cur["commune"],
+            "address": cur["address"],
+            "phone": cur["phone"],
+            "email": cur["email"],
+            "rc_number": cur["rc_number"],
+            "nif_number": cur["nif_number"],
+            "agrement_number": cur["agrement_number"],
+            "default_registration_fee_dzd": cur["default_registration_fee_dzd"],
+            "whatsapp_payment_mode": "manual",
+            "whatsapp_absence_mode": "manual",
+        },
+    )
+
+
+
