@@ -24,6 +24,9 @@ def seed_database(db: Session) -> None:
     if db.query(SchoolSettings).first() is not None:
         return
 
+    today = date.today()
+    now = datetime.utcnow()
+
     settings = SchoolSettings(
         name_fr="Institut El-Amel Langues & Soutien",
         name_ar="معهد الأمل للغات والدعم المدرسي",
@@ -45,6 +48,8 @@ def seed_database(db: Session) -> None:
         Room(name="Salle Malek Bennabi (A2)", capacity=18, equipment="Data Show, Tableau blanc, Climatisation"),
         Room(name="Labo Langues (B1)", capacity=14, equipment="PC Audio, Casques, Climatisation"),
         Room(name="Amphi El-Khawarizmi (C1)", capacity=32, equipment="Grand tableau, Micro, Climatisation"),
+        Room(name="Salle Assia Djebar (A3)", capacity=16, equipment="TV 65\", Audio, Climatisation"),
+        Room(name="Labo Informatique (D1)", capacity=15, equipment="15 PCs Pro, Projecteur HD, Fibre"),
     ]
     db.add_all(rooms)
     db.flush()
@@ -104,10 +109,33 @@ def seed_database(db: Session) -> None:
             default_price_dzd=8000,
             sessions_per_cycle=12,
         ),
+        Program(
+            category="langues",
+            name_fr="Espagnol Pratique — Niveau A1 (DELE)",
+            name_ar="الإسبانية التطبيقية — المستوى A1",
+            level_label="CEFR A1",
+            billing_mode="module_level",
+            default_price_dzd=9000,
+            sessions_per_cycle=16,
+        ),
+        Program(
+            category="soutien",
+            name_fr="Soutien Sciences Naturelles — 3AS BAC",
+            name_ar="دعم العلوم الطبيعية — الثالثة ثانوي بكالوريا",
+            level_label="3AS BAC",
+            billing_mode="monthly",
+            default_price_dzd=3500,
+            sessions_per_cycle=4,
+        ),
     ]
     db.add_all(programs)
     db.flush()
 
+    # 8 Teachers: 2 of EACH pay/contract type for live school demo
+    # Type 1 (percentage): Yacine Benali (55%), Karim Boudiaf (50% + 2000 DA)
+    # Type 2 (per_session): Sarah Khelifi (2800 DA/sess), Sofiane Toumi (2500 DA/sess)
+    # Type 3 (hourly): Amel Rahali (1800 DA/h), Mehdi Chergui (1600 DA/h)
+    # Type 4 (fixed_monthly / salary - Loi Algérienne): Nadia Mansouri (38k base), Walid Haddadi (42k base + 5% bonus)
     teachers = [
         Teacher(
             full_name="Pr. Yacine Benali",
@@ -123,29 +151,71 @@ def seed_database(db: Session) -> None:
             payout_rate=55.0,
         ),
         Teacher(
-            full_name="Mme. Sarah Khelifi",
-            full_name_ar="الأستاذة سارة خليفي",
-            phone="0662 33 89 41",
-            specialty="Anglais (CELTA / IELTS)",
-            compensation_type="contract",
-            contract_type="Vacataire / Séance",
-            contract_ref="CTR-2026-002",
-            contract_start=date(2026, 9, 1),
-            contract_terms="Contrat à la séance (2 800 DA / séance assurée).",
-            payout_model="per_session",
-            payout_rate=2800.0,
-        ),
-        Teacher(
             full_name="M. Karim Boudiaf",
             full_name_ar="الأستاذ كريم بوضياف",
             phone="0770 91 20 55",
             specialty="Français / TCF & DALF",
             compensation_type="contract",
             contract_type="Partage %",
-            contract_ref="CTR-2026-003",
+            contract_ref="CTR-2026-002",
             contract_start=date(2026, 9, 1),
+            contract_terms="Partage 50% sur encaissements TCF + 2 000 DA forfait suivi plateforme.",
             payout_model="percentage",
             payout_rate=50.0,
+            extra_fixed_dzd=2000,
+        ),
+        Teacher(
+            full_name="Mme. Sarah Khelifi",
+            full_name_ar="الأستاذة سارة خليفي",
+            phone="0662 33 89 41",
+            specialty="Anglais (CELTA / IELTS)",
+            compensation_type="contract",
+            contract_type="Vacataire / Séance",
+            contract_ref="CTR-2026-003",
+            contract_start=date(2026, 9, 1),
+            contract_terms="Contrat vacataire à la séance (2 800 DA / séance assurée).",
+            payout_model="per_session",
+            payout_rate=2800.0,
+        ),
+        Teacher(
+            full_name="M. Sofiane Toumi",
+            full_name_ar="الأستاذ سفيان تومي",
+            phone="0665 14 72 09",
+            specialty="Espagnol A1 / B1 (DELE)",
+            compensation_type="contract",
+            contract_type="Vacataire / Séance",
+            contract_ref="CTR-2026-004",
+            contract_start=date(2026, 9, 15),
+            contract_terms="Contrat vacataire à la séance (2 500 DA / séance assurée).",
+            payout_model="per_session",
+            payout_rate=2500.0,
+        ),
+        Teacher(
+            full_name="Mme. Amel Rahali",
+            full_name_ar="الأستاذة أمال رحالي",
+            phone="0553 42 88 15",
+            specialty="Allemand Goethe A1 / A2",
+            compensation_type="contract",
+            contract_type="CDD",
+            contract_ref="CTR-2026-005",
+            contract_start=date(2026, 9, 1),
+            contract_end=date(2027, 6, 30),
+            contract_terms="Contrat horaire CDD (1 800 DA / heure enseignée).",
+            payout_model="hourly",
+            payout_rate=1800.0,
+        ),
+        Teacher(
+            full_name="M. Mehdi Chergui",
+            full_name_ar="الأستاذ مهدي شرقي",
+            phone="0772 80 15 63",
+            specialty="Bureautique & Excel Pro",
+            compensation_type="contract",
+            contract_type="Vacataire / Séance",
+            contract_ref="CTR-2026-006",
+            contract_start=date(2026, 10, 1),
+            contract_terms="Contrat formation professionnelle à l'heure (1 600 DA / heure).",
+            payout_model="hourly",
+            payout_rate=1600.0,
         ),
         Teacher(
             full_name="Mme. Nadia Mansouri",
@@ -154,11 +224,11 @@ def seed_database(db: Session) -> None:
             specialty="Physique-Chimie BEM / BAC",
             compensation_type="salary",
             contract_type="CDI / Salarié",
-            contract_ref="SAL-2026-004",
+            contract_ref="SAL-2026-007",
             contract_start=date(2026, 9, 1),
-            contract_terms="Salaire mensuel fixe + suivi des classes BEM/BAC.",
+            contract_terms="Salaire mensuel fixe conforme CNAS/IRG + suivi des classes BEM/BAC.",
             payout_model="fixed_monthly",
-            payout_rate=48000.0,
+            payout_rate=38000.0,
             base_salary_dzd=38000,
             iep_dzd=4000,
             performance_bonus_dzd=3000,
@@ -170,57 +240,161 @@ def seed_database(db: Session) -> None:
             cnas_number="16 2849 0192 44",
             family_situation="Marié(e)",
         ),
+        Teacher(
+            full_name="M. Walid Haddadi",
+            full_name_ar="الأستاذ وليد حدادي",
+            phone="0556 71 09 28",
+            specialty="Sciences Naturelles 3AS BAC & Coordination",
+            compensation_type="salary",
+            contract_type="CDI / Salarié",
+            contract_ref="SAL-2026-008",
+            contract_start=date(2026, 9, 1),
+            contract_terms="Salaire mensuel CDI (42 000 DA base + indemnités légales + 5% prime groupes).",
+            payout_model="fixed_monthly",
+            payout_rate=42000.0,
+            base_salary_dzd=42000,
+            iep_dzd=3000,
+            performance_bonus_dzd=2500,
+            panier_dzd=2000,
+            transport_dzd=1500,
+            extra_fixed_dzd=0,
+            extra_percentage_rate=5.0,
+            cnas_enabled=True,
+            cnas_number="16 3012 7781 19",
+            family_situation="Marié(e) avec enfants",
+        ),
     ]
     db.add_all(teachers)
     db.flush()
 
+    # Keep ANG-B1-G01 first alphabetically with exact Sam / Mar 17:30-19:30 schedule for Sarah
     groups = [
         Group(
             code="ANG-B1-G01",
             name="Anglais B1 — Soir (Sam/Mar)",
             program_id=programs[0].id,
-            teacher_id=teachers[1].id,
+            teacher_id=teachers[2].id,  # Sarah Khelifi (per_session)
             room_id=rooms[2].id,
             schedule_days="Sam / Mar",
             start_time="17:30",
             end_time="19:30",
             max_students=14,
+            duration_type="level",
+            cycle_count=1,
+            sessions_per_week=2,
+            sessions_per_cycle=16,
+            status="open",
+        ),
+        Group(
+            code="BUR-PRO-G01",
+            name="Bureautique & Excel — Soir (Lun/Jeu)",
+            program_id=programs[5].id,
+            teacher_id=teachers[5].id,  # Mehdi Chergui (hourly)
+            room_id=rooms[5].id,
+            schedule_days="Lun / Jeu",
+            start_time="18:00",
+            end_time="20:00",
+            max_students=15,
+            duration_type="sessions",
+            cycle_count=12,
+            sessions_per_week=2,
+            sessions_per_cycle=12,
+            status="open",
+        ),
+        Group(
+            code="ESP-A1-G01",
+            name="Espagnol A1 DELE — Après-midi (Dim/Mer)",
+            program_id=programs[6].id,
+            teacher_id=teachers[3].id,  # Sofiane Toumi (per_session)
+            room_id=rooms[4].id,
+            schedule_days="Dim / Mer",
+            start_time="14:00",
+            end_time="16:00",
+            max_students=16,
+            duration_type="level",
+            cycle_count=1,
+            sessions_per_week=2,
+            sessions_per_cycle=16,
             status="open",
         ),
         Group(
             code="FR-TCF-G01",
             name="Français TCF B2 — Matin (Dim/Mer)",
             program_id=programs[1].id,
-            teacher_id=teachers[2].id,
+            teacher_id=teachers[1].id,  # Karim Boudiaf (percentage)
             room_id=rooms[0].id,
             schedule_days="Dim / Mer",
             start_time="09:30",
             end_time="11:30",
             max_students=18,
+            duration_type="level",
+            cycle_count=1,
+            sessions_per_week=2,
+            sessions_per_cycle=16,
+            status="open",
+        ),
+        Group(
+            code="GER-A1-G01",
+            name="Allemand Goethe A1 — Intensif (Sam/Lun/Mer)",
+            program_id=programs[2].id,
+            teacher_id=teachers[4].id,  # Amel Rahali (hourly)
+            room_id=rooms[4].id,
+            schedule_days="Sam / Lun / Mer",
+            start_time="17:00",
+            end_time="19:00",
+            max_students=16,
+            duration_type="level",
+            cycle_count=1,
+            sessions_per_week=3,
+            sessions_per_cycle=20,
             status="open",
         ),
         Group(
             code="MATH-BAC-G01",
             name="Maths 3AS BAC Sci — Samedi",
             program_id=programs[3].id,
-            teacher_id=teachers[0].id,
+            teacher_id=teachers[0].id,  # Yacine Benali (percentage)
             room_id=rooms[3].id,
             schedule_days="Samedi",
             start_time="10:00",
             end_time="12:30",
             max_students=30,
+            duration_type="months",
+            cycle_count=1,
+            sessions_per_week=1,
+            sessions_per_cycle=4,
             status="open",
         ),
         Group(
             code="PHYS-BEM-G01",
             name="Physique 4AM BEM — Vendredi",
             program_id=programs[4].id,
-            teacher_id=teachers[3].id,
+            teacher_id=teachers[6].id,  # Nadia Mansouri (salary)
             room_id=rooms[1].id,
             schedule_days="Vendredi",
             start_time="15:00",
             end_time="17:00",
             max_students=18,
+            duration_type="sessions",
+            cycle_count=4,
+            sessions_per_week=1,
+            sessions_per_cycle=4,
+            status="open",
+        ),
+        Group(
+            code="SCI-BAC-G01",
+            name="Sciences Nat. 3AS BAC — Mardi / Jeudi",
+            program_id=programs[7].id,
+            teacher_id=teachers[7].id,  # Walid Haddadi (salary + 5%)
+            room_id=rooms[3].id,
+            schedule_days="Mar / Jeu",
+            start_time="17:30",
+            end_time="19:30",
+            max_students=28,
+            duration_type="months",
+            cycle_count=1,
+            sessions_per_week=2,
+            sessions_per_cycle=8,
             status="open",
         ),
     ]
@@ -233,8 +407,11 @@ def seed_database(db: Session) -> None:
             full_name="Amine Belkacem",
             full_name_ar="أمين بلقاسم",
             gender="M",
+            birth_date=date(2009, 3, 18),
+            is_minor_declared=True,
             phone="0554 11 22 33",
             parent_name="M. Mourad Belkacem",
+            parent_relation="Père",
             parent_phone="0550 88 99 10",
             wilaya="16 - Alger",
             commune="Kouba",
@@ -248,8 +425,10 @@ def seed_database(db: Session) -> None:
             full_name="Lina Haddad",
             full_name_ar="لينة حداد",
             gender="F",
+            birth_date=date(2003, 7, 4),
             phone="0661 45 78 12",
             parent_name="Mme. Salima Haddad",
+            parent_relation="Mère",
             parent_phone="0661 45 78 00",
             wilaya="16 - Alger",
             commune="Bir Mourad Raïs",
@@ -263,8 +442,11 @@ def seed_database(db: Session) -> None:
             full_name="Youssef Rahmani",
             full_name_ar="يوسف رحماني",
             gender="M",
+            birth_date=date(2012, 5, 14),
+            is_minor_declared=True,
             phone="",
             parent_name="M. Abdelkader Rahmani",
+            parent_relation="Père",
             parent_phone="0771 23 45 67",
             wilaya="16 - Alger",
             commune="El Harrach",
@@ -278,8 +460,10 @@ def seed_database(db: Session) -> None:
             full_name="Meriem Zerrouki",
             full_name_ar="مريم زروقي",
             gender="F",
+            birth_date=date(1999, 11, 29),
             phone="0559 67 34 21",
             parent_name="M. Rachid Zerrouki",
+            parent_relation="Père",
             parent_phone="0559 67 34 00",
             wilaya="09 - Blida",
             commune="Boufarik",
@@ -293,11 +477,134 @@ def seed_database(db: Session) -> None:
             full_name="Rayan Benmoussa",
             full_name_ar="ريان بن موسى",
             gender="M",
+            birth_date=date(2009, 9, 22),
+            is_minor_declared=True,
             phone="0670 12 98 44",
             parent_name="Mme. Farida Benmoussa",
+            parent_relation="Mère",
             parent_phone="0662 12 98 44",
             wilaya="16 - Alger",
             commune="Hussein Dey",
+            school_track="soutien",
+            academic_level="3AS Scientifique",
+            placement_level="N/A",
+            registration_fee_paid=True,
+        ),
+        Student(
+            matricule="DZ-2026-0006",
+            full_name="Kenza Bouzid",
+            full_name_ar="كنزة بوزيد",
+            gender="F",
+            birth_date=date(2001, 2, 11),
+            phone="0555 21 90 34",
+            parent_name="M. Hamid Bouzid",
+            parent_relation="Père",
+            parent_phone="0555 21 90 00",
+            wilaya="16 - Alger",
+            commune="Hydra",
+            school_track="langues",
+            academic_level="Médecine (4e année)",
+            placement_level="A1",
+            registration_fee_paid=True,
+        ),
+        Student(
+            matricule="DZ-2026-0007",
+            full_name="Adam Saadi",
+            full_name_ar="آدم سعدي",
+            gender="M",
+            birth_date=date(2012, 8, 3),
+            is_minor_declared=True,
+            phone="",
+            parent_name="Mme. Nawal Saadi",
+            parent_relation="Mère",
+            parent_phone="0770 44 55 18",
+            wilaya="16 - Alger",
+            commune="Bachdjerrah",
+            school_track="soutien",
+            academic_level="4AM (BEM)",
+            placement_level="N/A",
+            registration_fee_paid=True,
+        ),
+        Student(
+            matricule="DZ-2026-0008",
+            full_name="Rania Meziane",
+            full_name_ar="رانيا مزيان",
+            gender="F",
+            birth_date=date(2009, 12, 19),
+            is_minor_declared=True,
+            phone="0663 77 12 89",
+            parent_name="M. Djamel Meziane",
+            parent_relation="Père",
+            parent_phone="0663 77 12 01",
+            wilaya="15 - Tizi Ouzou",
+            commune="Azazga",
+            school_track="both",
+            academic_level="3AS Scientifique",
+            placement_level="A1",
+            registration_fee_paid=True,
+        ),
+        Student(
+            matricule="DZ-2026-0009",
+            full_name="Sami Larbi",
+            full_name_ar="سامي العربي",
+            gender="M",
+            birth_date=date(1998, 4, 25),
+            phone="0552 38 64 77",
+            parent_name="",
+            parent_phone="",
+            wilaya="31 - Oran",
+            commune="Es Senia",
+            school_track="langues",
+            academic_level="Cadre Commercial",
+            placement_level="B1",
+            registration_fee_paid=True,
+        ),
+        Student(
+            matricule="DZ-2026-0010",
+            full_name="Nour El Houda Mansour",
+            full_name_ar="نور الهدى منصور",
+            gender="F",
+            birth_date=date(2004, 6, 8),
+            phone="0775 61 29 40",
+            parent_name="M. Brahim Mansour",
+            parent_relation="Père",
+            parent_phone="0775 61 29 00",
+            wilaya="25 - Constantine",
+            commune="El Khroub",
+            school_track="langues",
+            academic_level="Master Informatique",
+            placement_level="B2",
+            registration_fee_paid=True,
+        ),
+        Student(
+            matricule="DZ-2026-0011",
+            full_name="Anis Khelifa",
+            full_name_ar="أنيس خليفة",
+            gender="M",
+            birth_date=date(2002, 10, 14),
+            phone="0557 19 82 55",
+            parent_name="",
+            parent_phone="",
+            wilaya="06 - Béjaïa",
+            commune="Akbou",
+            school_track="langues",
+            academic_level="Licence Gestion",
+            placement_level="A1",
+            registration_fee_paid=True,
+        ),
+        Student(
+            matricule="DZ-2026-0012",
+            full_name="Ines Bencherif",
+            full_name_ar="إيناس بن شريف",
+            gender="F",
+            birth_date=date(2009, 1, 27),
+            is_minor_declared=True,
+            phone="0668 94 31 07",
+            parent_name="Mme. Soraya Bencherif",
+            parent_relation="Mère",
+            parent_phone="0668 94 31 00",
+            wilaya="16 - Alger",
+            commune="Bab Ezzouar",
             school_track="soutien",
             academic_level="3AS Scientifique",
             placement_level="N/A",
@@ -307,12 +614,11 @@ def seed_database(db: Session) -> None:
     db.add_all(students)
     db.flush()
 
-    today = date.today()
-
     enrollments = [
+        # Amine Belkacem: Maths BAC + Anglais B1
         Enrollment(
             student_id=students[0].id,
-            group_id=groups[2].id,  # Maths BAC 3500
+            group_id=groups[5].id,  # MATH-BAC-G01 (3500)
             total_agreed_dzd=3500,
             discount_dzd=0,
             sessions_remaining=3,
@@ -321,7 +627,7 @@ def seed_database(db: Session) -> None:
         ),
         Enrollment(
             student_id=students[0].id,
-            group_id=groups[0].id,  # Anglais B1 9500 with sibling discount
+            group_id=groups[0].id,  # ANG-B1-G01 (9500 - 1000 sibling)
             total_agreed_dzd=8500,
             discount_dzd=1000,
             discount_reason="Remise double inscription",
@@ -329,47 +635,168 @@ def seed_database(db: Session) -> None:
             status="active",
             next_due_date=today + timedelta(days=5),
         ),
+        # Lina Haddad: FR-TCF-G01 (graduated example) & GER-A1-G01
         Enrollment(
             student_id=students[1].id,
-            group_id=groups[1].id,  # TCF B2 10500
+            group_id=groups[3].id,  # FR-TCF-G01 (10500)
             total_agreed_dzd=10500,
             discount_dzd=0,
             sessions_remaining=12,
             status="active",
+            academic_result="graduated",
+            final_score="17.5/20",
+            evaluation_notes="Admis avec mention Très Bien — TCF B2 validé",
+            evaluated_at=now - timedelta(days=1),
             next_due_date=today + timedelta(days=20),
         ),
+        # Youssef Rahmani: PHYS-BEM-G01 (owes 1500)
         Enrollment(
             student_id=students[2].id,
-            group_id=groups[3].id,  # Physique BEM 3000 (unpaid tranche!)
+            group_id=groups[6].id,  # PHYS-BEM-G01 (3000)
             total_agreed_dzd=3000,
             discount_dzd=0,
             sessions_remaining=2,
             status="active",
             next_due_date=today - timedelta(days=2),
         ),
+        # Meriem Zerrouki: ANG-B1-G01 (paid 5000, owes 4500)
         Enrollment(
             student_id=students[3].id,
-            group_id=groups[0].id,  # Anglais B1 9500 (paid 5000, owes 4500)
+            group_id=groups[0].id,  # ANG-B1-G01 (9500)
             total_agreed_dzd=9500,
             discount_dzd=0,
             sessions_remaining=15,
             status="active",
             next_due_date=today - timedelta(days=1),
         ),
+        # Rayan Benmoussa: MATH-BAC-G01 + SCI-BAC-G01
         Enrollment(
             student_id=students[4].id,
-            group_id=groups[2].id,  # Maths BAC 3500
+            group_id=groups[5].id,  # MATH-BAC-G01 (3500)
             total_agreed_dzd=3500,
             discount_dzd=0,
             sessions_remaining=4,
             status="active",
             next_due_date=today + timedelta(days=18),
         ),
+        Enrollment(
+            student_id=students[4].id,
+            group_id=groups[7].id,  # SCI-BAC-G01 (3500)
+            total_agreed_dzd=3500,
+            discount_dzd=0,
+            sessions_remaining=7,
+            status="active",
+            next_due_date=today + timedelta(days=15),
+        ),
+        # Kenza Bouzid: GER-A1-G01 (12000 - paid 8000, owes 4000)
+        Enrollment(
+            student_id=students[5].id,
+            group_id=groups[4].id,  # GER-A1-G01 (12000)
+            total_agreed_dzd=12000,
+            discount_dzd=0,
+            sessions_remaining=18,
+            status="active",
+            next_due_date=today + timedelta(days=3),
+        ),
+        # Adam Saadi: PHYS-BEM-G01 (3000 - fully paid)
+        Enrollment(
+            student_id=students[6].id,
+            group_id=groups[6].id,  # PHYS-BEM-G01
+            total_agreed_dzd=3000,
+            discount_dzd=0,
+            sessions_remaining=3,
+            status="active",
+            next_due_date=today + timedelta(days=16),
+        ),
+        # Rania Meziane: ESP-A1-G01 + SCI-BAC-G01
+        Enrollment(
+            student_id=students[7].id,
+            group_id=groups[2].id,  # ESP-A1-G01 (9000)
+            total_agreed_dzd=9000,
+            discount_dzd=0,
+            sessions_remaining=14,
+            status="active",
+            next_due_date=today + timedelta(days=10),
+        ),
+        Enrollment(
+            student_id=students[7].id,
+            group_id=groups[7].id,  # SCI-BAC-G01 (3500 - unpaid 1500)
+            total_agreed_dzd=3500,
+            discount_dzd=0,
+            sessions_remaining=6,
+            status="active",
+            next_due_date=today - timedelta(days=3),
+        ),
+        # Sami Larbi: BUR-PRO-G01 (8000 - Graduated)
+        Enrollment(
+            student_id=students[8].id,
+            group_id=groups[1].id,  # BUR-PRO-G01
+            total_agreed_dzd=8000,
+            discount_dzd=0,
+            sessions_remaining=10,
+            status="active",
+            academic_result="graduated",
+            final_score="18/20",
+            evaluation_notes="Maîtrise avancée Excel & Tableaux croisés dynamiques",
+            evaluated_at=now - timedelta(days=2),
+            next_due_date=today + timedelta(days=25),
+        ),
+        # Nour El Houda Mansour: FR-TCF-G01 + BUR-PRO-G01
+        Enrollment(
+            student_id=students[9].id,
+            group_id=groups[3].id,  # FR-TCF-G01 (10500 - paid 6000, owes 4500)
+            total_agreed_dzd=10500,
+            discount_dzd=0,
+            sessions_remaining=14,
+            status="active",
+            next_due_date=today + timedelta(days=4),
+        ),
+        # Anis Khelifa: GER-A1-G01 + ESP-A1-G01
+        Enrollment(
+            student_id=students[10].id,
+            group_id=groups[4].id,  # GER-A1-G01 (12000)
+            total_agreed_dzd=12000,
+            discount_dzd=0,
+            sessions_remaining=17,
+            status="active",
+            next_due_date=today + timedelta(days=19),
+        ),
+        Enrollment(
+            student_id=students[10].id,
+            group_id=groups[2].id,  # ESP-A1-G01 (9000 - failed test / repeat example)
+            total_agreed_dzd=9000,
+            discount_dzd=0,
+            sessions_remaining=12,
+            status="active",
+            academic_result="failed",
+            final_score="08.5/20",
+            evaluation_notes="À consolider (rattrapage oral recommandé)",
+            evaluated_at=now - timedelta(days=3),
+            next_due_date=today + timedelta(days=14),
+        ),
+        # Ines Bencherif: MATH-BAC-G01 + SCI-BAC-G01
+        Enrollment(
+            student_id=students[11].id,
+            group_id=groups[5].id,  # MATH-BAC-G01 (3500)
+            total_agreed_dzd=3500,
+            discount_dzd=0,
+            sessions_remaining=4,
+            status="active",
+            next_due_date=today + timedelta(days=21),
+        ),
+        Enrollment(
+            student_id=students[11].id,
+            group_id=groups[7].id,  # SCI-BAC-G01 (3500)
+            total_agreed_dzd=3500,
+            discount_dzd=0,
+            sessions_remaining=7,
+            status="active",
+            next_due_date=today + timedelta(days=21),
+        ),
     ]
     db.add_all(enrollments)
     db.flush()
 
-    now = datetime.utcnow()
     payments = [
         Payment(
             receipt_number="REC-2026-00001",
@@ -380,19 +807,19 @@ def seed_database(db: Session) -> None:
             method="cash",
             period_label="Mensualité Décembre — Maths BAC",
             received_by="Réception (Samira)",
-            paid_at=now - timedelta(days=5),
+            paid_at=now - timedelta(days=6),
         ),
         Payment(
             receipt_number="REC-2026-00002",
             student_id=students[0].id,
             enrollment_id=enrollments[1].id,
             payment_type="tuition",
-            amount_dzd=5000,
+            amount_dzd=8500,
             method="baridimob",
             reference="BM-8841209",
-            period_label="Tranche 1/2 — Anglais B1",
+            period_label="Session Complète — Anglais B1",
             received_by="Réception (Samira)",
-            paid_at=now - timedelta(days=3),
+            paid_at=now - timedelta(days=5),
         ),
         Payment(
             receipt_number="REC-2026-00003",
@@ -404,7 +831,7 @@ def seed_database(db: Session) -> None:
             reference="CIB-440219",
             period_label="Session Complète TCF B2",
             received_by="Direction",
-            paid_at=now - timedelta(days=2),
+            paid_at=now - timedelta(days=5),
         ),
         Payment(
             receipt_number="REC-2026-00004",
@@ -426,7 +853,7 @@ def seed_database(db: Session) -> None:
             method="cash",
             period_label="Tranche 1/2 — Anglais B1",
             received_by="Réception (Samira)",
-            paid_at=now,
+            paid_at=now - timedelta(days=3),
         ),
         Payment(
             receipt_number="REC-2026-00006",
@@ -437,50 +864,264 @@ def seed_database(db: Session) -> None:
             method="cash",
             period_label="Mensualité Décembre — Maths BAC",
             received_by="Réception (Samira)",
+            paid_at=now - timedelta(days=3),
+        ),
+        Payment(
+            receipt_number="REC-2026-00007",
+            student_id=students[4].id,
+            enrollment_id=enrollments[6].id,
+            payment_type="tuition",
+            amount_dzd=3500,
+            method="baridimob",
+            reference="BM-991042",
+            period_label="Mensualité — Sciences BAC",
+            received_by="Réception (Samira)",
+            paid_at=now - timedelta(days=2),
+        ),
+        Payment(
+            receipt_number="REC-2026-00008",
+            student_id=students[5].id,
+            enrollment_id=enrollments[7].id,
+            payment_type="tuition",
+            amount_dzd=8000,
+            method="ccp",
+            reference="CCP-1928374",
+            period_label="Tranche 1/2 — Allemand A1",
+            received_by="Direction",
+            paid_at=now - timedelta(days=2),
+        ),
+        Payment(
+            receipt_number="REC-2026-00009",
+            student_id=students[6].id,
+            enrollment_id=enrollments[8].id,
+            payment_type="tuition",
+            amount_dzd=3000,
+            method="cash",
+            period_label="Mensualité — Physique BEM",
+            received_by="Réception (Samira)",
+            paid_at=now - timedelta(days=2),
+        ),
+        Payment(
+            receipt_number="REC-2026-00010",
+            student_id=students[7].id,
+            enrollment_id=enrollments[9].id,
+            payment_type="tuition",
+            amount_dzd=9000,
+            method="cib",
+            reference="CIB-771092",
+            period_label="Session Complète — Espagnol A1",
+            received_by="Direction",
+            paid_at=now - timedelta(days=1),
+        ),
+        Payment(
+            receipt_number="REC-2026-00011",
+            student_id=students[7].id,
+            enrollment_id=enrollments[10].id,
+            payment_type="tuition",
+            amount_dzd=2000,
+            method="cash",
+            period_label="Avance Tranche — Sciences BAC",
+            received_by="Réception (Samira)",
+            paid_at=now - timedelta(days=1),
+        ),
+        Payment(
+            receipt_number="REC-2026-00012",
+            student_id=students[8].id,
+            enrollment_id=enrollments[11].id,
+            payment_type="tuition",
+            amount_dzd=8000,
+            method="cash",
+            period_label="Formation Complète Excel Pro",
+            received_by="Direction",
+            paid_at=now - timedelta(days=1),
+        ),
+        Payment(
+            receipt_number="REC-2026-00013",
+            student_id=students[9].id,
+            enrollment_id=enrollments[12].id,
+            payment_type="tuition",
+            amount_dzd=6000,
+            method="baridimob",
+            reference="BM-554018",
+            period_label="Tranche 1/2 — TCF B2",
+            received_by="Réception (Samira)",
             paid_at=now,
+        ),
+        Payment(
+            receipt_number="REC-2026-00014",
+            student_id=students[10].id,
+            enrollment_id=enrollments[13].id,
+            payment_type="tuition",
+            amount_dzd=12000,
+            method="cib",
+            reference="CIB-902145",
+            period_label="Cycle A1 Allemand Goethe",
+            received_by="Direction",
+            paid_at=now,
+        ),
+        Payment(
+            receipt_number="REC-2026-00015",
+            student_id=students[10].id,
+            enrollment_id=enrollments[14].id,
+            payment_type="tuition",
+            amount_dzd=9000,
+            method="cash",
+            period_label="Cycle A1 Espagnol DELE",
+            received_by="Réception (Samira)",
+            paid_at=now,
+        ),
+        Payment(
+            receipt_number="REC-2026-00016",
+            student_id=students[11].id,
+            enrollment_id=enrollments[15].id,
+            payment_type="tuition",
+            amount_dzd=3500,
+            method="cash",
+            period_label="Mensualité — Maths BAC",
+            received_by="Réception (Samira)",
+            paid_at=now,
+        ),
+        Payment(
+            receipt_number="REC-2026-00017",
+            student_id=students[11].id,
+            enrollment_id=enrollments[16].id,
+            payment_type="tuition",
+            amount_dzd=3500,
+            method="ccp",
+            reference="CCP-881203",
+            period_label="Mensualité — Sciences BAC",
+            received_by="Direction",
+            paid_at=now,
+        ),
+        Payment(
+            receipt_number="REC-2026-00018",
+            student_id=students[5].id,
+            enrollment_id=None,
+            payment_type="registration",
+            amount_dzd=1500,
+            method="cash",
+            period_label="Frais d'inscription annuels 2026",
+            received_by="Réception (Samira)",
+            paid_at=now - timedelta(days=2),
         ),
     ]
     db.add_all(payments)
 
-    s1 = ClassSession(
-        group_id=groups[2].id,
+    # Class Sessions across teachers & groups
+    s_math = ClassSession(
+        group_id=groups[5].id,  # MATH-BAC-G01 -> Yacine
         teacher_id=teachers[0].id,
         session_date=today - timedelta(days=3),
         duration_hours=2.5,
         topic="Fonctions exponentielles & suites numériques (Sujet BAC)",
         teacher_present=True,
     )
-    s2 = ClassSession(
-        group_id=groups[0].id,
-        teacher_id=teachers[1].id,
+    s_ang = ClassSession(
+        group_id=groups[0].id,  # ANG-B1-G01 -> Sarah
+        teacher_id=teachers[2].id,
         session_date=today - timedelta(days=1),
         duration_hours=2.0,
         topic="Business Speaking & Present Perfect Continuous",
         teacher_present=True,
     )
-    db.add_all([s1, s2])
+    s_fr = ClassSession(
+        group_id=groups[3].id,  # FR-TCF-G01 -> Karim
+        teacher_id=teachers[1].id,
+        session_date=today - timedelta(days=2),
+        duration_hours=2.0,
+        topic="Compréhension orale & expression écrite TCF B2",
+        teacher_present=True,
+    )
+    s_ger = ClassSession(
+        group_id=groups[4].id,  # GER-A1-G01 -> Amel (hourly)
+        teacher_id=teachers[4].id,
+        session_date=today - timedelta(days=1),
+        duration_hours=2.0,
+        topic="Begrüßung, Zahlen & Grammatik A1 (Lektion 2)",
+        teacher_present=True,
+    )
+    s_bur = ClassSession(
+        group_id=groups[1].id,  # BUR-PRO-G01 -> Mehdi (hourly)
+        teacher_id=teachers[5].id,
+        session_date=today - timedelta(days=2),
+        duration_hours=2.0,
+        topic="Tableaux croisés dynamiques & RECHERCHEV",
+        teacher_present=True,
+    )
+    s_esp = ClassSession(
+        group_id=groups[2].id,  # ESP-A1-G01 -> Sofiane (per_session)
+        teacher_id=teachers[3].id,
+        session_date=today - timedelta(days=1),
+        duration_hours=2.0,
+        topic="Presente de indicativo & vocabulario diario",
+        teacher_present=True,
+    )
+    s_phys = ClassSession(
+        group_id=groups[6].id,  # PHYS-BEM-G01 -> Nadia (salary)
+        teacher_id=teachers[6].id,
+        session_date=today - timedelta(days=2),
+        duration_hours=2.0,
+        topic="Électricité — Loi d'Ohm & puissance électrique (BEM)",
+        teacher_present=True,
+    )
+    s_sci = ClassSession(
+        group_id=groups[7].id,  # SCI-BAC-G01 -> Walid (salary + 5%)
+        teacher_id=teachers[7].id,
+        session_date=today,
+        duration_hours=2.0,
+        topic="Synthèse des protéines & enzymologie (BAC)",
+        teacher_present=True,
+    )
+    db.add_all([s_math, s_ang, s_fr, s_ger, s_bur, s_esp, s_phys, s_sci])
     db.flush()
 
     db.add_all([
-        Attendance(session_id=s1.id, student_id=students[0].id, status="present", checked_in_via="qr"),
-        Attendance(session_id=s1.id, student_id=students[4].id, status="present", checked_in_via="qr"),
-        Attendance(session_id=s2.id, student_id=students[0].id, status="present", checked_in_via="qr"),
-        Attendance(session_id=s2.id, student_id=students[3].id, status="present", checked_in_via="manual"),
+        Attendance(session_id=s_math.id, student_id=students[0].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_math.id, student_id=students[4].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_math.id, student_id=students[11].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_ang.id, student_id=students[0].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_ang.id, student_id=students[3].id, status="late", checked_in_via="manual"),
+        Attendance(session_id=s_fr.id, student_id=students[1].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_fr.id, student_id=students[9].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_ger.id, student_id=students[5].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_ger.id, student_id=students[10].id, status="absent", checked_in_via="manual"),
+        Attendance(session_id=s_bur.id, student_id=students[8].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_esp.id, student_id=students[7].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_esp.id, student_id=students[10].id, status="present", checked_in_via="manual"),
+        Attendance(session_id=s_phys.id, student_id=students[2].id, status="absent", checked_in_via="manual"),
+        Attendance(session_id=s_phys.id, student_id=students[6].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_sci.id, student_id=students[4].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_sci.id, student_id=students[7].id, status="present", checked_in_via="qr"),
+        Attendance(session_id=s_sci.id, student_id=students[11].id, status="present", checked_in_via="qr"),
     ])
 
-    db.add(
+    # Teacher payouts across Contract and Fixed Salary modes
+    db.add_all([
         TeacherPayout(
-            teacher_id=teachers[2].id,
+            teacher_id=teachers[1].id,  # Karim (percentage)
             period_label="Acompte Session TCF B2",
-            gross_collected_dzd=10500,
-            sessions_count=0,
-            calculated_amount_dzd=5250,
-            paid_amount_dzd=3000,
+            gross_collected_dzd=16500,
+            sessions_count=1,
+            calculated_amount_dzd=10250,
+            paid_amount_dzd=5000,
+            payout_category="contract",
             method="cash",
-            notes="Avance remise en espèces",
+            notes="Avance remise en espèces (Décharge signée)",
+            paid_at=now - timedelta(days=2),
+        ),
+        TeacherPayout(
+            teacher_id=teachers[6].id,  # Nadia (fixed_monthly salary)
+            period_label="Avance Salaire Décembre 2026",
+            gross_collected_dzd=4500,
+            sessions_count=1,
+            calculated_amount_dzd=39784,
+            paid_amount_dzd=15000,
+            payout_category="salary",
+            method="ccp",
+            notes="Acompte virement CCP sur salaire net mensuel",
             paid_at=now - timedelta(days=1),
-        )
-    )
+        ),
+    ])
 
     db.add_all([
         Lead(
@@ -512,64 +1153,111 @@ def seed_database(db: Session) -> None:
             recommended_level="CEFR B1",
             notes="Séance d'essai validée avec Mme Sarah",
         ),
+        Lead(
+            full_name="Mourad Ferhat",
+            phone="0551 60 88 21",
+            source="Passage",
+            interested_in="Bureautique & Excel Pro",
+            category="formation",
+            status="trial_done",
+            test_score="16/20",
+            recommended_level="Certificat Pratique",
+            notes="Veut s'inscrire pour la session prochaine",
+        ),
+        Lead(
+            full_name="Asma Belhadj",
+            phone="0660 22 47 93",
+            source="Instagram",
+            interested_in="Espagnol A1 (DELE)",
+            category="langues",
+            status="new",
+            notes="A demandé le planning Dimanche/Mercredi",
+        ),
     ])
 
     db.add_all([
         Expense(
-            title="Impression polycopiés BAC & fiches B1",
-            category="fournitures",
-            amount_dzd=2400,
-            expense_date=today,
-            notes="Imprimerie El-Fajr Kouba",
+            title="Loyer mensuel local Kouba (Décembre)",
+            category="loyer",
+            amount_dzd=45000,
+            expense_date=today - timedelta(days=5),
+            notes="Virement CCP propriétaire",
         ),
         Expense(
             title="Facture Fibre Optique Algérie Télécom",
             category="factures",
             amount_dzd=3200,
-            expense_date=today - timedelta(days=2),
+            expense_date=today - timedelta(days=3),
             notes="Idoom Fibre 100Mbps",
+        ),
+        Expense(
+            title="Impression polycopiés BAC & fiches B1",
+            category="fournitures",
+            amount_dzd=2400,
+            expense_date=today - timedelta(days=1),
+            notes="Imprimerie El-Fajr Kouba",
+        ),
+        Expense(
+            title="Campagne Sponsorisée Facebook / Instagram (Rentrée)",
+            category="marketing",
+            amount_dzd=4500,
+            expense_date=today,
+            notes="Ciblage Alger / Blida — Langues & BAC",
         ),
     ])
 
-    # Mark sample minor birth dates & parent relations
-    students[2].birth_date = date(2012, 5, 14)  # Youssef Rahmani (14 yrs)
-    students[2].is_minor_declared = True
-    students[2].parent_relation = "Père"
-    students[4].birth_date = date(2009, 9, 22)  # Rayan Benmoussa (17 yrs)
-    students[4].is_minor_declared = True
-    students[4].parent_relation = "Mère"
-
-    groups[0].duration_type = "level"
-    groups[0].cycle_count = 1
-    groups[0].sessions_per_week = 2
-    groups[0].sessions_per_cycle = 16
-    groups[1].duration_type = "level"
-    groups[1].cycle_count = 1
-    groups[1].sessions_per_week = 2
-    groups[1].sessions_per_cycle = 16
-    groups[2].duration_type = "months"
-    groups[2].cycle_count = 1
-    groups[2].sessions_per_week = 1
-    groups[2].sessions_per_cycle = 4
-    groups[3].duration_type = "sessions"
-    groups[3].cycle_count = 4
-    groups[3].sessions_per_week = 1
-    groups[3].sessions_per_cycle = 4
-
-    db.add(
+    # Class reports sent by teachers to Administration
+    db.add_all([
         SessionReport(
-            group_id=groups[2].id,
+            group_id=groups[5].id,
             teacher_id=teachers[0].id,
-            report_date=today - timedelta(days=1),
+            report_date=today - timedelta(days=3),
             topic="Fonctions exponentielles & suites numériques (Sujet BAC)",
             homework="Série d'exercices N°4 (Exercices 1 à 5)",
-            observations="Bonne participation du groupe. Amine et Rayan sont prêts pour le devoir.",
-            present_count=2,
+            observations="Très bonne participation du groupe. Amine, Rayan et Ines sont prêts pour le devoir.",
+            present_count=3,
+            absent_count=0,
+            late_count=0,
+            status="reviewed",
+            admin_note="Rapport validé par la direction",
+        ),
+        SessionReport(
+            group_id=groups[0].id,
+            teacher_id=teachers[2].id,
+            report_date=today - timedelta(days=1),
+            topic="Business Speaking & Present Perfect Continuous",
+            homework="Préparer une présentation orale de 3 min",
+            observations="Meriem est arrivée avec 10 min de retard.",
+            present_count=1,
+            absent_count=0,
+            late_count=1,
+            status="submitted",
+        ),
+        SessionReport(
+            group_id=groups[6].id,
+            teacher_id=teachers[6].id,
+            report_date=today - timedelta(days=2),
+            topic="Électricité — Loi d'Ohm & puissance électrique (BEM)",
+            homework="Fiches d'exercices N°2 page 14",
+            observations="Youssef Rahmani absent — prévenir son père sur WhatsApp.",
+            present_count=1,
+            absent_count=1,
+            late_count=0,
+            status="submitted",
+        ),
+        SessionReport(
+            group_id=groups[7].id,
+            teacher_id=teachers[7].id,
+            report_date=today,
+            topic="Synthèse des protéines & enzymologie (BAC)",
+            homework="Annales BAC 2024 — Sujet 1",
+            observations="Groupe sérieux et assidu, tous présents.",
+            present_count=3,
             absent_count=0,
             late_count=0,
             status="submitted",
-        )
-    )
+        ),
+    ])
 
     db.commit()
     seed_default_accounts(db)

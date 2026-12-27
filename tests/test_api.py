@@ -992,6 +992,26 @@ def test_algerian_payroll_and_hybrid_bonuses():
     assert refreshed["payroll"]["salaire_poste_dzd"] == 41000
 
 
+def test_active_school_demo_counts():
+    teachers = client.get("/api/teachers").json()
+    by_model = {}
+    for tr in teachers:
+        by_model[tr["payout_model"]] = by_model.get(tr["payout_model"], 0) + 1
+    for model in ("percentage", "per_session", "hourly", "fixed_monthly"):
+        assert by_model.get(model, 0) >= 2, f"Expected >=2 teachers for {model}, got {by_model}"
+
+    groups = client.get("/api/groups").json()
+    assert len(groups) >= 8
+    students = client.get("/api/students").json()
+    assert len(students) >= 12
+
+    # All 8 demo teacher accounts can authenticate with prof123
+    for uname in ("yacine", "karim", "sofiane", "amel", "mehdi", "nadia", "walid"):
+        res = client.post("/api/auth/login", json={"username": uname, "password": "prof123"})
+        assert res.status_code == 200, f"Login failed for {uname}"
+
+
+
 
 
 
