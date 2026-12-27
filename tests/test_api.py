@@ -402,6 +402,10 @@ def test_teacher_auto_account_contract_salary_and_strict_scoping():
         },
     )
     assert pay_res.status_code == 200
+    voucher = pay_res.json()["payout"]
+    assert voucher["receipt_number"].startswith("DECH-")
+    assert voucher["paid_amount_dzd"] == 15000
+    assert voucher["teacher_name"] == "Pr. Amine Zeroual"
 
     # 4. Assign a class & 1 member to the new teacher, verify strict scoping vs other teachers' groups
     progs = client.get("/api/programs").json()

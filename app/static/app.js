@@ -572,6 +572,12 @@ const I18N = {
     btn_mark_all_present: "Tout marquer Présent",
     toast_all_present: "Tous les élèves de {code} marqués Présents",
     btn_submit_att_and_report: "Enregistrer les présences & Envoyer à l'Administration",
+    btn_print_decharge: "Décharge / Signer",
+    teacher_payouts_history_title: "Historique des Paiements Enseignants (Décharges à signer)",
+    col_decharge_no: "N° Décharge",
+    modal_decharge: "Décharge de Paiement Enseignant — {receipt}",
+    btn_print_signed_paper: "Imprimer Décharge à Signer",
+    btn_receipt_paper: "Reçu / Papier",
   },
   ar: {
     brand_sub: "اللغات والدعم المدرسي",
@@ -1145,6 +1151,12 @@ const I18N = {
     btn_mark_all_present: "تحديد الجميع حاضر",
     toast_all_present: "تم تحديد جميع تلاميذ {code} حاضرين",
     btn_submit_att_and_report: "حفظ الحضور وإرسال التقرير للإدارة",
+    btn_print_decharge: "وصل استلام / توقيع",
+    teacher_payouts_history_title: "سجل مستحقات الأساتذة (وصولات التوقيع)",
+    col_decharge_no: "رقم الوصل",
+    modal_decharge: "وصل استلام مستحقات الأستاذ — {receipt}",
+    btn_print_signed_paper: "طباعة وصل التوقيع",
+    btn_receipt_paper: "وصل الدفع / الورقة",
   },
   en: {
     brand_sub: "Languages & Academic Support",
@@ -1706,6 +1718,12 @@ const I18N = {
     btn_mark_all_present: "Mark All Present",
     toast_all_present: "All members of {code} marked Present",
     btn_submit_att_and_report: "Save Attendance & Send to Administration",
+    btn_print_decharge: "Signed Voucher",
+    teacher_payouts_history_title: "Teacher Payment History (Vouchers to Sign)",
+    col_decharge_no: "Voucher No.",
+    modal_decharge: "Signed Payment Voucher — {receipt}",
+    btn_print_signed_paper: "Print Voucher to Sign",
+    btn_receipt_paper: "Receipt / Paper",
   },
 };
 
@@ -1741,6 +1759,7 @@ const state = {
   teachers: [],
   students: [],
   payments: [],
+  teacherPayouts: [],
   expenses: [],
   leads: [],
   reports: [],
@@ -2306,7 +2325,9 @@ function renderDashboard(data) {
             const amtClass = tx.direction === "in" ? "tx-in" : "tx-out";
             const dateStr = (tx.date || "").slice(0, 10);
             const actBtn = tx.receipt_payload
-              ? `<button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(tx.receipt_payload)})'>${esc(t("btn_receipt_short"))}</button>`
+              ? `<button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(tx.receipt_payload)})'>${esc(t("btn_receipt_paper"))}</button>`
+              : tx.teacher_payout_payload
+              ? `<button class="btn btn-secondary btn-xs" onclick='printTeacherPayoutReceipt(${JSON.stringify(tx.teacher_payout_payload)})'>${esc(t("btn_print_decharge"))}</button>`
               : tx.party_type === "teacher"
               ? `<button class="btn btn-secondary btn-xs" onclick="openTeacherProfile(${tx.party_id})">${esc(t("btn_profile"))}</button>`
               : `<span style="color:var(--text-muted)">—</span>`;
@@ -2602,7 +2623,7 @@ function renderStudentProfile(s) {
                   <td>${esc(p.period_label)}</td>
                   <td class="num-cell">${esc(fmtDZD(p.amount_dzd))}</td>
                   <td>${renderMethodBadge(p.method)}</td>
-                  <td><button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(p)})'>${esc(t("btn_receipt_80"))}</button></td>
+                  <td><button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(p)})'>${esc(t("btn_receipt_paper"))}</button></td>
                 </tr>`).join("")}
             </tbody>
           </table>
@@ -3172,9 +3193,9 @@ function renderTeacherProfile(tr) {
       <div class="ptab-pane" id="tp-payouts">
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>${esc(t("lbl_period"))}</th><th>${esc(t("lbl_payout_category"))}</th><th>${esc(t("col_amount"))}</th><th>${esc(t("col_method"))}</th><th>${esc(t("lbl_notes"))}</th></tr></thead>
+            <thead><tr><th>${esc(t("lbl_period"))}</th><th>${esc(t("lbl_payout_category"))}</th><th>${esc(t("col_amount"))}</th><th>${esc(t("col_method"))}</th><th>${esc(t("lbl_notes"))}</th><th>${esc(t("col_actions"))}</th></tr></thead>
             <tbody>
-              ${tr.payouts.length === 0 ? `<tr><td colspan="5" class="empty-cell">${esc(t("empty_payments"))}</td></tr>` : tr.payouts.map((p) => `<tr><td><strong>${esc(p.period_label)}</strong></td><td><span class="badge ${p.payout_category === "salary" ? "badge-green" : "badge-slate"}">${esc(t(p.payout_category === "salary" ? "badge_salary_short" : "badge_contract_short"))}</span></td><td class="num-cell">${esc(fmtDZD(p.paid_amount_dzd))}</td><td>${renderMethodBadge(p.method)}</td><td>${esc(p.notes || "-")}</td></tr>`).join("")}
+              ${tr.payouts.length === 0 ? `<tr><td colspan="6" class="empty-cell">${esc(t("empty_payments"))}</td></tr>` : tr.payouts.map((p) => `<tr><td><strong>${esc(p.period_label)}</strong></td><td><span class="badge ${p.payout_category === "salary" ? "badge-green" : "badge-slate"}">${esc(t(p.payout_category === "salary" ? "badge_salary_short" : "badge_contract_short"))}</span></td><td class="num-cell">${esc(fmtDZD(p.paid_amount_dzd))}</td><td>${renderMethodBadge(p.method)}</td><td>${esc(p.notes || "-")}</td><td><button type="button" class="btn btn-secondary btn-xs" onclick='printTeacherPayoutReceipt(${JSON.stringify(p)})'>${esc(t("btn_print_decharge"))}</button></td></tr>`).join("")}
             </tbody>
           </table>
         </div>
@@ -3215,16 +3236,18 @@ function renderProgramsTable() {
 // ---------- G. FINANCE & PAYROLL ----------
 
 async function loadFinance() {
-  const [teachers, payments, expenses, dash] = await Promise.all([
+  const [teachers, payments, expenses, dash, teacherPayouts] = await Promise.all([
     api("/api/teachers"),
     api("/api/payments"),
     api("/api/expenses"),
     api("/api/dashboard"),
+    api("/api/teacher-payouts").catch(() => []),
   ]);
   state.teachers = teachers;
   state.payments = payments;
   state.expenses = expenses;
   state.dashboardData = dash;
+  state.teacherPayouts = teacherPayouts;
   renderFinanceView();
 }
 
@@ -3261,6 +3284,27 @@ function renderFinanceView() {
           )
           .join("");
 
+  const payoutsTbody = document.querySelector("#teacherPayoutsHistoryTable tbody");
+  if (payoutsTbody) {
+    const tpRows = state.teacherPayouts || [];
+    payoutsTbody.innerHTML =
+      tpRows.length === 0
+        ? `<tr><td colspan="6" class="empty-cell">${esc(t("empty_payments"))}</td></tr>`
+        : tpRows
+            .map(
+              (tp) => `
+            <tr>
+              <td><strong>${ltr(tp.receipt_number || `DECH-${tp.id}`)}</strong></td>
+              <td>${tablePersonHtml(`<strong>${esc(tp.teacher_name)}</strong>`, esc((tp.paid_at || "").slice(0, 10)), tp.teacher_name, "cobalt")}</td>
+              <td>${esc(tp.period_label)} <span class="badge ${tp.payout_category === "salary" ? "badge-green" : "badge-slate"}">${esc(t(tp.payout_category === "salary" ? "badge_salary_short" : "badge_contract_short"))}</span></td>
+              <td class="num-cell"><strong>${fmtAmtHtml(tp.paid_amount_dzd)}</strong></td>
+              <td>${renderMethodBadge(tp.method)}</td>
+              <td><button class="btn btn-secondary btn-xs" onclick='printTeacherPayoutReceipt(${JSON.stringify(tp)})'>${esc(t("btn_print_decharge"))}</button></td>
+            </tr>`
+            )
+            .join("");
+  }
+
   document.querySelector("#paymentsTable tbody").innerHTML =
     state.payments.length === 0
       ? `<tr><td colspan="6" class="empty-cell">${esc(t("empty_payments"))}</td></tr>`
@@ -3273,7 +3317,7 @@ function renderFinanceView() {
             <td>${esc(p.period_label)}</td>
             <td class="num-cell"><strong>${fmtAmtHtml(p.amount_dzd)}</strong></td>
             <td>${renderMethodBadge(p.method)}</td>
-            <td><button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(p)})'>${esc(t("btn_receipt_80"))}</button></td>
+            <td><button class="btn btn-secondary btn-xs" onclick='printPaymentReceipt(${JSON.stringify(p)})'>${esc(t("btn_receipt_paper"))}</button></td>
           </tr>`
           )
           .join("");
@@ -3983,10 +4027,10 @@ window.printPaymentReceipt = function (p) {
       </div>
       <div class="official-paper-title">ATTESTATION &amp; REÇU DE PAIEMENT OFFICIEL</div>
       <p style="font-size:13px;color:#334155;margin-top:0;">
-        La Direction de l'établissement <strong>${esc(s.name_fr || "Institut El-Amel")}</strong> certifie avoir encaissé la somme détaillée ci-dessous :
+        La Direction de l'établissement <strong>${esc(s.name_fr || "Institut El-Amel")}</strong> certifie avoir <strong>reçu de l'apprenant(e)</strong> la somme détaillée ci-dessous :
       </p>
       <div class="official-paper-grid">
-        <div><small>Apprenant(e) :</small><strong>${esc(p.student_name)}</strong></div>
+        <div><small>Apprenant(e) :</small><strong>${esc(p.student_name)}${p.student_name_ar ? ` (${esc(p.student_name_ar)})` : ""}</strong></div>
         <div><small>Matricule :</small><strong>${esc(p.matricule || "-")}</strong></div>
         <div><small>Nature du règlement :</small><strong>${esc(typeFrMap[p.payment_type] || p.payment_type || "Scolarité")}</strong></div>
         <div><small>Objet / Groupe :</small><strong>${esc(p.period_label || p.group_code || "-")}</strong></div>
@@ -4001,9 +4045,15 @@ window.printPaymentReceipt = function (p) {
         </div>
         <span class="badge badge-green">PAYÉ / ACQUITTÉ</span>
       </div>
-      <div style="display:flex;justify-content:space-between;margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:12px;">
-        <span>Fait à ${esc(s.commune || "Alger")}, le ${esc(paidDate)}<br><small>Reçu généré et validé par la caisse (${esc(p.received_by || "Administration")}).</small></span>
-        <strong style="text-align:right;">Cachet &amp; Signature de la Direction</strong>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;padding-top:12px;border-top:1px solid #cbd5e1;font-size:12px;">
+        <div style="border:1px dashed #cbd5e1;border-radius:10px;padding:10px 12px;min-height:74px;">
+          <strong>Signature de l'Élève / Parent</strong><br>
+          <small style="color:#64748B;">Fait à ${esc(s.commune || "Alger")}, le ${esc(paidDate)}</small>
+        </div>
+        <div style="border:1px dashed #cbd5e1;border-radius:10px;padding:10px 12px;min-height:74px;text-align:right;">
+          <strong>Reçu par &amp; Cachet de la Direction</strong><br>
+          <small style="color:#64748B;">Caisse : ${esc(p.received_by || "Administration")}</small>
+        </div>
       </div>
     </div>`;
 
@@ -4048,6 +4098,83 @@ window.printPaymentReceipt = function (p) {
           <button class="btn btn-primary" onclick="printHtmlElement('receiptPrintBox')">${esc(t("btn_print_receipt"))}</button>
         </div>
       </div>
+    </div>`
+  );
+};
+
+window.printTeacherPayoutReceipt = function (p) {
+  const s = state.settings || {};
+  const paidDate = (p.paid_at || new Date().toISOString()).slice(0, 10);
+  const receiptNo = p.receipt_number || `DECH-${paidDate.slice(0, 4)}-${String(p.id || 1).padStart(5, "0")}`;
+  const amountWordsFr = numberToFrenchWords(p.paid_amount_dzd);
+  const isSal = p.payout_category === "salary" || p.compensation_type === "salary";
+  const methodFrMap = {
+    cash: "Espèces (Caisse)",
+    baridimob: "BaridiMob",
+    cib: "Carte CIB / Edahabia",
+    ccp: "Virement CCP",
+  };
+
+  openModal(
+    t("modal_decharge", { receipt: receiptNo }),
+    `<div class="official-paper" id="teacherPayoutPrintBox" dir="ltr" style="text-align:left;">
+      <div class="official-paper-head">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="${esc(getActiveLogoSrc())}" class="doc-logo-sm" alt="Logo" />
+          <div>
+            <strong style="font-size:15px;">${esc(s.name_fr || "Institut El-Amel")}</strong><br>
+            <small>${esc(s.address || "")} — ${esc(s.wilaya || "")}</small><br>
+            <small>Tél : ${esc(s.phone || "")} • RC : ${esc(s.rc_number || "")} | NIF : ${esc(s.nif_number || "")}</small>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:700;color:#087F70;">DÉCHARGE N° ${esc(receiptNo)}</div>
+          <small>Date : ${esc(paidDate)}</small><br>
+          <small>${isSal ? "Salaire Mensuel" : "Règlement Contrat"}</small>
+        </div>
+      </div>
+
+      <div class="official-paper-title">DÉCHARGE &amp; REÇU DE PAIEMENT ENSEIGNANT</div>
+      <p style="text-align:center;color:#475569;margin-top:-8px;font-size:13px;">وصل استلام مستحقات أو راتب الأستاذ(ة) — للتوقيع</p>
+
+      <p style="font-size:13px;color:#1e293b;">
+        Je soussigné(e) <strong>${esc(p.teacher_name)}</strong>${p.teacher_name_ar ? ` (${esc(p.teacher_name_ar)})` : ""}, reconnais avoir reçu ce jour de l'établissement <strong>${esc(s.name_fr || "Institut El-Amel")}</strong> la somme détaillée ci-dessous :
+      </p>
+
+      <div class="official-paper-grid">
+        <div><small>Enseignant(e) :</small><strong>${esc(p.teacher_name)}</strong></div>
+        <div><small>Spécialité / Tél :</small><strong>${esc(p.teacher_specialty || "-")} ${p.teacher_phone ? `• ${esc(p.teacher_phone)}` : ""}</strong></div>
+        <div><small>Régime &amp; Réf :</small><strong>${isSal ? "Salaire Fixe Mensuel" : "Contrat / Prestation"} ${p.contract_ref ? `(${esc(p.contract_ref)})` : ""}</strong></div>
+        <div><small>Période / Libellé :</small><strong>${esc(p.period_label || "-")}</strong></div>
+        <div><small>Mode de versement :</small><strong>${esc(methodFrMap[p.method] || p.method || "Espèces")}</strong></div>
+        <div><small>Reste dû après paiement :</small><strong>${esc(Number(p.balance_due_dzd || 0).toLocaleString("fr-FR"))} DA</strong></div>
+      </div>
+
+      <div class="official-amount-box">
+        <div>
+          <small style="color:#475569;">Montant net perçu par l'enseignant(e) :</small>
+          <div style="font-size:18px;font-weight:800;color:#087F70;">${esc(Number(p.paid_amount_dzd || 0).toLocaleString("fr-FR"))} DA</div>
+          <div style="font-size:12.5px;font-style:italic;color:#1e293b;">Arrêté le présent reçu à la somme de : <strong>${esc(amountWordsFr)} dinars algériens</strong>.</div>
+        </div>
+        <span class="badge badge-green">BON POUR ACQUIT</span>
+      </div>
+
+      ${p.notes ? `<p style="font-size:12.5px;color:#475569;"><strong>Notes :</strong> ${esc(p.notes)}</p>` : ""}
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px;padding-top:12px;border-top:1px solid #cbd5e1;font-size:12px;">
+        <div style="border:1px dashed #94A3B8;border-radius:10px;padding:10px 12px;min-height:86px;">
+          <strong>Signature de l'Enseignant(e)</strong><br>
+          <small style="color:#64748B;">Mention « Lu et approuvé — Reçu la somme »</small><br><br>
+          <small style="color:#64748B;">Le : ____ / ____ / 20____</small>
+        </div>
+        <div style="border:1px dashed #94A3B8;border-radius:10px;padding:10px 12px;min-height:86px;text-align:right;">
+          <strong>Cachet &amp; Signature de la Direction</strong><br>
+          <small style="color:#64748B;">Fait à ${esc(s.commune || "Alger")}, le ${esc(paidDate)}</small>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions" style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" onclick="printHtmlElement('teacherPayoutPrintBox')">${esc(t("btn_print_signed_paper"))}</button>
     </div>`
   );
 };
@@ -4295,9 +4422,10 @@ window.openTeacherPayoutModal = function (teacherId, name, suggested, defaultCat
     fd.teacher_id = Number(fd.teacher_id);
     fd.paid_amount_dzd = Number(fd.paid_amount_dzd);
     try {
-      await api("/api/teacher-payouts", { method: "POST", body: JSON.stringify(fd) });
-      closeModal();
+      const res = await api("/api/teacher-payouts", { method: "POST", body: JSON.stringify(fd) });
       showToast(t("toast_payout_saved"));
+      if (res.payout) printTeacherPayoutReceipt(res.payout);
+      else closeModal();
       if (state.view === "teacher-profile") await openTeacherProfile(fd.teacher_id);
       else await refreshCurrentView();
     } catch (err) {

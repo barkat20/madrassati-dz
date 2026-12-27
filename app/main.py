@@ -426,18 +426,22 @@ def get_dashboard(db: Session = Depends(get_db)):
             "receipt_payload": {
                 "receipt_number": p.receipt_number,
                 "student_name": p.student.full_name,
+                "student_name_ar": p.student.full_name_ar,
                 "matricule": p.student.matricule,
                 "group_code": p.enrollment.group.code if p.enrollment else "Frais divers",
+                "payment_type": p.payment_type,
                 "amount_dzd": p.amount_dzd,
+                "remaining_dzd": compute_enrollment_balance(db, p.enrollment)["remaining_dzd"] if p.enrollment else 0,
                 "method": p.method,
                 "reference": p.reference,
                 "period_label": p.period_label,
+                "received_by": p.received_by,
                 "paid_at": p.paid_at.isoformat() if p.paid_at else "",
             },
         })
     for tp in db.query(TeacherPayout).all():
         unified_tx.append({
-            "tx_id": f"PAIE-T-{tp.id:04d}",
+            "tx_id": f"DECH-{tp.paid_at.year if tp.paid_at else 2026}-{tp.id:05d}",
             "party_name": tp.teacher.full_name,
             "party_name_ar": tp.teacher.full_name_ar,
             "party_sub": tp.period_label,
@@ -451,6 +455,7 @@ def get_dashboard(db: Session = Depends(get_db)):
             "status": "completed",
             "label": tp.period_label,
             "receipt_payload": None,
+            "teacher_payout_payload": _serialize_teacher_payout(db, tp, tp.teacher),
         })
     for ex in all_expenses:
         unified_tx.append({
@@ -689,6 +694,35 @@ def reset_teacher_credentials(teacher_id: int, db: Session = Depends(get_db)):
     return {"username": acc.username, "password": new_password}
 
 
+def _serialize_teacher_payout(db: Session, p: TeacherPayout, teacher: Teacher, summary: Optional[dict] = None) -> dict:
+    s = summary or compute_teacher_summary(db, teacher)
+    yr = p.paid_at.year if p.paid_at else date.today().year
+    comp_type = teacher.compensation_type or ("salary" if teacher.payout_model == "fixed_monthly" else "contract")
+    return {
+        "id": p.id,
+        "receipt_number": f"DECH-{yr}-{p.id:05d}",
+        "teacher_id": p.teacher_id,
+        "teacher_name": teacher.full_name,
+        "teacher_name_ar": teacher.full_name_ar or "",
+        "teacher_phone": teacher.phone or "",
+        "teacher_specialty": teacher.specialty or "",
+        "compensation_type": comp_type,
+        "contract_type": teacher.contract_type or ("CDI / Salarié" if comp_type == "salary" else "Vacataire / Contrat"),
+        "contract_ref": teacher.contract_ref or "",
+        "period_label": p.period_label,
+        "gross_collected_dzd": p.gross_collected_dzd,
+        "sessions_count": p.sessions_count,
+        "calculated_amount_dzd": p.calculated_amount_dzd,
+        "paid_amount_dzd": p.paid_amount_dzd,
+        "already_paid_dzd": s["already_paid_dzd"],
+        "balance_due_dzd": s["balance_due_dzd"],
+        "payout_category": p.payout_category or ("salary" if comp_type == "salary" else "contract"),
+        "method": p.method,
+        "notes": p.notes or "",
+        "paid_at": p.paid_at.isoformat() if p.paid_at else None,
+    }
+
+
 @app.get("/api/teachers/{teacher_id}")
 def get_teacher_detail(teacher_id: int, db: Session = Depends(get_db)):
     teacher = db.query(Teacher).filter(Teacher.id == teacher_id).first()
@@ -712,18 +746,7 @@ def get_teacher_detail(teacher_id: int, db: Session = Depends(get_db)):
         for g in teacher.groups
     ]
     payouts = [
-        {
-            "id": p.id,
-            "period_label": p.period_label,
-            "gross_collected_dzd": p.gross_collected_dzd,
-            "sessions_count": p.sessions_count,
-            "calculated_amount_dzd": p.calculated_amount_dzd,
-            "paid_amount_dzd": p.paid_amount_dzd,
-            "payout_category": p.payout_category or ("salary" if teacher.compensation_type == "salary" else "contract"),
-            "method": p.method,
-            "notes": p.notes,
-            "paid_at": p.paid_at.isoformat() if p.paid_at else None,
-        }
+        _serialize_teacher_payout(db, p, teacher, summary)
         for p in sorted(teacher.payouts, key=lambda x: x.paid_at or datetime.min, reverse=True)
     ]
     sessions = (
@@ -756,23 +779,7 @@ def get_teacher_detail(teacher_id: int, db: Session = Depends(get_db)):
 @app.get("/api/teacher-payouts")
 def list_teacher_payouts(db: Session = Depends(get_db)):
     payouts = db.query(TeacherPayout).order_by(TeacherPayout.paid_at.desc()).all()
-    return [
-        {
-            "id": p.id,
-            "teacher_id": p.teacher_id,
-            "teacher_name": p.teacher.full_name,
-            "period_label": p.period_label,
-            "gross_collected_dzd": p.gross_collected_dzd,
-            "sessions_count": p.sessions_count,
-            "calculated_amount_dzd": p.calculated_amount_dzd,
-            "paid_amount_dzd": p.paid_amount_dzd,
-            "payout_category": p.payout_category or ("salary" if p.teacher.compensation_type == "salary" else "contract"),
-            "method": p.method,
-            "notes": p.notes,
-            "paid_at": p.paid_at.isoformat() if p.paid_at else None,
-        }
-        for p in payouts
-    ]
+    return [_serialize_teacher_payout(db, p, p.teacher) for p in payouts]
 
 
 @app.post("/api/teacher-payouts")
@@ -796,7 +803,12 @@ def create_teacher_payout(payload: TeacherPayoutCreate, db: Session = Depends(ge
     db.add(payout)
     db.commit()
     db.refresh(payout)
-    return {"payout_id": payout.id, "teacher": compute_teacher_summary(db, teacher)}
+    updated_summary = compute_teacher_summary(db, teacher)
+    return {
+        "payout_id": payout.id,
+        "payout": _serialize_teacher_payout(db, payout, teacher, updated_summary),
+        "teacher": updated_summary,
+    }
 
 
 # ---------- Groups (with Room & Teacher conflict detection + Cycle Types) ----------
@@ -1136,10 +1148,12 @@ def get_student_profile(
             "id": p.id,
             "receipt_number": p.receipt_number,
             "student_name": student.full_name,
+            "student_name_ar": student.full_name_ar,
             "matricule": student.matricule,
             "group_code": p.enrollment.group.code if p.enrollment else "Frais divers",
             "payment_type": p.payment_type,
             "amount_dzd": p.amount_dzd,
+            "remaining_dzd": compute_enrollment_balance(db, p.enrollment)["remaining_dzd"] if p.enrollment else 0,
             "method": p.method,
             "reference": p.reference,
             "period_label": p.period_label,
@@ -1294,11 +1308,13 @@ def list_payments(db: Session = Depends(get_db)):
             "receipt_number": p.receipt_number,
             "student_id": p.student_id,
             "student_name": p.student.full_name,
+            "student_name_ar": p.student.full_name_ar,
             "matricule": p.student.matricule,
             "enrollment_id": p.enrollment_id,
             "group_code": p.enrollment.group.code if p.enrollment else "Frais divers",
             "payment_type": p.payment_type,
             "amount_dzd": p.amount_dzd,
+            "remaining_dzd": compute_enrollment_balance(db, p.enrollment)["remaining_dzd"] if p.enrollment else 0,
             "method": p.method,
             "reference": p.reference,
             "period_label": p.period_label,
