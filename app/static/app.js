@@ -523,6 +523,55 @@ const I18N = {
     logo_presets_lbl: "Modèles intégrés :",
     toast_logo_saved: "Logo de l'institut mis à jour",
     toast_logo_reset: "Logo par défaut restauré",
+    lbl_comp_mode: "Régime Contrat & Salaire",
+    lbl_agreement_type: "Type de convention",
+    opt_comp_contract: "Contrat (Partage % / Séance / Heure)",
+    opt_comp_salary: "Salaire Fixe Mensuel",
+    lbl_contract_subtype: "Nature du contrat",
+    ct_share: "Contrat Partage %",
+    ct_vacataire: "Contrat Vacataire / Séance",
+    ct_cdd: "Contrat à Durée Déterminée (CDD)",
+    ct_cdi: "Contrat Salarié Mensuel (CDI)",
+    lbl_monthly_salary: "Salaire Mensuel Fixe (DA)",
+    lbl_contract_start: "Date début",
+    lbl_contract_end: "Date fin",
+    lbl_contract_ref: "Référence Contrat",
+    lbl_contract_terms: "Clauses & Conditions",
+    ph_contract_terms: "Engagements horaires, répartition %, primes éventuelles...",
+    lbl_auto_account_hint: "Compte Enseignant (créé automatiquement si laissé vide)",
+    ph_auto_gen: "Généré auto si vide",
+    modal_teacher_creds: "Compte Enseignant — {name}",
+    creds_created_desc: "Communiquez ces identifiants à l'enseignant. Il pourra modifier son nom d'utilisateur et son mot de passe à tout moment.",
+    creds_reset_desc: "Nouveaux identifiants temporaires générés pour cet enseignant :",
+    creds_change_later_note: "L'enseignant peut modifier son identifiant et son mot de passe plus tard depuis son espace.",
+    btn_copy: "Copier",
+    toast_copied: "Copié dans le presse-papiers",
+    btn_change_creds: "Identifiant & Mot de passe",
+    lbl_current_pass: "Mot de passe actuel *",
+    lbl_new_username: "Nouveau nom d'utilisateur",
+    lbl_new_pass: "Nouveau mot de passe (optionnel)",
+    btn_save_creds: "Mettre à jour",
+    toast_creds_updated: "Identifiants mis à jour !",
+    badge_salary_short: "Salaire Fixe",
+    badge_contract_short: "Contrat",
+    btn_edit_contract: "Modifier Contrat / Salaire",
+    btn_contract_short: "Contrat",
+    btn_print_contract: "Imprimer Contrat",
+    btn_print_payslip: "Fiche Salaire",
+    modal_edit_contract: "Contrat & Salaire — {name}",
+    btn_save_contract: "Enregistrer le contrat",
+    toast_contract_saved: "Contrat et régime de salaire enregistrés !",
+    doc_contract_title: "Contrat d'Enseignement",
+    doc_salary_title: "Fiche Salaire Mensuel",
+    tab_t_contract: "Contrat & Salaire",
+    lbl_teacher_account_box: "Accès Espace Enseignant",
+    btn_reset_teacher_pass: "Réinitialiser mot de passe",
+    lbl_payout_category: "Nature du versement",
+    tp_scoped_members_sub: "Seuls les membres inscrits dans vos classes assignées apparaissent ici",
+    tp_all_my_classes: "Toutes mes classes",
+    btn_mark_all_present: "Tout marquer Présent",
+    toast_all_present: "Tous les élèves de {code} marqués Présents",
+    btn_submit_att_and_report: "Enregistrer les présences & Envoyer à l'Administration",
   },
   ar: {
     brand_sub: "اللغات والدعم المدرسي",
@@ -1047,6 +1096,55 @@ const I18N = {
     logo_presets_lbl: "نماذج جاهزة:",
     toast_logo_saved: "تم تحديث شعار المؤسسة بنجاح",
     toast_logo_reset: "تمت استعادة الشعار الافتراضي",
+    lbl_comp_mode: "صيغة العقد والراتب",
+    lbl_agreement_type: "نوع الاتفاق",
+    opt_comp_contract: "عقد (نسبة % / بالحصة / بالساعة)",
+    opt_comp_salary: "راتب شهري ثابت",
+    lbl_contract_subtype: "طبيعة العقد",
+    ct_share: "عقد شراكة بنسبة مئوية %",
+    ct_vacataire: "أستاذ متعاقد بالحصة / الساعة",
+    ct_cdd: "عقد محدد المدة (CDD)",
+    ct_cdi: "عقد دائم / أجر شهري (CDI)",
+    lbl_monthly_salary: "الراتب الشهري الثابت (دج)",
+    lbl_contract_start: "تاريخ البداية",
+    lbl_contract_end: "تاريخ الانتهاء",
+    lbl_contract_ref: "مرجع العقد",
+    lbl_contract_terms: "بنود وشروط العقد",
+    ph_contract_terms: "الالتزامات الأسبوعية، نسبة الاقتسام، شروط إضافية...",
+    lbl_auto_account_hint: "حساب الأستاذ (يُنشأ تلقائياً إذا تُرك فارغاً)",
+    ph_auto_gen: "توليد تلقائي عند تركه فارغاً",
+    modal_teacher_creds: "بيانات دخول الأستاذ — {name}",
+    creds_created_desc: "سلم هذه البيانات للأستاذ للدخول. يمكنه تغيير اسم المستخدم وكلمة المرور لاحقاً.",
+    creds_reset_desc: "تم إنشاء كلمة مرور مؤقتة جديدة للأستاذ:",
+    creds_change_later_note: "يمكن للأستاذ تعديل اسم المستخدم وكلمة المرور في أي وقت من فضائه الخاص.",
+    btn_copy: "نسخ",
+    toast_copied: "تم النسخ إلى الحافظة",
+    btn_change_creds: "اسم المستخدم وكلمة المرور",
+    lbl_current_pass: "كلمة المرور الحالية *",
+    lbl_new_username: "اسم المستخدم الجديد",
+    lbl_new_pass: "كلمة المرور الجديدة (اختياري)",
+    btn_save_creds: "تحديث الحساب",
+    toast_creds_updated: "تم تحديث بيانات الدخول بنجاح!",
+    badge_salary_short: "راتب ثابت",
+    badge_contract_short: "عقد",
+    btn_edit_contract: "تعديل العقد / الراتب",
+    btn_contract_short: "العقد",
+    btn_print_contract: "طباعة العقد",
+    btn_print_payslip: "طباعة كشف الراتب",
+    modal_edit_contract: "العقد والراتب — {name}",
+    btn_save_contract: "حفظ العقد",
+    toast_contract_saved: "تم تحديث العقد والراتب بنجاح!",
+    doc_contract_title: "عقد الأستاذ",
+    doc_salary_title: "كشف راتب الأستاذ",
+    tab_t_contract: "العقد والراتب",
+    lbl_teacher_account_box: "حساب الدخول لفضاء الأستاذ",
+    btn_reset_teacher_pass: "إعادة تعيين كلمة المرور",
+    lbl_payout_category: "نوع المستحقات",
+    tp_scoped_members_sub: "يظهر هنا فقط تلاميذ الأفواج المسندة إليك",
+    tp_all_my_classes: "كل أقسامي",
+    btn_mark_all_present: "تحديد الجميع حاضر",
+    toast_all_present: "تم تحديد جميع تلاميذ {code} حاضرين",
+    btn_submit_att_and_report: "حفظ الحضور وإرسال التقرير للإدارة",
   },
   en: {
     brand_sub: "Languages & Academic Support",
@@ -1559,6 +1657,55 @@ const I18N = {
     logo_presets_lbl: "Built-in presets:",
     toast_logo_saved: "Institute logo updated",
     toast_logo_reset: "Default logo restored",
+    lbl_comp_mode: "Contract & Salary Agreement",
+    lbl_agreement_type: "Agreement Type",
+    opt_comp_contract: "Contract / Commission / Per Session",
+    opt_comp_salary: "Fixed Monthly Salary",
+    lbl_contract_subtype: "Contract Category",
+    ct_share: "Revenue Share % Contract",
+    ct_vacataire: "Per-Session / Hourly Contractor",
+    ct_cdd: "Fixed-Term Contract (CDD)",
+    ct_cdi: "Permanent / Salaried (CDI)",
+    lbl_monthly_salary: "Monthly Fixed Salary (DA)",
+    lbl_contract_start: "Start Date",
+    lbl_contract_end: "End Date",
+    lbl_contract_ref: "Contract Ref",
+    lbl_contract_terms: "Contract Terms / Notes",
+    ph_contract_terms: "Schedule commitments, percentage split, bonus clauses...",
+    lbl_auto_account_hint: "Teacher Account (auto-generated if left blank)",
+    ph_auto_gen: "Auto-generated if empty",
+    modal_teacher_creds: "Teacher Account — {name}",
+    creds_created_desc: "Share these credentials with the teacher. They can change their username and password anytime.",
+    creds_reset_desc: "New temporary login credentials generated for this teacher:",
+    creds_change_later_note: "The teacher can update their username and password later from their portal.",
+    btn_copy: "Copy",
+    toast_copied: "Copied to clipboard",
+    btn_change_creds: "Username & Password",
+    lbl_current_pass: "Current Password *",
+    lbl_new_username: "New Username",
+    lbl_new_pass: "New Password (optional)",
+    btn_save_creds: "Update Account",
+    toast_creds_updated: "Credentials updated!",
+    badge_salary_short: "Fixed Salary",
+    badge_contract_short: "Contract",
+    btn_edit_contract: "Edit Contract / Salary",
+    btn_contract_short: "Contract",
+    btn_print_contract: "Print Contract",
+    btn_print_payslip: "Print Salary Sheet",
+    modal_edit_contract: "Contract & Salary — {name}",
+    btn_save_contract: "Save Contract",
+    toast_contract_saved: "Contract & salary settings updated!",
+    doc_contract_title: "Teacher Contract",
+    doc_salary_title: "Teacher Salary Sheet",
+    tab_t_contract: "Contract & Salary",
+    lbl_teacher_account_box: "Teacher Portal Access",
+    btn_reset_teacher_pass: "Generate New Password",
+    lbl_payout_category: "Payment Nature",
+    tp_scoped_members_sub: "Only students enrolled in your assigned classes appear here",
+    tp_all_my_classes: "All my classes",
+    btn_mark_all_present: "Mark All Present",
+    toast_all_present: "All members of {code} marked Present",
+    btn_submit_att_and_report: "Save Attendance & Send to Administration",
   },
 };
 
@@ -1600,6 +1747,8 @@ const state = {
   users: [],
   teacherWorkspace: null,
   selectedTeacherId: null,
+  tpSelectedGroupId: "",
+  tpRollcallDraft: {},
   attendanceData: null,
   activeStudentProfile: null,
   activeTeacherProfile: null,
@@ -1778,9 +1927,13 @@ function applyRoleUI() {
   document.getElementById("topUserRoleLabel").textContent = user ? user.display_name.split(" ")[0] : t(r.labelKey);
 
   const isTeacherOnly = state.role === "teacher";
-  const teacherAllowed = new Set(["teacher-portal", "checkin", "groups"]);
+  const teacherAllowed = new Set(["teacher-portal", "groups"]);
   document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
     btn.style.display = isTeacherOnly && !teacherAllowed.has(btn.dataset.view) ? "none" : "";
+  });
+  ["quickNewStudentBtn", "openGroupModalBtn", "openRoomModalBtn"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = isTeacherOnly ? "none" : "";
   });
 }
 
@@ -2863,6 +3016,11 @@ async function loadTeachersDirectory() {
   renderTeachersDirectory();
 }
 
+function compBadge(tr) {
+  const isSal = tr.compensation_type === "salary" || tr.payout_model === "fixed_monthly";
+  return `<span class="badge ${isSal ? "badge-green" : "badge-slate"}">${esc(t(isSal ? "badge_salary_short" : "badge_contract_short"))}</span>`;
+}
+
 function formatPayoutModel(tr) {
   if (tr.payout_model === "percentage") return t("payout_pct", { rate: tr.payout_rate });
   if (tr.payout_model === "per_session") return t("payout_session", { amount: fmtDZD(tr.payout_rate) });
@@ -2888,8 +3046,11 @@ function renderTeachersDirectory() {
               <div class="avatar-circle">${esc(initials(tr.full_name))}</div>
               <div style="min-width:0;">
                 <strong>${esc(tr.full_name)}</strong>
-                <div style="font-size:12px;color:var(--text-muted);">${esc(tr.specialty)}</div>
-                <span class="badge badge-blue" style="margin-top:4px;">${esc(formatPayoutModel(tr))}</span>
+                <div style="font-size:12px;color:var(--text-muted);">${esc(tr.specialty)}${tr.username ? ` • <span dir="ltr">@${esc(tr.username)}</span>` : ""}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+                  ${compBadge(tr)}
+                  <span class="badge badge-blue">${esc(formatPayoutModel(tr))}</span>
+                </div>
               </div>
             </div>
             <div class="entity-stats-row">
@@ -2899,7 +3060,7 @@ function renderTeachersDirectory() {
             </div>
             <div class="btn-row">
               <button class="btn btn-secondary btn-sm" onclick="openTeacherProfile(${tr.id})">${esc(t("btn_profile"))}</button>
-              <button class="btn btn-primary btn-sm" onclick="openTeacherPayoutModal(${tr.id}, '${esc(tr.full_name)}', ${tr.balance_due_dzd || 3000})">${esc(t("btn_settle"))}</button>
+              <button class="btn btn-primary btn-sm" onclick="openTeacherPayoutModal(${tr.id}, '${esc(tr.full_name)}', ${tr.balance_due_dzd || 3000}, '${esc(tr.compensation_type || "contract")}')">${esc(t("btn_settle"))}</button>
             </div>
           </div>`
           )
@@ -2921,6 +3082,7 @@ window.openTeacherProfile = async function (teacherId) {
 };
 
 function renderTeacherProfile(tr) {
+  const isSal = tr.compensation_type === "salary";
   document.getElementById("teacherProfileContainer").innerHTML = `
     <div>
       <button class="btn btn-secondary btn-sm" onclick="switchView('teachers')">← ${esc(t("btn_back"))}</button>
@@ -2931,13 +3093,19 @@ function renderTeacherProfile(tr) {
         <div>
           <h2 style="margin:0;">${esc(tr.full_name)}</h2>
           <div class="profile-meta-line">
+            ${compBadge(tr)}
             <span class="badge badge-blue">${esc(formatPayoutModel(tr))}</span>
+            ${tr.username ? `<span class="badge badge-slate" dir="ltr">@${esc(tr.username)}</span>` : ""}
             <span>${esc(tr.specialty)}</span>
             <span>• ${esc(tr.phone)}</span>
           </div>
         </div>
       </div>
-      <button class="btn btn-primary btn-sm" onclick="openTeacherPayoutModal(${tr.id}, '${esc(tr.full_name)}', ${tr.balance_due_dzd || 3000})">${esc(t("btn_settle"))}</button>
+      <div class="btn-row">
+        <button class="btn btn-secondary btn-sm" onclick="openEditTeacherContractModal(${tr.id})">${esc(t("btn_edit_contract"))}</button>
+        <button class="btn btn-secondary btn-sm" onclick="printTeacherContractOrPayslip(${tr.id})">${esc(isSal ? t("btn_print_payslip") : t("btn_print_contract"))}</button>
+        <button class="btn btn-primary btn-sm" onclick="openTeacherPayoutModal(${tr.id}, '${esc(tr.full_name)}', ${tr.balance_due_dzd || 3000}, '${esc(tr.compensation_type || "contract")}')">${esc(t("btn_settle"))}</button>
+      </div>
     </div>
 
     <div class="kpi-grid kpi-grid-compact" style="margin-top:14px;">
@@ -2951,6 +3119,7 @@ function renderTeacherProfile(tr) {
       <div class="panel-header">
         <div class="segmented-tabs">
           <button type="button" class="seg-btn active" onclick="switchSubTab('tp','groups',this)">${esc(t("tab_t_groups"))}</button>
+          <button type="button" class="seg-btn" onclick="switchSubTab('tp','contract',this)">${esc(t("tab_t_contract"))}</button>
           <button type="button" class="seg-btn" onclick="switchSubTab('tp','sessions',this)">${esc(t("tab_t_sessions"))}</button>
           <button type="button" class="seg-btn" onclick="switchSubTab('tp','payouts',this)">${esc(t("tab_t_payouts"))}</button>
         </div>
@@ -2963,6 +3132,31 @@ function renderTeacherProfile(tr) {
               ${tr.groups.map((g) => `<tr><td><strong>${esc(g.code)}</strong></td><td>${esc(g.name)}</td><td>${esc(g.room_name)}</td><td>${esc(g.schedule_days)} (${esc(g.start_time)}-${esc(g.end_time)})</td><td>${renderCapacityBar(g.enrolled_count, g.max_students)}</td></tr>`).join("")}
             </tbody>
           </table>
+        </div>
+      </div>
+      <div class="ptab-pane" id="tp-contract">
+        <div class="form-grid">
+          <div class="mini-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong>${esc(t("lbl_comp_mode"))}</strong>
+              ${compBadge(tr)}
+            </div>
+            <p style="margin:4px 0;font-size:13px;"><strong>${esc(t("lbl_contract_ref"))}:</strong> <span dir="ltr">${esc(tr.contract_ref || "-")}</span></p>
+            <p style="margin:4px 0;font-size:13px;"><strong>${esc(t("lbl_contract_subtype"))}:</strong> ${esc(tr.contract_type || "-")}</p>
+            <p style="margin:4px 0;font-size:13px;"><strong>${esc(t("lbl_payout_model"))}:</strong> ${esc(formatPayoutModel(tr))}</p>
+            <p style="margin:4px 0;font-size:13px;"><strong>${esc(t("lbl_contract_start"))}:</strong> ${esc(tr.contract_start || "-")} ${tr.contract_end ? `→ ${esc(tr.contract_end)}` : ""}</p>
+            ${tr.contract_terms ? `<p style="margin:8px 0 0;font-size:12.5px;color:var(--text-muted);">${esc(tr.contract_terms)}</p>` : ""}
+            <div class="btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-xs" onclick="openEditTeacherContractModal(${tr.id})">${esc(t("btn_edit_contract"))}</button>
+              <button type="button" class="btn btn-secondary btn-xs" onclick="printTeacherContractOrPayslip(${tr.id})">${esc(isSal ? t("btn_print_payslip") : t("btn_print_contract"))}</button>
+            </div>
+          </div>
+          <div class="mini-card">
+            <strong>${esc(t("lbl_teacher_account_box"))}</strong>
+            <p style="margin:8px 0 4px;font-size:13px;"><strong>${esc(t("col_username"))}:</strong> <span dir="ltr" style="font-family:monospace;font-weight:700;">${esc(tr.username || "-")}</span></p>
+            <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">${esc(t("creds_change_later_note"))}</p>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="resetTeacherCredentials(${tr.id}, '${esc(tr.full_name)}')">↻ ${esc(t("btn_reset_teacher_pass"))}</button>
+          </div>
         </div>
       </div>
       <div class="ptab-pane" id="tp-sessions">
@@ -2978,9 +3172,9 @@ function renderTeacherProfile(tr) {
       <div class="ptab-pane" id="tp-payouts">
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>${esc(t("lbl_period"))}</th><th>${esc(t("col_amount"))}</th><th>${esc(t("col_method"))}</th><th>${esc(t("lbl_notes"))}</th></tr></thead>
+            <thead><tr><th>${esc(t("lbl_period"))}</th><th>${esc(t("lbl_payout_category"))}</th><th>${esc(t("col_amount"))}</th><th>${esc(t("col_method"))}</th><th>${esc(t("lbl_notes"))}</th></tr></thead>
             <tbody>
-              ${tr.payouts.length === 0 ? `<tr><td colspan="4" class="empty-cell">${esc(t("empty_payments"))}</td></tr>` : tr.payouts.map((p) => `<tr><td><strong>${esc(p.period_label)}</strong></td><td class="num-cell">${esc(fmtDZD(p.paid_amount_dzd))}</td><td>${renderMethodBadge(p.method)}</td><td>${esc(p.notes || "-")}</td></tr>`).join("")}
+              ${tr.payouts.length === 0 ? `<tr><td colspan="5" class="empty-cell">${esc(t("empty_payments"))}</td></tr>` : tr.payouts.map((p) => `<tr><td><strong>${esc(p.period_label)}</strong></td><td><span class="badge ${p.payout_category === "salary" ? "badge-green" : "badge-slate"}">${esc(t(p.payout_category === "salary" ? "badge_salary_short" : "badge_contract_short"))}</span></td><td class="num-cell">${esc(fmtDZD(p.paid_amount_dzd))}</td><td>${renderMethodBadge(p.method)}</td><td>${esc(p.notes || "-")}</td></tr>`).join("")}
             </tbody>
           </table>
         </div>
@@ -3054,15 +3248,15 @@ function renderFinanceView() {
           .map(
             (tr) => `
           <tr>
-            <td>${tablePersonHtml(`<a href="#" onclick="openTeacherProfile(${tr.id});return false;" style="color:inherit;text-decoration:none;"><strong>${esc(tr.full_name)}</strong></a>`, ltr(tr.phone), tr.full_name, "cobalt")}</td>
+            <td>${tablePersonHtml(`<a href="#" onclick="openTeacherProfile(${tr.id});return false;" style="color:inherit;text-decoration:none;"><strong>${esc(tr.full_name)}</strong></a>`, `${ltr(tr.phone)}${tr.username ? ` • @${esc(tr.username)}` : ""}`, tr.full_name, "cobalt")}</td>
             <td>${esc(tr.specialty)}</td>
-            <td><span class="badge badge-blue">${esc(formatPayoutModel(tr))}</span></td>
+            <td>${compBadge(tr)} <span class="badge badge-blue">${esc(formatPayoutModel(tr))}</span></td>
             <td class="num-cell">${fmtAmtHtml(tr.collected_dzd)}</td>
             <td>${tr.sessions_count} (${tr.total_hours}h)</td>
             <td class="num-cell"><strong>${fmtAmtHtml(tr.earned_dzd)}</strong></td>
             <td class="num-cell">${fmtAmtHtml(tr.already_paid_dzd)}</td>
             <td class="num-cell"><span class="badge ${tr.balance_due_dzd > 0 ? "badge-amber" : "badge-green"}">${fmtAmtHtml(tr.balance_due_dzd)}</span></td>
-            <td><button class="btn btn-primary btn-xs" onclick="openTeacherPayoutModal(${tr.id}, '${esc(tr.full_name)}', ${tr.balance_due_dzd || 3000})">${esc(t("btn_settle"))}</button></td>
+            <td><div class="btn-row"><button class="btn btn-primary btn-xs" onclick="openTeacherPayoutModal(${tr.id}, '${esc(tr.full_name)}', ${tr.balance_due_dzd || 3000}, '${esc(tr.compensation_type || "contract")}')">${esc(t("btn_settle"))}</button><button class="btn btn-secondary btn-xs" onclick="openEditTeacherContractModal(${tr.id})">${esc(t("btn_contract_short"))}</button></div></td>
           </tr>`
           )
           .join("");
@@ -3289,8 +3483,51 @@ async function loadTeacherPortal() {
   const ws = await api(`/api/teacher-portal/workspace${qs}`);
   state.teacherWorkspace = ws;
   if (ws.teacher?.id) state.selectedTeacherId = ws.teacher.id;
+  if (!state.tpRollcallDraft) state.tpRollcallDraft = {};
+  (ws.groups || []).forEach((g) => {
+    if (!state.tpRollcallDraft[g.id]) state.tpRollcallDraft[g.id] = {};
+    (g.students || []).forEach((st) => {
+      if (st.today_status) {
+        state.tpRollcallDraft[g.id][st.student_id] = st.today_status;
+      } else if (!state.tpRollcallDraft[g.id][st.student_id]) {
+        state.tpRollcallDraft[g.id][st.student_id] = "present";
+      }
+    });
+  });
+  const validIds = new Set((ws.groups || []).map((g) => String(g.id)));
+  if (state.tpSelectedGroupId && !validIds.has(String(state.tpSelectedGroupId))) {
+    state.tpSelectedGroupId = "";
+  }
+  if (!state.tpSelectedGroupId && ws.groups && ws.groups.length === 1) {
+    state.tpSelectedGroupId = String(ws.groups[0].id);
+  }
   renderTeacherPortal();
 }
+
+function getTpRollStatus(groupId, studentId, fallbackStatus) {
+  return (state.tpRollcallDraft && state.tpRollcallDraft[groupId] && state.tpRollcallDraft[groupId][studentId]) || fallbackStatus || "present";
+}
+
+window.setTpRollStatus = function (groupId, studentId, status) {
+  if (!state.tpRollcallDraft) state.tpRollcallDraft = {};
+  if (!state.tpRollcallDraft[groupId]) state.tpRollcallDraft[groupId] = {};
+  state.tpRollcallDraft[groupId][studentId] = status;
+  renderTeacherPortal();
+};
+
+window.markAllTpGroupPresent = function (groupId) {
+  const ws = state.teacherWorkspace;
+  if (!ws) return;
+  const g = (ws.groups || []).find((x) => String(x.id) === String(groupId));
+  if (!g) return;
+  if (!state.tpRollcallDraft) state.tpRollcallDraft = {};
+  if (!state.tpRollcallDraft[g.id]) state.tpRollcallDraft[g.id] = {};
+  (g.students || []).forEach((st) => {
+    state.tpRollcallDraft[g.id][st.student_id] = "present";
+  });
+  renderTeacherPortal();
+  showToast(t("toast_all_present", { code: g.code }));
+};
 
 function renderTeacherPortal() {
   const ws = state.teacherWorkspace;
@@ -3305,20 +3542,27 @@ function renderTeacherPortal() {
   const isLockedTeacher = state.authUser?.role === "teacher";
 
   const teacherSwitcherHtml = isLockedTeacher
-    ? ""
+    ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openChangeCredentialsModal()">⚙ ${esc(t("btn_change_creds"))}</button>`
     : `<div class="header-controls">
+        ${state.authUser ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openChangeCredentialsModal()">⚙ ${esc(t("btn_change_creds"))}</button>` : ""}
         <label style="font-size:12.5px;">${esc(t("tp_select_teacher"))}</label>
-        <select class="input" style="min-width:210px;" onchange="state.selectedTeacherId=Number(this.value);loadTeacherPortal();">
+        <select class="input" style="min-width:210px;" onchange="state.selectedTeacherId=Number(this.value);state.tpSelectedGroupId='';loadTeacherPortal();">
           ${state.teachers.map((x) => `<option value="${x.id}" ${x.id === tr.id ? "selected" : ""}>${esc(x.full_name)} — ${esc(x.specialty)}</option>`).join("")}
         </select>
       </div>`;
 
+  const visibleGroups = state.tpSelectedGroupId
+    ? groups.filter((g) => String(g.id) === String(state.tpSelectedGroupId))
+    : groups;
+
   const allStudents = [];
-  groups.forEach((g) => {
+  visibleGroups.forEach((g) => {
     (g.students || []).forEach((st) => {
       allStudents.push({ ...st, group_id: g.id, group_code: g.code, group_name: g.name });
     });
   });
+
+  const totalMembersCount = groups.reduce((acc, g) => acc + (g.students || []).length, 0);
 
   const groupsHtml =
     groups.length === 0
@@ -3327,7 +3571,7 @@ function renderTeacherPortal() {
           ${groups
             .map(
               (g) => `
-            <div class="mini-card">
+            <div class="mini-card" style="cursor:pointer;${String(state.tpSelectedGroupId) === String(g.id) ? "border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-ring);" : ""}" onclick="state.tpSelectedGroupId='${String(state.tpSelectedGroupId) === String(g.id) ? "" : g.id}';renderTeacherPortal();">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <strong>${ltr(g.code)} — ${esc(g.name)}</strong>
                 <span class="badge badge-blue">${esc(groupDurationBadge(g))}</span>
@@ -3347,6 +3591,7 @@ function renderTeacherPortal() {
             (st) => {
               const stName = state.lang === "ar" && st.full_name_ar ? st.full_name_ar : st.full_name;
               const minorPill = st.is_minor ? ` <span class="badge badge-amber">${esc(t("badge_minor"))}</span>` : "";
+              const curAtt = getTpRollStatus(st.group_id, st.student_id, st.today_status);
               return `
           <tr>
             <td>${tablePersonHtml(`<strong>${esc(stName)}</strong>${minorPill}`, `${ltr(st.matricule)} • ${esc(st.academic_level || "")}`, st.full_name, st.is_minor ? "amber" : "")}</td>
@@ -3358,15 +3603,29 @@ function renderTeacherPortal() {
             <td>${st.sessions_remaining}</td>
             <td>${outcomeBadge(st.academic_result)}${st.final_score ? ` <div><small>${esc(st.final_score)}</small></div>` : ""}</td>
             <td class="actions-cell"><div class="btn-row">
-              <button class="btn btn-primary btn-xs" onclick="markTeacherRollcall(${st.student_id}, ${st.group_id}, 'present')">${esc(t("att_present"))}</button>
-              <button class="btn btn-secondary btn-xs" onclick="markTeacherRollcall(${st.student_id}, ${st.group_id}, 'late')">${esc(t("att_late"))}</button>
-              <button class="btn btn-secondary btn-xs" onclick="markTeacherRollcall(${st.student_id}, ${st.group_id}, 'absent')">${esc(t("att_absent"))}</button>
-              <button class="btn btn-secondary btn-xs" onclick='openOutcomeModal(${st.student_id}, ${st.enrollment_id}, ${JSON.stringify(st.academic_result || "in_progress")}, ${JSON.stringify(st.final_score || "")}, ${JSON.stringify(st.evaluation_notes || "")})'>${esc(t("btn_evaluate"))}</button>
+              <button type="button" class="btn btn-xs ${curAtt === "present" ? "btn-primary" : "btn-secondary"}" onclick="setTpRollStatus(${st.group_id}, ${st.student_id}, 'present')">${esc(t("att_present"))}</button>
+              <button type="button" class="btn btn-xs ${curAtt === "late" ? "btn-amber" : "btn-secondary"}" onclick="setTpRollStatus(${st.group_id}, ${st.student_id}, 'late')">${esc(t("att_late"))}</button>
+              <button type="button" class="btn btn-xs ${curAtt === "absent" ? "btn-danger" : "btn-secondary"}" onclick="setTpRollStatus(${st.group_id}, ${st.student_id}, 'absent')">${esc(t("att_absent"))}</button>
+              <button type="button" class="btn btn-secondary btn-xs" onclick='openOutcomeModal(${st.student_id}, ${st.enrollment_id}, ${JSON.stringify(st.academic_result || "in_progress")}, ${JSON.stringify(st.final_score || "")}, ${JSON.stringify(st.evaluation_notes || "")})'>${esc(t("btn_evaluate"))}</button>
             </div></td>
           </tr>`;
             }
           )
           .join("");
+
+  const activeReportGroupId = state.tpSelectedGroupId || (groups[0] ? String(groups[0].id) : "");
+  const activeReportGroup = groups.find((g) => String(g.id) === String(activeReportGroupId)) || groups[0];
+  let draftPresent = 0;
+  let draftLate = 0;
+  let draftAbsent = 0;
+  if (activeReportGroup) {
+    (activeReportGroup.students || []).forEach((st) => {
+      const s = getTpRollStatus(activeReportGroup.id, st.student_id, st.today_status);
+      if (s === "present") draftPresent += 1;
+      else if (s === "late") draftLate += 1;
+      else if (s === "absent") draftAbsent += 1;
+    });
+  }
 
   const reportsRows =
     reports.length === 0
@@ -3390,7 +3649,12 @@ function renderTeacherPortal() {
         <div class="profile-avatar-lg">${esc(initials(tr.full_name))}</div>
         <div>
           <h2 style="margin:0;">${esc(t("tp_title"))} — ${esc(tr.full_name)}</h2>
-          <div class="profile-meta-line">${esc(t("tp_subtitle"))}</div>
+          <div class="profile-meta-line">
+            ${compBadge(tr)}
+            <span class="badge badge-blue">${esc(formatPayoutModel(tr))}</span>
+            ${tr.username ? `<span class="badge badge-slate" dir="ltr">@${esc(tr.username)}</span>` : ""}
+            <span>${esc(t("tp_subtitle"))}</span>
+          </div>
         </div>
       </div>
       ${teacherSwitcherHtml}
@@ -3398,7 +3662,7 @@ function renderTeacherPortal() {
 
     <div class="kpi-grid kpi-grid-compact">
       <div class="kpi-card"><div class="kpi-label">${esc(t("tp_my_groups"))}</div><div class="kpi-value">${groups.length}</div></div>
-      <div class="kpi-card is-good"><div class="kpi-label">${esc(t("tp_my_students"))}</div><div class="kpi-value">${allStudents.length}</div></div>
+      <div class="kpi-card is-good"><div class="kpi-label">${esc(t("tp_my_students"))}</div><div class="kpi-value">${totalMembersCount}</div></div>
       <div class="kpi-card"><div class="kpi-label">${esc(t("tp_report_history"))}</div><div class="kpi-value">${reports.length}</div></div>
     </div>
 
@@ -3409,7 +3673,17 @@ function renderTeacherPortal() {
 
     <div class="panel">
       <div class="panel-header wrap-header">
-        <h3>${esc(t("tp_my_students"))}</h3>
+        <div>
+          <h3>${esc(t("tp_my_students"))}</h3>
+          <p class="panel-subtitle">${esc(t("tp_scoped_members_sub"))}</p>
+        </div>
+        <div class="header-controls">
+          <select class="input" onchange="state.tpSelectedGroupId=this.value;renderTeacherPortal();">
+            <option value="">${esc(t("tp_all_my_classes"))}</option>
+            ${groups.map((g) => `<option value="${g.id}" ${String(state.tpSelectedGroupId) === String(g.id) ? "selected" : ""}>${esc(g.code)} — ${esc(g.name)}</option>`).join("")}
+          </select>
+          ${activeReportGroup ? `<button type="button" class="btn btn-secondary btn-sm" onclick="markAllTpGroupPresent(${activeReportGroup.id})">✓ ${esc(t("btn_mark_all_present"))}</button>` : ""}
+        </div>
       </div>
       <div class="table-wrap">
         <table class="data-table">
@@ -3420,12 +3694,17 @@ function renderTeacherPortal() {
     </div>
 
     <div class="panel">
-      <div class="panel-header"><h3>${esc(t("tp_send_report"))}</h3></div>
+      <div class="panel-header wrap-header">
+        <div>
+          <h3>${esc(t("tp_send_report"))}</h3>
+          ${activeReportGroup ? `<p class="panel-subtitle">${esc(activeReportGroup.code)}: <span class="badge badge-green">${draftPresent} ${esc(t("att_present"))}</span> <span class="badge badge-amber">${draftLate} ${esc(t("att_late"))}</span> <span class="badge badge-red">${draftAbsent} ${esc(t("att_absent"))}</span></p>` : ""}
+        </div>
+      </div>
       <form id="teacherClassReportForm" class="form-grid" onsubmit="submitTeacherClassReport(event)">
         <div class="form-field">
           <label>${esc(t("col_group"))} *</label>
-          <select name="group_id" class="input" required>
-            ${groups.map((g) => `<option value="${g.id}">${esc(g.code)} — ${esc(g.name)}</option>`).join("")}
+          <select name="group_id" class="input" onchange="state.tpSelectedGroupId=this.value;renderTeacherPortal();" required>
+            ${groups.map((g) => `<option value="${g.id}" ${String(activeReportGroupId) === String(g.id) ? "selected" : ""}>${esc(g.code)} — ${esc(g.name)}</option>`).join("")}
           </select>
         </div>
         <div class="form-field">
@@ -3445,7 +3724,7 @@ function renderTeacherPortal() {
           <input name="observations" class="input" placeholder="${esc(t("tp_obs_ph"))}" />
         </div>
         <div class="form-actions full-span">
-          <button type="submit" class="btn btn-primary">${esc(t("btn_submit_report"))}</button>
+          <button type="submit" class="btn btn-primary">${esc(t("btn_submit_att_and_report"))}</button>
         </div>
       </form>
     </div>
@@ -3478,8 +3757,17 @@ window.submitTeacherClassReport = async function (e) {
   e.preventDefault();
   const fd = Object.fromEntries(new FormData(e.target));
   fd.group_id = Number(fd.group_id);
+  const ws = state.teacherWorkspace;
+  const g = (ws?.groups || []).find((x) => x.id === fd.group_id);
+  const entries = (g?.students || []).map((st) => ({
+    student_id: st.student_id,
+    status: getTpRollStatus(g.id, st.student_id, st.today_status),
+  }));
   try {
-    await api("/api/teacher-portal/reports", { method: "POST", body: JSON.stringify(fd) });
+    await api("/api/teacher-portal/submit-session", {
+      method: "POST",
+      body: JSON.stringify({ ...fd, entries }),
+    });
     showToast(t("toast_report_sent"));
     await loadTeacherPortal();
   } catch (err) {
@@ -3976,12 +4264,19 @@ window.openPaymentModal = function (studentId, enrollmentId, suggestedAmount = 3
   };
 };
 
-window.openTeacherPayoutModal = function (teacherId, name, suggested) {
+window.openTeacherPayoutModal = function (teacherId, name, suggested, defaultCat = "contract") {
+  const isSal = defaultCat === "salary";
   openModal(
     t("modal_payout", { name }),
     `<form id="payoutForm" class="form-grid">
       <input type="hidden" name="teacher_id" value="${teacherId}" />
-      <div class="form-field full-span"><label>${esc(t("lbl_period"))}</label><input name="period_label" class="input" value="${esc(t("val_default_payout_period"))}" required /></div>
+      <div class="form-field"><label>${esc(t("lbl_payout_category"))}</label>
+        <select name="payout_category" class="input">
+          <option value="contract" ${!isSal ? "selected" : ""}>${esc(t("opt_comp_contract"))}</option>
+          <option value="salary" ${isSal ? "selected" : ""}>${esc(t("opt_comp_salary"))}</option>
+        </select>
+      </div>
+      <div class="form-field"><label>${esc(t("lbl_period"))}</label><input name="period_label" class="input" value="${esc(t("val_default_payout_period"))}" required /></div>
       <div class="form-field"><label>${esc(t("lbl_amount_paid"))}</label><input type="number" name="paid_amount_dzd" class="input" value="${suggested}" min="1" required /></div>
       <div class="form-field"><label>${esc(t("col_method"))}</label>
         <select name="method" class="input">
@@ -4057,38 +4352,300 @@ function openTeacherModal() {
     t("modal_new_teacher"),
     `<form id="newTeacherForm" class="form-grid">
       <div class="form-field"><label>${esc(t("lbl_fullname"))}</label><input name="full_name" class="input" required /></div>
+      <div class="form-field"><label>${esc(t("lbl_fullname_ar"))}</label><input name="full_name_ar" class="input" dir="rtl" /></div>
       <div class="form-field"><label>${esc(t("col_telephone"))}</label><input name="phone" class="input" required /></div>
-      <div class="form-field full-span"><label>${esc(t("col_specialty"))}</label><input name="specialty" class="input" placeholder="Anglais / Maths BAC" required /></div>
-      <div class="form-field"><label>${esc(t("lbl_payout_model"))}</label>
-        <select name="payout_model" class="input">
-          <option value="percentage">${esc(t("opt_model_pct"))}</option>
-          <option value="per_session">${esc(t("opt_model_session"))}</option>
-          <option value="hourly">${esc(t("opt_model_hour"))}</option>
-          <option value="fixed_monthly">${esc(t("opt_model_fixed"))}</option>
-        </select>
+      <div class="form-field"><label>${esc(t("col_specialty"))}</label><input name="specialty" class="input" placeholder="Anglais / Maths BAC" required /></div>
+
+      <div class="form-field full-span" style="padding:12px;background:var(--surface-subtle);border:1px solid var(--border);border-radius:12px;">
+        <label style="display:block;margin-bottom:8px;font-weight:700;">${esc(t("lbl_comp_mode"))}</label>
+        <div class="form-grid" style="gap:10px;">
+          <div class="form-field"><label>${esc(t("lbl_agreement_type"))}</label>
+            <select name="compensation_type" id="ntCompType" class="input">
+              <option value="contract">${esc(t("opt_comp_contract"))}</option>
+              <option value="salary">${esc(t("opt_comp_salary"))}</option>
+            </select>
+          </div>
+          <div class="form-field"><label>${esc(t("lbl_contract_subtype"))}</label>
+            <select name="contract_type" id="ntContractType" class="input">
+              <option value="Partage %">${esc(t("ct_share"))}</option>
+              <option value="Vacataire / Séance">${esc(t("ct_vacataire"))}</option>
+              <option value="CDD">${esc(t("ct_cdd"))}</option>
+              <option value="CDI / Salarié">${esc(t("ct_cdi"))}</option>
+            </select>
+          </div>
+          <div class="form-field" id="ntPayoutModelWrap"><label>${esc(t("lbl_payout_model"))}</label>
+            <select name="payout_model" id="ntPayoutModel" class="input">
+              <option value="percentage">${esc(t("opt_model_pct"))}</option>
+              <option value="per_session">${esc(t("opt_model_session"))}</option>
+              <option value="hourly">${esc(t("opt_model_hour"))}</option>
+              <option value="fixed_monthly">${esc(t("opt_model_fixed"))}</option>
+            </select>
+          </div>
+          <div class="form-field"><label id="ntRateLabel">${esc(t("lbl_rate"))}</label><input name="payout_rate" id="ntPayoutRate" type="number" step="0.5" class="input" value="50" required /></div>
+          <div class="form-field"><label>${esc(t("lbl_contract_start"))}</label><input name="contract_start" type="date" class="input" value="${new Date().toISOString().slice(0, 10)}" /></div>
+          <div class="form-field"><label>${esc(t("lbl_contract_end"))}</label><input name="contract_end" type="date" class="input" /></div>
+          <div class="form-field full-span"><label>${esc(t("lbl_contract_terms"))}</label><input name="contract_terms" class="input" placeholder="${esc(t("ph_contract_terms"))}" /></div>
+        </div>
       </div>
-      <div class="form-field"><label>${esc(t("lbl_rate"))}</label><input name="payout_rate" type="number" step="0.5" class="input" value="50" required /></div>
-      <div class="form-field"><label>${esc(t("lbl_teacher_login"))}</label><input name="username" class="input" placeholder="prof.ahmed" /></div>
-      <div class="form-field"><label>${esc(t("lbl_teacher_pass"))}</label><input name="password" type="password" class="input" placeholder="prof123" /></div>
+
+      <div class="form-field full-span" style="padding:10px 12px;background:var(--primary-soft);border-radius:10px;">
+        <div style="font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:6px;">${esc(t("lbl_auto_account_hint"))}</div>
+        <div class="form-grid" style="gap:10px;">
+          <div class="form-field"><label>${esc(t("lbl_teacher_login"))}</label><input name="username" class="input" placeholder="${esc(t("ph_auto_gen"))}" /></div>
+          <div class="form-field"><label>${esc(t("lbl_teacher_pass"))}</label><input name="password" type="text" class="input" placeholder="${esc(t("ph_auto_gen"))}" /></div>
+        </div>
+      </div>
+
       <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_add_teacher"))}</button></div>
     </form>`
   );
-  document.getElementById("newTeacherForm").onsubmit = async (e) => {
+  const f = document.getElementById("newTeacherForm");
+  const compSel = document.getElementById("ntCompType");
+  const ctSel = document.getElementById("ntContractType");
+  const pmSel = document.getElementById("ntPayoutModel");
+  const rateInp = document.getElementById("ntPayoutRate");
+  const rateLbl = document.getElementById("ntRateLabel");
+
+  function syncContractMode() {
+    const isSal = compSel.value === "salary";
+    if (isSal) {
+      pmSel.value = "fixed_monthly";
+      ctSel.value = "CDI / Salarié";
+      rateLbl.textContent = t("lbl_monthly_salary");
+      if (Number(rateInp.value) <= 100) rateInp.value = 45000;
+    } else {
+      if (pmSel.value === "fixed_monthly") pmSel.value = "percentage";
+      rateLbl.textContent = t("lbl_rate");
+      if (pmSel.value === "percentage" && Number(rateInp.value) > 100) rateInp.value = 50;
+    }
+  }
+  compSel.addEventListener("change", syncContractMode);
+  pmSel.addEventListener("change", () => {
+    if (pmSel.value === "fixed_monthly") {
+      compSel.value = "salary";
+      syncContractMode();
+    } else if (compSel.value === "salary") {
+      compSel.value = "contract";
+      rateLbl.textContent = t("lbl_rate");
+    }
+  });
+
+  f.onsubmit = async (e) => {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(e.target));
     fd.payout_rate = Number(fd.payout_rate);
-    if (!fd.username) delete fd.username;
-    if (!fd.password) delete fd.password;
+    if (!fd.username || !fd.username.trim()) delete fd.username;
+    if (!fd.password || !fd.password.trim()) delete fd.password;
+    if (!fd.contract_start) delete fd.contract_start;
+    if (!fd.contract_end) delete fd.contract_end;
     try {
-      await api("/api/teachers", { method: "POST", body: JSON.stringify(fd) });
+      const created = await api("/api/teachers", { method: "POST", body: JSON.stringify(fd) });
       closeModal();
       showToast(t("toast_teacher_added"));
       await refreshCurrentView();
+      if (created.created_account) {
+        showTeacherCredentialsModal(created.full_name, created.created_account.username, created.created_account.password, true);
+      }
     } catch (err) {
       showToast(err.message, true);
     }
   };
 }
+
+window.copyCredText = function (text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(t("toast_copied"))).catch(() => {});
+  } else {
+    showToast(text);
+  }
+};
+
+window.showTeacherCredentialsModal = function (name, username, password, isNew = false) {
+  openModal(
+    t("modal_teacher_creds", { name }),
+    `<div style="display:flex;flex-direction:column;gap:12px;">
+      <p style="margin:0;color:var(--text-secondary);font-size:13.5px;">${esc(t(isNew ? "creds_created_desc" : "creds_reset_desc"))}</p>
+      <div class="mini-card" style="background:var(--surface-subtle);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+          <div>
+            <small style="color:var(--text-muted);">${esc(t("col_username"))}</small>
+            <div style="font-size:16px;font-weight:700;font-family:monospace;" dir="ltr">${esc(username)}</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="copyCredText('${esc(username)}')">${esc(t("btn_copy"))}</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border);">
+          <div>
+            <small style="color:var(--text-muted);">${esc(t("lbl_password"))}</small>
+            <div style="font-size:16px;font-weight:700;font-family:monospace;color:var(--primary);" dir="ltr">${esc(password)}</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="copyCredText('${esc(password)}')">${esc(t("btn_copy"))}</button>
+        </div>
+      </div>
+      <small style="color:var(--text-muted);">${esc(t("creds_change_later_note"))}</small>
+      <div class="form-actions"><button type="button" class="btn btn-primary" onclick="closeModal()">OK</button></div>
+    </div>`
+  );
+};
+
+window.resetTeacherCredentials = async function (teacherId, fullName) {
+  try {
+    const res = await api(`/api/teachers/${teacherId}/reset-credentials`, { method: "POST" });
+    showTeacherCredentialsModal(fullName, res.username, res.password, false);
+    if (state.view === "teacher-profile") await openTeacherProfile(teacherId);
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
+
+window.openChangeCredentialsModal = function () {
+  if (!state.authUser) {
+    openLoginModal();
+    return;
+  }
+  openModal(
+    t("btn_change_creds"),
+    `<form id="changeCredsForm" class="form-grid">
+      <div class="form-field full-span">
+        <label>${esc(t("lbl_current_pass"))}</label>
+        <input name="current_password" type="password" class="input" required />
+      </div>
+      <div class="form-field">
+        <label>${esc(t("lbl_new_username"))}</label>
+        <input name="new_username" class="input" value="${esc(state.authUser.username || "")}" minlength="3" />
+      </div>
+      <div class="form-field">
+        <label>${esc(t("lbl_new_pass"))}</label>
+        <input name="new_password" type="password" class="input" minlength="4" placeholder="••••••••" />
+      </div>
+      <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_save_creds"))}</button></div>
+    </form>`
+  );
+  document.getElementById("changeCredsForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    if (!fd.new_username || !fd.new_username.trim()) delete fd.new_username;
+    if (!fd.new_password || !fd.new_password.trim()) delete fd.new_password;
+    try {
+      const res = await api("/api/auth/change-credentials", { method: "POST", body: JSON.stringify(fd) });
+      state.authToken = res.token;
+      state.authUser = res.user;
+      localStorage.setItem("madrassati_token", res.token);
+      closeModal();
+      applyRoleUI();
+      showToast(t("toast_creds_updated"));
+      await refreshCurrentView();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  };
+};
+
+window.openEditTeacherContractModal = async function (teacherId) {
+  let tr = state.activeTeacherProfile && state.activeTeacherProfile.id === teacherId ? state.activeTeacherProfile : null;
+  if (!tr) tr = await api(`/api/teachers/${teacherId}`);
+  openModal(
+    t("modal_edit_contract", { name: tr.full_name }),
+    `<form id="editContractForm" class="form-grid">
+      <div class="form-field"><label>${esc(t("lbl_agreement_type"))}</label>
+        <select name="compensation_type" id="ecCompType" class="input">
+          <option value="contract" ${tr.compensation_type !== "salary" ? "selected" : ""}>${esc(t("opt_comp_contract"))}</option>
+          <option value="salary" ${tr.compensation_type === "salary" ? "selected" : ""}>${esc(t("opt_comp_salary"))}</option>
+        </select>
+      </div>
+      <div class="form-field"><label>${esc(t("lbl_contract_subtype"))}</label><input name="contract_type" id="ecContractType" class="input" value="${esc(tr.contract_type || "")}" /></div>
+      <div class="form-field"><label>${esc(t("lbl_payout_model"))}</label>
+        <select name="payout_model" id="ecPayoutModel" class="input">
+          <option value="percentage" ${tr.payout_model === "percentage" ? "selected" : ""}>${esc(t("opt_model_pct"))}</option>
+          <option value="per_session" ${tr.payout_model === "per_session" ? "selected" : ""}>${esc(t("opt_model_session"))}</option>
+          <option value="hourly" ${tr.payout_model === "hourly" ? "selected" : ""}>${esc(t("opt_model_hour"))}</option>
+          <option value="fixed_monthly" ${tr.payout_model === "fixed_monthly" ? "selected" : ""}>${esc(t("opt_model_fixed"))}</option>
+        </select>
+      </div>
+      <div class="form-field"><label>${esc(t("lbl_rate"))}</label><input name="payout_rate" id="ecRate" type="number" step="0.5" class="input" value="${tr.payout_rate || 0}" required /></div>
+      <div class="form-field"><label>${esc(t("lbl_contract_ref"))}</label><input name="contract_ref" class="input" value="${esc(tr.contract_ref || "")}" /></div>
+      <div class="form-field"><label>${esc(t("lbl_contract_start"))}</label><input name="contract_start" type="date" class="input" value="${esc(tr.contract_start || "")}" /></div>
+      <div class="form-field"><label>${esc(t("lbl_contract_end"))}</label><input name="contract_end" type="date" class="input" value="${esc(tr.contract_end || "")}" /></div>
+      <div class="form-field full-span"><label>${esc(t("lbl_contract_terms"))}</label><textarea name="contract_terms" class="input" rows="2">${esc(tr.contract_terms || "")}</textarea></div>
+      <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_save_contract"))}</button></div>
+    </form>`
+  );
+  const ecComp = document.getElementById("ecCompType");
+  const ecPm = document.getElementById("ecPayoutModel");
+  const ecCt = document.getElementById("ecContractType");
+  ecComp.addEventListener("change", () => {
+    if (ecComp.value === "salary") {
+      ecPm.value = "fixed_monthly";
+      if (!ecCt.value || ecCt.value.includes("Partage") || ecCt.value.includes("Vacataire")) ecCt.value = "CDI / Salarié";
+    } else if (ecPm.value === "fixed_monthly") {
+      ecPm.value = "percentage";
+    }
+  });
+  document.getElementById("editContractForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    fd.payout_rate = Number(fd.payout_rate);
+    if (!fd.contract_start) delete fd.contract_start;
+    if (!fd.contract_end) delete fd.contract_end;
+    try {
+      await api(`/api/teachers/${teacherId}/contract`, { method: "PATCH", body: JSON.stringify(fd) });
+      closeModal();
+      showToast(t("toast_contract_saved"));
+      await openTeacherProfile(teacherId);
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  };
+};
+
+window.printTeacherContractOrPayslip = async function (teacherId) {
+  let tr = state.activeTeacherProfile && state.activeTeacherProfile.id === teacherId ? state.activeTeacherProfile : null;
+  if (!tr) tr = await api(`/api/teachers/${teacherId}`);
+  const st = state.settings || {};
+  const isSal = tr.compensation_type === "salary";
+  const todayStr = new Date().toLocaleDateString("fr-FR");
+  openModal(
+    isSal ? t("doc_salary_title") : t("doc_contract_title"),
+    `<div class="official-paper" id="teacherContractPrintBox" dir="ltr" style="text-align:left;">
+      <div class="official-paper-head">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="${esc(getActiveLogoSrc())}" class="doc-logo-sm" alt="Logo" />
+          <div>
+            <strong style="font-size:15px;">${esc(st.name_fr || "Institut El-Amel")}</strong><br>
+            <small>${esc(st.address || "")} — ${esc(st.wilaya || "")}</small><br>
+            <small>RC : ${esc(st.rc_number || "")} | Agrément : ${esc(st.agrement_number || "")}</small>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:700;color:#087F70;">${esc(tr.contract_ref || `CTR-${tr.id}`)}</div>
+          <small>Date : ${esc(todayStr)}</small>
+        </div>
+      </div>
+      <div class="official-paper-title">${isSal ? "FICHE DE POSTE &amp; SALAIRE MENSUEL" : "CONTRAT DE PRESTATION PÉDAGOGIQUE"}</div>
+      <div class="official-paper-grid">
+        <div><small>Enseignant(e) :</small><strong>${esc(tr.full_name)} ${tr.full_name_ar ? `(${esc(tr.full_name_ar)})` : ""}</strong></div>
+        <div><small>Spécialité :</small><strong>${esc(tr.specialty)}</strong></div>
+        <div><small>Téléphone :</small><strong>${esc(tr.phone)}</strong></div>
+        <div><small>Régime :</small><strong>${isSal ? "Salaire Mensuel Fixe" : "Contrat / Accord"} (${esc(tr.contract_type || "-")})</strong></div>
+        <div><small>Rémunération convenue :</small><strong>${esc(formatPayoutModel(tr))}</strong></div>
+        <div><small>Période / Validité :</small><strong>${esc(tr.contract_start || "-")} ${tr.contract_end ? `→ ${esc(tr.contract_end)}` : "(Reconduit)"}</strong></div>
+      </div>
+      <div class="official-amount-box">
+        <div>
+          <small>Récapitulatif financier cumulé :</small>
+          <div><strong>Acquis : ${esc(Number(tr.earned_dzd || 0).toLocaleString("fr-FR"))} DA</strong> • Versé : ${esc(Number(tr.already_paid_dzd || 0).toLocaleString("fr-FR"))} DA • <strong>Solde dû : ${esc(Number(tr.balance_due_dzd || 0).toLocaleString("fr-FR"))} DA</strong></div>
+        </div>
+      </div>
+      ${tr.contract_terms ? `<p style="font-size:13px;color:#334155;"><strong>Clauses &amp; Conditions :</strong> ${esc(tr.contract_terms)}</p>` : ""}
+      <div style="display:flex;justify-content:space-between;margin-top:26px;padding-top:12px;border-top:1px solid #cbd5e1;font-size:12px;">
+        <div><strong>Signature de l'Enseignant(e)</strong><br><small>Lu et approuvé</small></div>
+        <div style="text-align:right;"><strong>Direction de l'Établissement</strong><br><small>${esc(st.commune || "Alger")}, le ${esc(todayStr)}</small></div>
+      </div>
+    </div>
+    <div class="form-actions" style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" onclick="printHtmlElement('teacherContractPrintBox')">${esc(t("btn_print_attestation"))}</button>
+    </div>`
+  );
+};
 
 // ---------- Global Search & Topbar Popovers ----------
 
@@ -4134,7 +4691,11 @@ async function runGlobalSearch(query) {
 
 function renderUserPopover() {
   const loginAction = state.authUser
-    ? `<button type="button" class="popover-item" style="color:var(--danger);" onclick="document.getElementById('userPopover').classList.add('hidden');logoutAccount();">
+    ? `<button type="button" class="popover-item" onclick="document.getElementById('userPopover').classList.add('hidden');openChangeCredentialsModal();">
+        <span><strong>${esc(t("btn_change_creds"))}</strong><br><small style="color:var(--text-muted)">@${esc(state.authUser.username)}</small></span>
+        <span class="badge badge-green">⚙</span>
+      </button>
+      <button type="button" class="popover-item" style="color:var(--danger);" onclick="document.getElementById('userPopover').classList.add('hidden');logoutAccount();">
         <span><strong>${esc(t("btn_logout"))}</strong> (${esc(state.authUser.username)})</span>
         <span class="badge badge-red">×</span>
       </button>`

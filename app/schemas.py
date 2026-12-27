@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Optional
+from typing import List, Optional
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -46,10 +46,27 @@ class TeacherCreate(BaseModel):
     full_name_ar: str = ""
     phone: str = Field(min_length=8, max_length=30)
     specialty: str = Field(min_length=2, max_length=120)
+    compensation_type: str = Field(default="contract", pattern="^(contract|salary)$")
+    contract_type: str = "Vacataire / Contrat"
+    contract_ref: str = ""
+    contract_start: Optional[date] = None
+    contract_end: Optional[date] = None
+    contract_terms: str = ""
     payout_model: str = Field(default="percentage", pattern="^(percentage|per_session|hourly|fixed_monthly)$")
     payout_rate: float = Field(ge=0)
-    username: Optional[str] = Field(default=None, min_length=3, max_length=80)
-    password: Optional[str] = Field(default=None, min_length=4, max_length=120)
+    username: Optional[str] = Field(default=None, max_length=80)
+    password: Optional[str] = Field(default=None, max_length=120)
+
+
+class TeacherContractUpdate(BaseModel):
+    compensation_type: str = Field(pattern="^(contract|salary)$")
+    contract_type: str = ""
+    contract_ref: str = ""
+    contract_start: Optional[date] = None
+    contract_end: Optional[date] = None
+    contract_terms: str = ""
+    payout_model: Optional[str] = Field(default=None, pattern="^(percentage|per_session|hourly|fixed_monthly)$")
+    payout_rate: float = Field(ge=0)
 
 
 class GroupCreate(BaseModel):
@@ -166,6 +183,20 @@ class SessionReportCreate(BaseModel):
     observations: str = ""
 
 
+class TeacherAttendanceEntry(BaseModel):
+    student_id: int
+    status: str = Field(default="present", pattern="^(present|absent|late|excused)$")
+
+
+class TeacherBatchAttendanceSubmit(BaseModel):
+    group_id: int
+    report_date: Optional[date] = None
+    topic: str = Field(min_length=2, max_length=200)
+    homework: str = ""
+    observations: str = ""
+    entries: List[TeacherAttendanceEntry] = Field(default_factory=list)
+
+
 class SessionReportReview(BaseModel):
     status: str = Field(pattern="^(submitted|reviewed)$")
     admin_note: str = ""
@@ -174,6 +205,12 @@ class SessionReportReview(BaseModel):
 class LoginRequest(BaseModel):
     username: str = Field(min_length=2, max_length=80)
     password: str = Field(min_length=3, max_length=120)
+
+
+class ChangeCredentialsRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=120)
+    new_username: Optional[str] = Field(default=None, min_length=3, max_length=80)
+    new_password: Optional[str] = Field(default=None, min_length=4, max_length=120)
 
 
 class UserAccountCreate(BaseModel):
@@ -188,6 +225,7 @@ class TeacherPayoutCreate(BaseModel):
     teacher_id: int
     period_label: str
     paid_amount_dzd: int = Field(gt=0)
+    payout_category: Optional[str] = Field(default=None, pattern="^(contract|salary)$")
     method: str = Field(default="cash", pattern="^(cash|baridimob|cib|ccp)$")
     notes: str = ""
 

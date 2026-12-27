@@ -48,6 +48,17 @@ def ensure_sqlite_columns():
         "school_settings": [
             ("logo_data", "TEXT NOT NULL DEFAULT ''"),
         ],
+        "teachers": [
+            ("compensation_type", "VARCHAR(20) NOT NULL DEFAULT 'contract'"),
+            ("contract_type", "VARCHAR(50) NOT NULL DEFAULT 'Vacataire / Contrat'"),
+            ("contract_ref", "VARCHAR(60) NOT NULL DEFAULT ''"),
+            ("contract_start", "DATE"),
+            ("contract_end", "DATE"),
+            ("contract_terms", "TEXT NOT NULL DEFAULT ''"),
+        ],
+        "teacher_payouts": [
+            ("payout_category", "VARCHAR(20) NOT NULL DEFAULT 'contract'"),
+        ],
     }
     with engine.begin() as conn:
         for table, cols in migrations.items():

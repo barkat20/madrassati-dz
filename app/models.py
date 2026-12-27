@@ -67,6 +67,12 @@ class Teacher(Base):
     full_name_ar = Column(String(140), nullable=False, default="")
     phone = Column(String(30), nullable=False)
     specialty = Column(String(120), nullable=False)
+    compensation_type = Column(String(20), nullable=False, default="contract")  # 'contract', 'salary'
+    contract_type = Column(String(50), nullable=False, default="Vacataire / Contrat")
+    contract_ref = Column(String(60), nullable=False, default="")
+    contract_start = Column(Date, nullable=True)
+    contract_end = Column(Date, nullable=True)
+    contract_terms = Column(Text, nullable=False, default="")
     payout_model = Column(String(30), nullable=False, default="percentage")  # 'percentage', 'per_session', 'hourly', 'fixed_monthly'
     payout_rate = Column(Float, nullable=False, default=50.0)  # % (e.g. 50.0) or amount in DZD
     active = Column(Boolean, nullable=False, default=True)
@@ -267,6 +273,7 @@ class TeacherPayout(Base):
     sessions_count = Column(Integer, nullable=False, default=0)
     calculated_amount_dzd = Column(Integer, nullable=False, default=0)
     paid_amount_dzd = Column(Integer, nullable=False)
+    payout_category = Column(String(20), nullable=False, default="contract")  # 'contract', 'salary'
     method = Column(String(30), nullable=False, default="cash")
     notes = Column(String(200), nullable=False, default="")
     paid_at = Column(DateTime, default=datetime.utcnow)

@@ -1,6 +1,9 @@
 import base64
 import io
 import os
+import re
+import secrets
+import unicodedata
 import uuid
 from contextlib import asynccontextmanager
 from datetime import date, datetime
@@ -42,6 +45,7 @@ from .models import (
 )
 from .schemas import (
     AttendanceMarkRequest,
+    ChangeCredentialsRequest,
     CheckInRequest,
     EnrollmentCreate,
     EnrollmentOutcomeUpdate,
@@ -58,6 +62,8 @@ from .schemas import (
     SessionReportReview,
     StudentCreate,
     StudentUpdate,
+    TeacherBatchAttendanceSubmit,
+    TeacherContractUpdate,
     TeacherCreate,
     TeacherPayoutCreate,
     UserAccountCreate,
@@ -182,12 +188,21 @@ def compute_teacher_summary(db: Session, teacher: Teacher) -> dict:
         or 0
     )
     balance_due_dzd = max(0, int(earned_dzd) - int(already_paid_dzd))
+    account = db.query(UserAccount).filter(UserAccount.teacher_id == teacher.id).first()
+    comp_type = teacher.compensation_type or ("salary" if teacher.payout_model == "fixed_monthly" else "contract")
     return {
         "id": teacher.id,
         "full_name": teacher.full_name,
         "full_name_ar": teacher.full_name_ar,
         "phone": teacher.phone,
         "specialty": teacher.specialty,
+        "compensation_type": comp_type,
+        "contract_type": teacher.contract_type or ("CDI / Salarié" if comp_type == "salary" else "Vacataire / Contrat"),
+        "contract_ref": teacher.contract_ref or "",
+        "contract_start": str(teacher.contract_start) if teacher.contract_start else "",
+        "contract_end": str(teacher.contract_end) if teacher.contract_end else "",
+        "contract_terms": teacher.contract_terms or "",
+        "username": account.username if account else None,
         "payout_model": teacher.payout_model,
         "payout_rate": teacher.payout_rate,
         "active": teacher.active,
@@ -538,6 +553,28 @@ def create_program(payload: ProgramCreate, db: Session = Depends(get_db)):
 
 # ---------- Teachers & Payouts ----------
 
+def _generate_unique_teacher_username(db: Session, full_name: str) -> str:
+    cleaned = unicodedata.normalize("NFKD", full_name or "").encode("ascii", "ignore").decode("ascii").lower()
+    cleaned = re.sub(r"[^a-z0-9\s]+", " ", cleaned)
+    stop = {"pr", "dr", "m", "mr", "mme", "mlle", "prof", "ms", "mrs", "ustadh"}
+    tokens = [tok for tok in cleaned.split() if tok and tok not in stop]
+    base = ".".join(tokens[:2]) if tokens else "prof"
+    if len(base) < 3:
+        base = f"prof.{base}" if base else "prof"
+    base = base[:40]
+    candidate = base
+    suffix = 2
+    while db.query(UserAccount).filter(UserAccount.username == candidate).first():
+        candidate = f"{base}{suffix}"
+        suffix += 1
+    return candidate
+
+
+def _generate_temp_password() -> str:
+    alphabet = "23456789abcdefghjkmnpqrstuvwxyz"
+    return "Dz" + "".join(secrets.choice(alphabet) for _ in range(6))
+
+
 @app.get("/api/teachers")
 def list_teachers(db: Session = Depends(get_db)):
     teachers = db.query(Teacher).order_by(Teacher.full_name).all()
@@ -547,25 +584,109 @@ def list_teachers(db: Session = Depends(get_db)):
 @app.post("/api/teachers")
 def create_teacher(payload: TeacherCreate, db: Session = Depends(get_db)):
     data = payload.model_dump(exclude={"username", "password"})
+    if data.get("compensation_type") == "salary":
+        data["payout_model"] = "fixed_monthly"
+        if not data.get("contract_type"):
+            data["contract_type"] = "CDI / Salarié"
     t = Teacher(**data)
     db.add(t)
     db.flush()
 
-    if payload.username and payload.password:
-        if db.query(UserAccount).filter(UserAccount.username == payload.username).first():
+    if not (t.contract_ref or "").strip():
+        prefix = "SAL" if t.compensation_type == "salary" else "CTR"
+        t.contract_ref = f"{prefix}-{date.today().year}-{t.id:03d}"
+
+    raw_username = (payload.username or "").strip().lower()
+    if raw_username:
+        if len(raw_username) < 3:
+            raise HTTPException(status_code=422, detail="Le nom d'utilisateur doit contenir au moins 3 caractères")
+        if db.query(UserAccount).filter(UserAccount.username == raw_username).first():
             raise HTTPException(status_code=400, detail="Ce nom d'utilisateur existe déjà")
-        db.add(
-            UserAccount(
-                username=payload.username,
-                password_hash=hash_password(payload.password),
-                role="teacher",
-                display_name=t.full_name,
-                teacher_id=t.id,
-            )
+        final_username = raw_username
+    else:
+        final_username = _generate_unique_teacher_username(db, t.full_name)
+
+    raw_password = (payload.password or "").strip()
+    if raw_password:
+        if len(raw_password) < 4:
+            raise HTTPException(status_code=422, detail="Le mot de passe doit contenir au moins 4 caractères")
+        final_password = raw_password
+    else:
+        final_password = _generate_temp_password()
+
+    db.add(
+        UserAccount(
+            username=final_username,
+            password_hash=hash_password(final_password),
+            role="teacher",
+            display_name=t.full_name,
+            teacher_id=t.id,
         )
+    )
     db.commit()
     db.refresh(t)
-    return compute_teacher_summary(db, t)
+    summary = compute_teacher_summary(db, t)
+    summary["created_account"] = {
+        "username": final_username,
+        "password": final_password,
+    }
+    return summary
+
+
+@app.patch("/api/teachers/{teacher_id}/contract")
+def update_teacher_contract(
+    teacher_id: int,
+    payload: TeacherContractUpdate,
+    db: Session = Depends(get_db),
+):
+    teacher = db.query(Teacher).filter(Teacher.id == teacher_id).first()
+    if not teacher:
+        raise HTTPException(status_code=404, detail="Enseignant introuvable")
+    teacher.compensation_type = payload.compensation_type
+    if payload.compensation_type == "salary":
+        teacher.payout_model = "fixed_monthly"
+        teacher.contract_type = payload.contract_type.strip() or "CDI / Salarié"
+    else:
+        teacher.payout_model = payload.payout_model or (
+            teacher.payout_model if teacher.payout_model != "fixed_monthly" else "percentage"
+        )
+        teacher.contract_type = payload.contract_type.strip() or "Vacataire / Contrat"
+    teacher.payout_rate = payload.payout_rate
+    if payload.contract_ref.strip():
+        teacher.contract_ref = payload.contract_ref.strip()
+    elif not (teacher.contract_ref or "").strip():
+        prefix = "SAL" if teacher.compensation_type == "salary" else "CTR"
+        teacher.contract_ref = f"{prefix}-{date.today().year}-{teacher.id:03d}"
+    teacher.contract_start = payload.contract_start
+    teacher.contract_end = payload.contract_end
+    teacher.contract_terms = payload.contract_terms.strip()
+    db.commit()
+    db.refresh(teacher)
+    return compute_teacher_summary(db, teacher)
+
+
+@app.post("/api/teachers/{teacher_id}/reset-credentials")
+def reset_teacher_credentials(teacher_id: int, db: Session = Depends(get_db)):
+    teacher = db.query(Teacher).filter(Teacher.id == teacher_id).first()
+    if not teacher:
+        raise HTTPException(status_code=404, detail="Enseignant introuvable")
+    acc = db.query(UserAccount).filter(UserAccount.teacher_id == teacher.id).first()
+    new_password = _generate_temp_password()
+    if not acc:
+        uname = _generate_unique_teacher_username(db, teacher.full_name)
+        acc = UserAccount(
+            username=uname,
+            password_hash=hash_password(new_password),
+            role="teacher",
+            display_name=teacher.full_name,
+            teacher_id=teacher.id,
+        )
+        db.add(acc)
+    else:
+        acc.password_hash = hash_password(new_password)
+        acc.active = True
+    db.commit()
+    return {"username": acc.username, "password": new_password}
 
 
 @app.get("/api/teachers/{teacher_id}")
@@ -598,6 +719,7 @@ def get_teacher_detail(teacher_id: int, db: Session = Depends(get_db)):
             "sessions_count": p.sessions_count,
             "calculated_amount_dzd": p.calculated_amount_dzd,
             "paid_amount_dzd": p.paid_amount_dzd,
+            "payout_category": p.payout_category or ("salary" if teacher.compensation_type == "salary" else "contract"),
             "method": p.method,
             "notes": p.notes,
             "paid_at": p.paid_at.isoformat() if p.paid_at else None,
@@ -623,10 +745,8 @@ def get_teacher_detail(teacher_id: int, db: Session = Depends(get_db)):
         }
         for s in sessions
     ]
-    account = db.query(UserAccount).filter(UserAccount.teacher_id == teacher.id).first()
     return {
         **summary,
-        "username": account.username if account else None,
         "groups": groups,
         "payouts": payouts,
         "sessions": sessions_data,
@@ -646,6 +766,7 @@ def list_teacher_payouts(db: Session = Depends(get_db)):
             "sessions_count": p.sessions_count,
             "calculated_amount_dzd": p.calculated_amount_dzd,
             "paid_amount_dzd": p.paid_amount_dzd,
+            "payout_category": p.payout_category or ("salary" if p.teacher.compensation_type == "salary" else "contract"),
             "method": p.method,
             "notes": p.notes,
             "paid_at": p.paid_at.isoformat() if p.paid_at else None,
@@ -660,6 +781,7 @@ def create_teacher_payout(payload: TeacherPayoutCreate, db: Session = Depends(ge
     if not teacher:
         raise HTTPException(status_code=404, detail="Enseignant introuvable")
     summary = compute_teacher_summary(db, teacher)
+    category = payload.payout_category or summary["compensation_type"]
     payout = TeacherPayout(
         teacher_id=teacher.id,
         period_label=payload.period_label,
@@ -667,6 +789,7 @@ def create_teacher_payout(payload: TeacherPayoutCreate, db: Session = Depends(ge
         sessions_count=summary["sessions_count"],
         calculated_amount_dzd=summary["earned_dzd"],
         paid_amount_dzd=payload.paid_amount_dzd,
+        payout_category=category,
         method=payload.method,
         notes=payload.notes,
     )
@@ -679,8 +802,14 @@ def create_teacher_payout(payload: TeacherPayoutCreate, db: Session = Depends(ge
 # ---------- Groups (with Room & Teacher conflict detection + Cycle Types) ----------
 
 @app.get("/api/groups")
-def list_groups(db: Session = Depends(get_db)):
-    groups = db.query(Group).order_by(Group.code).all()
+def list_groups(
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    query = db.query(Group)
+    if user and user.role == "teacher" and user.teacher_id:
+        query = query.filter(Group.teacher_id == user.teacher_id)
+    groups = query.order_by(Group.code).all()
     res = []
     for g in groups:
         price = g.price_override_dzd if g.price_override_dzd is not None else g.program.default_price_dzd
@@ -849,8 +978,19 @@ def _serialize_student(db: Session, s: Student) -> dict:
 
 
 @app.get("/api/students")
-def list_students(q: Optional[str] = Query(default=None), db: Session = Depends(get_db)):
+def list_students(
+    q: Optional[str] = Query(default=None),
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
     query = db.query(Student)
+    if user and user.role == "teacher" and user.teacher_id:
+        query = (
+            query.join(Enrollment, Enrollment.student_id == Student.id)
+            .join(Group, Enrollment.group_id == Group.id)
+            .filter(Group.teacher_id == user.teacher_id, Enrollment.status.in_(["active", "completed"]))
+            .distinct()
+        )
     if q:
         like = f"%{q.strip()}%"
         query = query.filter(
@@ -974,10 +1114,22 @@ def delete_student_document(student_id: int, doc_id: int, db: Session = Depends(
 
 
 @app.get("/api/students/{student_id}")
-def get_student_profile(student_id: int, db: Session = Depends(get_db)):
+def get_student_profile(
+    student_id: int,
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Élève introuvable")
+    if user and user.role == "teacher" and user.teacher_id:
+        is_member = any(
+            e.group.teacher_id == user.teacher_id
+            for e in student.enrollments
+            if e.status in ("active", "completed")
+        )
+        if not is_member:
+            raise HTTPException(status_code=403, detail="Accès limité aux élèves de vos classes")
     base = _serialize_student(db, student)
     payments = [
         {
@@ -1020,10 +1172,16 @@ def get_student_profile(student_id: int, db: Session = Depends(get_db)):
 
 
 @app.get("/api/groups/{group_id}/students")
-def get_group_students(group_id: int, db: Session = Depends(get_db)):
+def get_group_students(
+    group_id: int,
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
     group = db.query(Group).filter(Group.id == group_id).first()
     if not group:
         raise HTTPException(status_code=404, detail="Groupe introuvable")
+    if user and user.role == "teacher" and group.teacher_id != user.teacher_id:
+        raise HTTPException(status_code=403, detail="Ce groupe ne vous est pas assigné")
     rows = []
     for e in group.enrollments:
         if e.status != "active":
@@ -1307,13 +1465,14 @@ def qr_checkin(payload: CheckInRequest, db: Session = Depends(get_db)):
 
 
 @app.get("/api/attendance/recent")
-def recent_attendance(db: Session = Depends(get_db)):
-    rows = (
-        db.query(Attendance)
-        .order_by(Attendance.checked_at.desc())
-        .limit(15)
-        .all()
-    )
+def recent_attendance(
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    q = db.query(Attendance).join(ClassSession, Attendance.session_id == ClassSession.id)
+    if user and user.role == "teacher" and user.teacher_id:
+        q = q.filter(ClassSession.teacher_id == user.teacher_id)
+    rows = q.order_by(Attendance.checked_at.desc()).limit(15).all()
     return [
         {
             "id": a.id,
@@ -1334,9 +1493,13 @@ def recent_attendance(db: Session = Depends(get_db)):
 def list_attendance(
     group_id: Optional[int] = Query(default=None),
     status: Optional[str] = Query(default=None),
+    user: Optional[UserAccount] = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
-    rows = db.query(Attendance).order_by(Attendance.checked_at.desc()).all()
+    q = db.query(Attendance).join(ClassSession, Attendance.session_id == ClassSession.id)
+    if user and user.role == "teacher" and user.teacher_id:
+        q = q.filter(ClassSession.teacher_id == user.teacher_id)
+    rows = q.order_by(Attendance.checked_at.desc()).all()
     filtered = []
     counts = {"present": 0, "absent": 0, "late": 0, "excused": 0}
     for a in rows:
@@ -1368,11 +1531,17 @@ def list_attendance(
 
 
 @app.post("/api/attendance/mark")
-def mark_attendance(payload: AttendanceMarkRequest, db: Session = Depends(get_db)):
+def mark_attendance(
+    payload: AttendanceMarkRequest,
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
     student = db.query(Student).filter(Student.id == payload.student_id).first()
     group = db.query(Group).filter(Group.id == payload.group_id).first()
     if not student or not group:
         raise HTTPException(status_code=404, detail="Élève ou groupe introuvable")
+    if user and user.role == "teacher" and group.teacher_id != user.teacher_id:
+        raise HTTPException(status_code=403, detail="Vous ne pouvez marquer la présence que pour vos propres classes")
     target_date = payload.session_date or date.today()
     session = (
         db.query(ClassSession)
@@ -1529,6 +1698,41 @@ def auth_me(user: Optional[UserAccount] = Depends(get_optional_user)):
     }
 
 
+@app.post("/api/auth/change-credentials")
+def change_own_credentials(
+    payload: ChangeCredentialsRequest,
+    user: UserAccount = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Mot de passe actuel incorrect")
+    if payload.new_username is not None and payload.new_username.strip():
+        new_uname = payload.new_username.strip().lower()
+        conflict = (
+            db.query(UserAccount)
+            .filter(UserAccount.username == new_uname, UserAccount.id != user.id)
+            .first()
+        )
+        if conflict:
+            raise HTTPException(status_code=400, detail="Ce nom d'utilisateur est déjà utilisé")
+        user.username = new_uname
+    if payload.new_password is not None and payload.new_password.strip():
+        user.password_hash = hash_password(payload.new_password.strip())
+    db.commit()
+    db.refresh(user)
+    token = create_access_token(user)
+    return {
+        "token": token,
+        "user": {
+            "id": user.id,
+            "username": user.username,
+            "role": user.role,
+            "display_name": user.display_name,
+            "teacher_id": user.teacher_id,
+        },
+    }
+
+
 @app.get("/api/users")
 def list_users(db: Session = Depends(get_db)):
     users = db.query(UserAccount).order_by(UserAccount.id).all()
@@ -1577,7 +1781,12 @@ def _resolve_teacher_for_portal(
     user: Optional[UserAccount],
     db: Session,
 ) -> Teacher:
-    target_id = user.teacher_id if (user and user.role == "teacher" and user.teacher_id) else teacher_id
+    if user and user.role == "teacher":
+        if not user.teacher_id:
+            raise HTTPException(status_code=403, detail="Aucun profil enseignant lié à ce compte")
+        target_id = user.teacher_id
+    else:
+        target_id = teacher_id
     if not target_id:
         first_t = db.query(Teacher).order_by(Teacher.id).first()
         if not first_t:
@@ -1597,9 +1806,17 @@ def teacher_portal_workspace(
 ):
     teacher = _resolve_teacher_for_portal(teacher_id, user, db)
     summary = compute_teacher_summary(db, teacher)
+    today = date.today()
 
     groups_data = []
     for g in teacher.groups:
+        today_sess = (
+            db.query(ClassSession)
+            .filter(ClassSession.group_id == g.id, ClassSession.session_date == today)
+            .first()
+        )
+        today_att_map = {a.student_id: a.status for a in today_sess.attendances} if today_sess else {}
+
         students_list = []
         for e in g.enrollments:
             if e.status not in ("active", "completed"):
@@ -1623,6 +1840,7 @@ def teacher_portal_workspace(
                 "academic_result": e.academic_result or "in_progress",
                 "final_score": e.final_score or "",
                 "evaluation_notes": e.evaluation_notes or "",
+                "today_status": today_att_map.get(s.id),
             })
         groups_data.append({
             "id": g.id,
@@ -1664,6 +1882,107 @@ def teacher_portal_workspace(
         for r in reports
     ]
     return {"teacher": summary, "groups": groups_data, "reports": reports_data}
+
+
+@app.post("/api/teacher-portal/submit-session")
+def submit_teacher_session_attendance_and_report(
+    payload: TeacherBatchAttendanceSubmit,
+    teacher_id: Optional[int] = Query(default=None),
+    user: Optional[UserAccount] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    group = db.query(Group).filter(Group.id == payload.group_id).first()
+    if not group:
+        raise HTTPException(status_code=404, detail="Groupe introuvable")
+    teacher = _resolve_teacher_for_portal(teacher_id or group.teacher_id, user, db)
+    if group.teacher_id != teacher.id:
+        raise HTTPException(status_code=403, detail="Ce groupe n'est pas assigné à cet enseignant")
+
+    rep_date = payload.report_date or date.today()
+    session = (
+        db.query(ClassSession)
+        .filter(ClassSession.group_id == group.id, ClassSession.session_date == rep_date)
+        .first()
+    )
+    if not session:
+        session = ClassSession(
+            group_id=group.id,
+            teacher_id=teacher.id,
+            session_date=rep_date,
+            duration_hours=2.0,
+            topic=payload.topic.strip(),
+            teacher_present=True,
+        )
+        db.add(session)
+        db.flush()
+    else:
+        session.topic = payload.topic.strip()
+
+    enrolled_ids = {
+        e.student_id: e
+        for e in group.enrollments
+        if e.status in ("active", "completed")
+    }
+    for entry in payload.entries:
+        if entry.student_id not in enrolled_ids:
+            continue
+        enr = enrolled_ids[entry.student_id]
+        existing = (
+            db.query(Attendance)
+            .filter(Attendance.session_id == session.id, Attendance.student_id == entry.student_id)
+            .first()
+        )
+        if existing:
+            prev_attended = existing.status in ("present", "late")
+            now_attended = entry.status in ("present", "late")
+            existing.status = entry.status
+            existing.checked_in_via = "manual"
+            if not prev_attended and now_attended and enr.sessions_remaining > 0:
+                enr.sessions_remaining -= 1
+        else:
+            db.add(
+                Attendance(
+                    session_id=session.id,
+                    student_id=entry.student_id,
+                    status=entry.status,
+                    checked_in_via="manual",
+                )
+            )
+            if entry.status in ("present", "late") and enr.sessions_remaining > 0:
+                enr.sessions_remaining -= 1
+
+    db.flush()
+    db.refresh(session)
+    present_c = sum(1 for a in session.attendances if a.status == "present")
+    absent_c = sum(1 for a in session.attendances if a.status == "absent")
+    late_c = sum(1 for a in session.attendances if a.status == "late")
+
+    rep = SessionReport(
+        group_id=group.id,
+        teacher_id=teacher.id,
+        report_date=rep_date,
+        topic=payload.topic.strip(),
+        homework=payload.homework.strip(),
+        observations=payload.observations.strip(),
+        present_count=present_c,
+        absent_count=absent_c,
+        late_count=late_c,
+        status="submitted",
+    )
+    db.add(rep)
+    db.commit()
+    db.refresh(rep)
+    return {
+        "id": rep.id,
+        "group_id": group.id,
+        "group_code": group.code,
+        "report_date": str(rep.report_date),
+        "topic": rep.topic,
+        "present_count": rep.present_count,
+        "absent_count": rep.absent_count,
+        "late_count": rep.late_count,
+        "status": rep.status,
+    }
 
 
 @app.post("/api/teacher-portal/reports")

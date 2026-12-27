@@ -1265,6 +1265,11 @@ textarea.input {
 .btn-whatsapp { background: #128C7E; color: #FFFFFF; }
 .btn-whatsapp:hover { background: #0E7266; }
 
+.btn-amber { background: var(--warning); color: #FFFFFF; }
+.btn-amber:hover { background: #B45309; }
+.btn-danger { background: var(--danger); color: #FFFFFF; }
+.btn-danger:hover { background: #B91C1C; }
+
 .btn-sm { height: 32px; padding: 0 11px; font-size: 12.5px; }
 .btn-xs { height: 28px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
 

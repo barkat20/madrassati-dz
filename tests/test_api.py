@@ -330,3 +330,137 @@ def test_institute_logo_studio_and_presets():
     assert reset.status_code == 200
     assert reset.json()["logo_data"] == ""
 
+
+def test_teacher_auto_account_contract_salary_and_strict_scoping():
+    # 1. Create teacher WITHOUT username/password -> auto-generated credentials returned
+    tr_res = client.post(
+        "/api/teachers",
+        json={
+            "full_name": "Pr. Amine Zeroual",
+            "phone": "0554 11 22 33",
+            "specialty": "Espagnol A1/A2",
+            "compensation_type": "salary",
+            "contract_type": "CDI / Salarié",
+            "payout_model": "fixed_monthly",
+            "payout_rate": 52000,
+        },
+    )
+    assert tr_res.status_code == 200
+    tr_data = tr_res.json()
+    assert tr_data["compensation_type"] == "salary"
+    assert tr_data["payout_model"] == "fixed_monthly"
+    assert tr_data["contract_ref"].startswith("SAL-")
+    creds = tr_data["created_account"]
+    assert creds["username"] == "amine.zeroual"
+    assert len(creds["password"]) >= 6
+
+    # 2. Log in with auto-generated credentials and change username + password
+    login1 = client.post("/api/auth/login", json=creds)
+    assert login1.status_code == 200
+    token1 = login1.json()["token"]
+
+    ch = client.post(
+        "/api/auth/change-credentials",
+        headers={"Authorization": f"Bearer {token1}"},
+        json={
+            "current_password": creds["password"],
+            "new_username": "prof.zeroual",
+            "new_password": "newpass2026",
+        },
+    )
+    assert ch.status_code == 200
+    assert ch.json()["user"]["username"] == "prof.zeroual"
+
+    login2 = client.post("/api/auth/login", json={"username": "prof.zeroual", "password": "newpass2026"})
+    assert login2.status_code == 200
+    t_token = login2.json()["token"]
+    t_headers = {"Authorization": f"Bearer {t_token}"}
+
+    # 3. Switch contract/salary mode via PATCH /api/teachers/{id}/contract & record salary payout
+    upd_c = client.patch(
+        f"/api/teachers/{tr_data['id']}/contract",
+        json={
+            "compensation_type": "contract",
+            "contract_type": "Partage %",
+            "payout_model": "percentage",
+            "payout_rate": 60,
+            "contract_terms": "60% des encaissements du groupe Espagnol",
+        },
+    )
+    assert upd_c.status_code == 200
+    assert upd_c.json()["compensation_type"] == "contract"
+    assert upd_c.json()["payout_model"] == "percentage"
+
+    pay_res = client.post(
+        "/api/teacher-payouts",
+        json={
+            "teacher_id": tr_data["id"],
+            "period_label": "Décembre 2026",
+            "paid_amount_dzd": 15000,
+            "payout_category": "contract",
+            "method": "baridimob",
+        },
+    )
+    assert pay_res.status_code == 200
+
+    # 4. Assign a class & 1 member to the new teacher, verify strict scoping vs other teachers' groups
+    progs = client.get("/api/programs").json()
+    rooms = client.get("/api/rooms").json()
+    new_grp = client.post(
+        "/api/groups",
+        json={
+            "code": "ESP-A1-Z01",
+            "name": "Espagnol A1 Zeroual",
+            "program_id": progs[0]["id"],
+            "teacher_id": tr_data["id"],
+            "room_id": rooms[-1]["id"],
+            "schedule_days": "Ven",
+            "start_time": "10:00",
+            "end_time": "12:00",
+            "duration_type": "sessions",
+            "cycle_count": 8,
+        },
+    )
+    assert new_grp.status_code == 200
+    grp_id = new_grp.json()["id"]
+
+    stu = client.post(
+        "/api/students",
+        json={"full_name": "Meriem Hadj", "phone": "0661 88 77 66", "school_track": "langues"},
+    ).json()
+    client.post("/api/enrollments", json={"student_id": stu["id"], "group_id": grp_id})
+
+    # Teacher sees ONLY his group and his class member
+    scoped_groups = client.get("/api/groups", headers=t_headers).json()
+    assert [g["code"] for g in scoped_groups] == ["ESP-A1-Z01"]
+
+    scoped_students = client.get("/api/students", headers=t_headers).json()
+    assert [s["id"] for s in scoped_students] == [stu["id"]]
+
+    # Teacher blocked (403) from other teachers' groups & students
+    all_groups = client.get("/api/groups").json()
+    other_grp = next(g for g in all_groups if g["id"] != grp_id)
+    assert client.get(f"/api/groups/{other_grp['id']}/students", headers=t_headers).status_code == 403
+    assert client.post(
+        "/api/attendance/mark",
+        headers=t_headers,
+        json={"student_id": stu["id"], "group_id": other_grp["id"], "status": "present"},
+    ).status_code == 403
+
+    # 5. Teacher submits batch attendance + class report directly to Administration
+    sub = client.post(
+        "/api/teacher-portal/submit-session",
+        headers=t_headers,
+        json={
+            "group_id": grp_id,
+            "topic": "Alphabet & Présentations Espagnol",
+            "homework": "Dialogue page 4",
+            "observations": "Classe motivée",
+            "entries": [{"student_id": stu["id"], "status": "present"}],
+        },
+    )
+    assert sub.status_code == 200
+    assert sub.json()["present_count"] == 1
+    assert sub.json()["status"] == "submitted"
+
+
