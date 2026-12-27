@@ -164,6 +164,78 @@ def compute_enrollment_balance(db: Session, enrollment: Enrollment) -> dict:
     }
 
 
+def _calc_algerian_irg(taxable_income: float) -> int:
+    """Barème mensuel IRG Salaires (Article 104 CIDTA — Algérie 2022–2026)."""
+    rni = float(taxable_income or 0)
+    if rni <= 30000:
+        return 0
+    # Tranches progressives mensuelles
+    brut_irg = 0.0
+    if rni > 20000:
+        brut_irg += min(rni - 20000, 20000) * 0.23
+    if rni > 40000:
+        brut_irg += min(rni - 40000, 40000) * 0.27
+    if rni > 80000:
+        brut_irg += min(rni - 80000, 80000) * 0.30
+    if rni > 160000:
+        brut_irg += min(rni - 160000, 160000) * 0.33
+    if rni > 320000:
+        brut_irg += (rni - 320000) * 0.35
+    # Abattement général de 40% (min 1 000 DA, max 1 500 DA / mois)
+    abattement = min(1500.0, max(1000.0, brut_irg * 0.40))
+    irg = max(0.0, brut_irg - abattement)
+    # Lissage dégressif pour RNI entre 30 000 DA et 35 000 DA
+    if rni < 35000:
+        irg = max(0.0, irg * (137.0 / 51.0) - (27925.0 / 8.0))
+    return int(round(irg))
+
+
+def _compute_algerian_payroll(teacher: Teacher, pct_bonus_dzd: int = 0) -> dict:
+    base = int(teacher.base_salary_dzd or 0)
+    if base == 0 and (teacher.compensation_type == "salary" or teacher.payout_model == "fixed_monthly"):
+        base = int(round(teacher.payout_rate or 0))
+    iep = int(teacher.iep_dzd or 0)
+    perf = int(teacher.performance_bonus_dzd or 0)
+    extra_fixed = int(teacher.extra_fixed_dzd or 0)
+    panier = int(teacher.panier_dzd or 0)
+    transport = int(teacher.transport_dzd or 0)
+
+    salaire_poste = base + iep + perf + extra_fixed + int(pct_bonus_dzd)
+    salaire_brut = salaire_poste + panier + transport
+    cnas_enabled = bool(getattr(teacher, "cnas_enabled", True))
+    if cnas_enabled and salaire_poste > 0:
+        cnas_emp = int(round(salaire_poste * 0.09))
+        cnas_employer = int(round(salaire_poste * 0.26))
+        taxable_income = max(0, salaire_poste - cnas_emp + panier + transport)
+        irg = _calc_algerian_irg(taxable_income)
+    else:
+        cnas_emp = 0
+        cnas_employer = 0
+        taxable_income = salaire_brut
+        irg = 0
+    net_salary = max(0, salaire_brut - cnas_emp - irg)
+    return {
+        "base_salary_dzd": base,
+        "iep_dzd": iep,
+        "performance_bonus_dzd": perf,
+        "panier_dzd": panier,
+        "transport_dzd": transport,
+        "extra_fixed_dzd": extra_fixed,
+        "extra_percentage_rate": float(teacher.extra_percentage_rate or 0.0),
+        "pct_bonus_dzd": int(pct_bonus_dzd),
+        "salaire_poste_dzd": salaire_poste,
+        "salaire_brut_dzd": salaire_brut,
+        "cnas_enabled": cnas_enabled,
+        "cnas_employee_dzd": cnas_emp,
+        "cnas_employer_dzd": cnas_employer,
+        "taxable_income_dzd": taxable_income,
+        "irg_dzd": irg,
+        "net_salary_dzd": net_salary,
+        "employer_total_cost_dzd": salaire_brut + cnas_employer,
+        "snmg_2026_dzd": 24000,
+    }
+
+
 def compute_teacher_summary(db: Session, teacher: Teacher) -> dict:
     group_ids = [g.id for g in teacher.groups]
     collected_dzd = 0
@@ -183,14 +255,22 @@ def compute_teacher_summary(db: Session, teacher: Teacher) -> dict:
     sessions_count = len(sessions)
     total_hours = sum(s.duration_hours for s in sessions)
 
-    if teacher.payout_model == "percentage":
-        earned_dzd = round(collected_dzd * (teacher.payout_rate / 100.0))
+    comp_type = teacher.compensation_type or ("salary" if teacher.payout_model == "fixed_monthly" else "contract")
+    extra_pct_rate = float(getattr(teacher, "extra_percentage_rate", 0.0) or 0.0)
+    extra_fixed = int(getattr(teacher, "extra_fixed_dzd", 0) or 0)
+    pct_bonus_dzd = round(collected_dzd * (extra_pct_rate / 100.0)) if extra_pct_rate > 0 else 0
+
+    payroll = _compute_algerian_payroll(teacher, pct_bonus_dzd=pct_bonus_dzd)
+    if comp_type == "salary" or teacher.payout_model == "fixed_monthly":
+        earned_dzd = payroll["net_salary_dzd"]
+    elif teacher.payout_model == "percentage":
+        earned_dzd = round(collected_dzd * (teacher.payout_rate / 100.0)) + extra_fixed + pct_bonus_dzd
     elif teacher.payout_model == "per_session":
-        earned_dzd = round(sessions_count * teacher.payout_rate)
+        earned_dzd = round(sessions_count * teacher.payout_rate) + extra_fixed + pct_bonus_dzd
     elif teacher.payout_model == "hourly":
-        earned_dzd = round(total_hours * teacher.payout_rate)
+        earned_dzd = round(total_hours * teacher.payout_rate) + extra_fixed + pct_bonus_dzd
     else:
-        earned_dzd = round(teacher.payout_rate)
+        earned_dzd = round(teacher.payout_rate) + extra_fixed + pct_bonus_dzd
 
     already_paid_dzd = (
         db.query(func.coalesce(func.sum(TeacherPayout.paid_amount_dzd), 0))
@@ -200,7 +280,6 @@ def compute_teacher_summary(db: Session, teacher: Teacher) -> dict:
     )
     balance_due_dzd = max(0, int(earned_dzd) - int(already_paid_dzd))
     account = db.query(UserAccount).filter(UserAccount.teacher_id == teacher.id).first()
-    comp_type = teacher.compensation_type or ("salary" if teacher.payout_model == "fixed_monthly" else "contract")
     return {
         "id": teacher.id,
         "full_name": teacher.full_name,
@@ -216,6 +295,17 @@ def compute_teacher_summary(db: Session, teacher: Teacher) -> dict:
         "username": account.username if account else None,
         "payout_model": teacher.payout_model,
         "payout_rate": teacher.payout_rate,
+        "base_salary_dzd": payroll["base_salary_dzd"],
+        "iep_dzd": payroll["iep_dzd"],
+        "performance_bonus_dzd": payroll["performance_bonus_dzd"],
+        "panier_dzd": payroll["panier_dzd"],
+        "transport_dzd": payroll["transport_dzd"],
+        "extra_fixed_dzd": payroll["extra_fixed_dzd"],
+        "extra_percentage_rate": extra_pct_rate,
+        "cnas_enabled": payroll["cnas_enabled"],
+        "cnas_number": getattr(teacher, "cnas_number", "") or "",
+        "family_situation": getattr(teacher, "family_situation", "Célibataire") or "Célibataire",
+        "payroll": payroll,
         "active": teacher.active,
         "groups_count": len(group_ids),
         "collected_dzd": int(collected_dzd),
@@ -607,10 +697,15 @@ def list_teachers(db: Session = Depends(get_db)):
 @app.post("/api/teachers")
 def create_teacher(payload: TeacherCreate, db: Session = Depends(get_db)):
     data = payload.model_dump(exclude={"username", "password"})
-    if data.get("compensation_type") == "salary":
+    if data.get("compensation_type") == "salary" or data.get("payout_model") == "fixed_monthly":
+        data["compensation_type"] = "salary"
         data["payout_model"] = "fixed_monthly"
         if not data.get("contract_type"):
             data["contract_type"] = "CDI / Salarié"
+        if data.get("base_salary_dzd", 0) > 0 and data.get("payout_rate", 0) == 0:
+            data["payout_rate"] = float(data["base_salary_dzd"])
+        elif data.get("base_salary_dzd", 0) == 0 and data.get("payout_rate", 0) > 0:
+            data["base_salary_dzd"] = int(round(data["payout_rate"]))
     if data.get("payout_model") == "percentage" and data.get("payout_rate", 0) > 100:
         raise HTTPException(status_code=422, detail="Le pourcentage ne peut pas dépasser 100%")
     if data.get("contract_start") and data.get("contract_end") and data["contract_end"] < data["contract_start"]:
@@ -675,6 +770,9 @@ def update_teacher_contract(
     if payload.compensation_type == "salary":
         teacher.payout_model = "fixed_monthly"
         teacher.contract_type = payload.contract_type.strip() or "CDI / Salarié"
+        eff_base = payload.base_salary_dzd if payload.base_salary_dzd > 0 else int(round(payload.payout_rate or 0))
+        teacher.base_salary_dzd = eff_base
+        teacher.payout_rate = float(payload.payout_rate or eff_base)
     else:
         next_model = payload.payout_model or (
             teacher.payout_model if teacher.payout_model != "fixed_monthly" else "percentage"
@@ -683,7 +781,17 @@ def update_teacher_contract(
             raise HTTPException(status_code=422, detail="Le pourcentage ne peut pas dépasser 100%")
         teacher.payout_model = next_model
         teacher.contract_type = payload.contract_type.strip() or "Vacataire / Contrat"
-    teacher.payout_rate = payload.payout_rate
+        teacher.payout_rate = payload.payout_rate
+        teacher.base_salary_dzd = payload.base_salary_dzd
+    teacher.iep_dzd = payload.iep_dzd
+    teacher.performance_bonus_dzd = payload.performance_bonus_dzd
+    teacher.panier_dzd = payload.panier_dzd
+    teacher.transport_dzd = payload.transport_dzd
+    teacher.extra_fixed_dzd = payload.extra_fixed_dzd
+    teacher.extra_percentage_rate = payload.extra_percentage_rate
+    teacher.cnas_enabled = payload.cnas_enabled
+    teacher.cnas_number = payload.cnas_number.strip()
+    teacher.family_situation = payload.family_situation.strip() or "Célibataire"
     if payload.contract_ref.strip():
         teacher.contract_ref = payload.contract_ref.strip()
     elif not (teacher.contract_ref or "").strip():

@@ -77,6 +77,16 @@ class Teacher(Base):
     contract_terms = Column(Text, nullable=False, default="")
     payout_model = Column(String(30), nullable=False, default="percentage")  # 'percentage', 'per_session', 'hourly', 'fixed_monthly'
     payout_rate = Column(Float, nullable=False, default=50.0)  # % (e.g. 50.0) or amount in DZD
+    base_salary_dzd = Column(Integer, nullable=False, default=0)
+    iep_dzd = Column(Integer, nullable=False, default=0)
+    performance_bonus_dzd = Column(Integer, nullable=False, default=0)
+    panier_dzd = Column(Integer, nullable=False, default=0)
+    transport_dzd = Column(Integer, nullable=False, default=0)
+    extra_fixed_dzd = Column(Integer, nullable=False, default=0)
+    extra_percentage_rate = Column(Float, nullable=False, default=0.0)
+    cnas_enabled = Column(Boolean, nullable=False, default=True)
+    cnas_number = Column(String(40), nullable=False, default="")
+    family_situation = Column(String(40), nullable=False, default="Célibataire")
     active = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 

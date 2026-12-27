@@ -907,6 +907,92 @@ def test_group_sessions_per_week():
     assert any(g["code"] == "SPW-3W-M2" and g["sessions_per_week"] == 3 for g in dash_groups)
 
 
+def test_algerian_payroll_and_hybrid_bonuses():
+    # 1. Exact Algerian 50,000 DA base salary check: CNAS 9% = 4,500, RNI = 45,500, IRG = 4,585, Net = 40,915
+    tr1 = client.post(
+        "/api/teachers",
+        json={
+            "full_name": "Pr. Khaled Meziane",
+            "phone": "0559 88 77 66",
+            "specialty": "Anglais C1",
+            "compensation_type": "salary",
+            "contract_type": "CDI / Salarié",
+            "payout_model": "fixed_monthly",
+            "payout_rate": 50000,
+            "base_salary_dzd": 50000,
+            "cnas_enabled": True,
+            "cnas_number": "16 1111 2222 33",
+            "family_situation": "Marié(e)",
+        },
+    )
+    assert tr1.status_code == 200
+    p1 = tr1.json()["payroll"]
+    assert p1["base_salary_dzd"] == 50000
+    assert p1["cnas_employee_dzd"] == 4500
+    assert p1["taxable_income_dzd"] == 45500
+    assert p1["irg_dzd"] == 4585
+    assert p1["net_salary_dzd"] == 40915
+    assert p1["cnas_employer_dzd"] == 13000
+    assert tr1.json()["earned_dzd"] == 40915
+
+    # 2. 38,000 base + 1,800 panier + 1,200 transport (non-cotisable, imposable) + hybrid fixed 2,000 & 10% commission
+    tr2 = client.patch(
+        f"/api/teachers/{tr1.json()['id']}/contract",
+        json={
+            "compensation_type": "salary",
+            "contract_type": "CDI / Salarié",
+            "payout_model": "fixed_monthly",
+            "payout_rate": 38000,
+            "base_salary_dzd": 38000,
+            "panier_dzd": 1800,
+            "transport_dzd": 1200,
+            "extra_fixed_dzd": 2000,
+            "extra_percentage_rate": 10.0,
+            "cnas_enabled": True,
+            "cnas_number": "16 1111 2222 33",
+            "family_situation": "Marié(e)",
+        },
+    )
+    assert tr2.status_code == 200
+    p2 = tr2.json()["payroll"]
+    # Cotisable = 38000 + 2000 = 40000 -> CNAS 9% = 3600; Brut = 43000; RNI = 40000 - 3600 + 3000 = 39400
+    assert p2["salaire_poste_dzd"] == 40000
+    assert p2["salaire_brut_dzd"] == 43000
+    assert p2["cnas_employee_dzd"] == 3600
+    assert p2["taxable_income_dzd"] == 39400
+    assert p2["extra_percentage_rate"] == 10.0
+
+    # 3. Assign a group & collect 10,000 DA -> extra 10% adds 1,000 DA to salaire_poste
+    progs = client.get("/api/programs").json()
+    rooms = client.get("/api/rooms").json()
+    g = client.post(
+        "/api/groups",
+        json={
+            "code": "DZ-PAY-01",
+            "name": "Test Paie DZ",
+            "program_id": progs[0]["id"],
+            "teacher_id": tr1.json()["id"],
+            "room_id": rooms[0]["id"],
+            "schedule_days": "Lun",
+            "start_time": "08:00",
+            "end_time": "10:00",
+        },
+    ).json()
+    st = client.post(
+        "/api/students",
+        json={"full_name": "Test Student DZ", "phone": "0550 99 88 77"},
+    ).json()
+    enr = client.post("/api/enrollments", json={"student_id": st["id"], "group_id": g["id"]}).json()["enrollments"][0]
+    client.post(
+        "/api/payments",
+        json={"student_id": st["id"], "enrollment_id": enr["id"], "payment_type": "tuition", "amount_dzd": 10000},
+    )
+    refreshed = client.get(f"/api/teachers/{tr1.json()['id']}").json()
+    assert refreshed["payroll"]["pct_bonus_dzd"] == 1000
+    assert refreshed["payroll"]["salaire_poste_dzd"] == 41000
+
+
+
 
 
 

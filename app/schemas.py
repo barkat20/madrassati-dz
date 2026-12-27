@@ -56,6 +56,16 @@ class TeacherCreate(BaseModel):
     contract_terms: str = ""
     payout_model: str = Field(default="percentage", pattern="^(percentage|per_session|hourly|fixed_monthly)$")
     payout_rate: float = Field(ge=0)
+    base_salary_dzd: int = Field(default=0, ge=0)
+    iep_dzd: int = Field(default=0, ge=0)
+    performance_bonus_dzd: int = Field(default=0, ge=0)
+    panier_dzd: int = Field(default=0, ge=0)
+    transport_dzd: int = Field(default=0, ge=0)
+    extra_fixed_dzd: int = Field(default=0, ge=0)
+    extra_percentage_rate: float = Field(default=0.0, ge=0, le=100)
+    cnas_enabled: bool = True
+    cnas_number: str = ""
+    family_situation: str = "Célibataire"
     username: Optional[str] = Field(default=None, max_length=80)
     password: Optional[str] = Field(default=None, max_length=120)
 
@@ -74,6 +84,16 @@ class TeacherContractUpdate(BaseModel):
     contract_terms: str = ""
     payout_model: Optional[str] = Field(default=None, pattern="^(percentage|per_session|hourly|fixed_monthly)$")
     payout_rate: float = Field(ge=0)
+    base_salary_dzd: int = Field(default=0, ge=0)
+    iep_dzd: int = Field(default=0, ge=0)
+    performance_bonus_dzd: int = Field(default=0, ge=0)
+    panier_dzd: int = Field(default=0, ge=0)
+    transport_dzd: int = Field(default=0, ge=0)
+    extra_fixed_dzd: int = Field(default=0, ge=0)
+    extra_percentage_rate: float = Field(default=0.0, ge=0, le=100)
+    cnas_enabled: bool = True
+    cnas_number: str = ""
+    family_situation: str = "Célibataire"
 
     @field_validator("contract_start", "contract_end", mode="before")
     @classmethod

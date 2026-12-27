@@ -159,6 +159,16 @@ def seed_database(db: Session) -> None:
             contract_terms="Salaire mensuel fixe + suivi des classes BEM/BAC.",
             payout_model="fixed_monthly",
             payout_rate=48000.0,
+            base_salary_dzd=38000,
+            iep_dzd=4000,
+            performance_bonus_dzd=3000,
+            panier_dzd=1800,
+            transport_dzd=1200,
+            extra_fixed_dzd=0,
+            extra_percentage_rate=0.0,
+            cnas_enabled=True,
+            cnas_number="16 2849 0192 44",
+            family_situation="Marié(e)",
         ),
     ]
     db.add_all(teachers)

@@ -558,7 +558,27 @@ const I18N = {
     btn_edit_contract: "Modifier Contrat / Salaire",
     btn_contract_short: "Contrat",
     btn_print_contract: "Imprimer Contrat",
-    btn_print_payslip: "Fiche Salaire",
+    btn_print_payslip: "Bulletin de Paie (DZ)",
+    dz_payroll_title: "Paie Légale Algérienne (Code du Travail • CNAS 9% • IRG Art. 104)",
+    lbl_base_salary: "Salaire de base (DA) — SNMG 24 000 DA",
+    lbl_iep: "IEP / Expérience Prof. (DA)",
+    lbl_perf_bonus: "Prime de rendement PRI/PRC (DA)",
+    lbl_panier: "Indemnité de panier (DA — non cotisable)",
+    lbl_transport: "Indemnité de transport (DA — non cotisable)",
+    lbl_extra_fixed: "Autre montant fixe / Prime (DA)",
+    lbl_extra_pct: "Pourcentage additionnel (% encaissements)",
+    lbl_cnas_number: "N° Assuré Social (CNAS)",
+    lbl_family_situation: "Situation familiale",
+    opt_fam_single: "Célibataire",
+    opt_fam_married: "Marié(e)",
+    opt_fam_married_kids: "Marié(e) avec enfants",
+    lbl_cnas_apply: "Appliquer CNAS Salarié (9%) + Barème IRG Algérie 2026",
+    lbl_gross_salary: "Salaire Brut",
+    lbl_cnas_emp: "Retenue CNAS (9%)",
+    lbl_irg_tax: "Retenue IRG",
+    lbl_net_salary: "Net à Payer",
+    lbl_cnas_employer: "Part Patronale CNAS (26%)",
+    lbl_hybrid_bonus_box: "Compléments optionnels (% ou autre montant fixe)",
     modal_edit_contract: "Contrat & Salaire — {name}",
     btn_save_contract: "Enregistrer le contrat",
     toast_contract_saved: "Contrat et régime de salaire enregistrés !",
@@ -1157,7 +1177,27 @@ const I18N = {
     btn_edit_contract: "تعديل العقد / الراتب",
     btn_contract_short: "العقد",
     btn_print_contract: "طباعة العقد",
-    btn_print_payslip: "طباعة كشف الراتب",
+    btn_print_payslip: "كشف الراتب (القانون الجزائري)",
+    dz_payroll_title: "تفاصيل الأجر وفق قانون العمل الجزائري (CNAS 9% • IRG)",
+    lbl_base_salary: "الأجر القاعدي (دج) — SNMG 24 000 دج",
+    lbl_iep: "منحة الخبرة المهنية IEP (دج)",
+    lbl_perf_bonus: "منحة المردودية (PRI/PRC، دج)",
+    lbl_panier: "منحة القفة (دج — غير خاضعة للضمان)",
+    lbl_transport: "منحة النقل (دج — غير خاضعة للضمان)",
+    lbl_extra_fixed: "مبلغ ثابت إضافي / منحة (دج)",
+    lbl_extra_pct: "نسبة مئوية إضافية (% من المداخيل)",
+    lbl_cnas_number: "رقم الضمان الاجتماعي (CNAS)",
+    lbl_family_situation: "الحالة العائلية",
+    opt_fam_single: "أعزب / عزباء",
+    opt_fam_married: "متزوج(ة)",
+    opt_fam_married_kids: "متزوج(ة) مع أطفال",
+    lbl_cnas_apply: "تطبيق اقتطاع CNAS (9%) وجدول ضريبة IRG الجزائر 2026",
+    lbl_gross_salary: "الأجر الخام (Brut)",
+    lbl_cnas_emp: "اقتطاع الضمان (9%)",
+    lbl_irg_tax: "ضريبة الدخل IRG",
+    lbl_net_salary: "الصافي للدفع (Net)",
+    lbl_cnas_employer: "اشتراك رب العمل CNAS (26%)",
+    lbl_hybrid_bonus_box: "إضافات اختيارية (نسبة % أو مبلغ ثابت آخر)",
     modal_edit_contract: "العقد والراتب — {name}",
     btn_save_contract: "حفظ العقد",
     toast_contract_saved: "تم تحديث العقد والراتب بنجاح!",
@@ -1745,7 +1785,27 @@ const I18N = {
     btn_edit_contract: "Edit Contract / Salary",
     btn_contract_short: "Contract",
     btn_print_contract: "Print Contract",
-    btn_print_payslip: "Print Salary Sheet",
+    btn_print_payslip: "Print Payslip (DZ Law)",
+    dz_payroll_title: "Algerian Statutory Payroll (Labor Law • CNAS 9% • IRG Art. 104)",
+    lbl_base_salary: "Base Salary (DA) — SNMG 24,000 DA",
+    lbl_iep: "Seniority Bonus / IEP (DA)",
+    lbl_perf_bonus: "Performance Bonus PRI/PRC (DA)",
+    lbl_panier: "Meal Allowance / Panier (DA — CNAS exempt)",
+    lbl_transport: "Transport Allowance (DA — CNAS exempt)",
+    lbl_extra_fixed: "Other Fixed Amount / Bonus (DA)",
+    lbl_extra_pct: "Additional Percentage (% of tuition revenue)",
+    lbl_cnas_number: "Social Security N° (CNAS)",
+    lbl_family_situation: "Family Status",
+    opt_fam_single: "Single",
+    opt_fam_married: "Married",
+    opt_fam_married_kids: "Married with children",
+    lbl_cnas_apply: "Apply Algerian CNAS (9%) & Progressive IRG Tax 2026",
+    lbl_gross_salary: "Gross Salary",
+    lbl_cnas_emp: "CNAS Deduction (9%)",
+    lbl_irg_tax: "IRG Income Tax",
+    lbl_net_salary: "Net Payable Salary",
+    lbl_cnas_employer: "Employer CNAS (26%)",
+    lbl_hybrid_bonus_box: "Optional Add-ons (% share or other fixed amount)",
     modal_edit_contract: "Contract & Salary — {name}",
     btn_save_contract: "Save Contract",
     toast_contract_saved: "Contract & salary settings updated!",
@@ -3169,10 +3229,16 @@ function compBadge(tr) {
 }
 
 function formatPayoutModel(tr) {
-  if (tr.payout_model === "percentage") return t("payout_pct", { rate: tr.payout_rate });
-  if (tr.payout_model === "per_session") return t("payout_session", { amount: fmtDZD(tr.payout_rate) });
-  if (tr.payout_model === "hourly") return t("payout_hour", { amount: fmtDZD(tr.payout_rate) });
-  return t("payout_fixed", { amount: fmtDZD(tr.payout_rate) });
+  let baseTxt = "";
+  if (tr.payout_model === "percentage") baseTxt = t("payout_pct", { rate: tr.payout_rate });
+  else if (tr.payout_model === "per_session") baseTxt = t("payout_session", { amount: fmtDZD(tr.payout_rate) });
+  else if (tr.payout_model === "hourly") baseTxt = t("payout_hour", { amount: fmtDZD(tr.payout_rate) });
+  else baseTxt = t("payout_fixed", { amount: fmtDZD((tr.payroll && tr.payroll.net_salary_dzd) || tr.base_salary_dzd || tr.payout_rate) });
+
+  const addons = [];
+  if (Number(tr.extra_percentage_rate || 0) > 0) addons.push(`+${tr.extra_percentage_rate}%`);
+  if (Number(tr.extra_fixed_dzd || 0) > 0 && tr.payout_model !== "fixed_monthly") addons.push(`+${fmtDZD(tr.extra_fixed_dzd)}`);
+  return addons.length ? `${baseTxt} (${addons.join(" ")})` : baseTxt;
 }
 
 function renderTeachersDirectory() {
@@ -3292,6 +3358,7 @@ function renderTeacherProfile(tr) {
             <p style="margin:4px 0;font-size:13px;"><strong>${esc(t("lbl_contract_subtype"))}:</strong> ${esc(tr.contract_type || "-")}</p>
             <p style="margin:4px 0;font-size:13px;"><strong>${esc(t("lbl_payout_model"))}:</strong> ${esc(formatPayoutModel(tr))}</p>
             <p style="margin:4px 0;font-size:13px;"><strong>${esc(t("lbl_contract_start"))}:</strong> ${esc(tr.contract_start || "-")} ${tr.contract_end ? `→ ${esc(tr.contract_end)}` : ""}</p>
+            ${tr.cnas_number ? `<p style="margin:4px 0;font-size:13px;"><strong>${esc(t("lbl_cnas_number"))}:</strong> <span dir="ltr">${esc(tr.cnas_number)}</span> (${esc(tr.family_situation || "Célibataire")})</p>` : ""}
             ${tr.contract_terms ? `<p style="margin:8px 0 0;font-size:12.5px;color:var(--text-muted);">${esc(tr.contract_terms)}</p>` : ""}
             <div class="btn-row" style="margin-top:12px;">
               <button type="button" class="btn btn-primary btn-xs" onclick="openEditTeacherContractModal(${tr.id})">${esc(t("btn_edit_contract"))}</button>
@@ -3304,6 +3371,28 @@ function renderTeacherProfile(tr) {
             <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">${esc(t("creds_change_later_note"))}</p>
             <button type="button" class="btn btn-secondary btn-xs" onclick="resetTeacherCredentials(${tr.id}, ${jsonAttr(tr.full_name)})">↻ ${esc(t("btn_reset_teacher_pass"))}</button>
           </div>
+          ${isSal && tr.payroll ? `
+          <div class="mini-card full-span" style="background:var(--surface-subtle);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+              <strong>${esc(t("dz_payroll_title"))}</strong>
+              <span class="badge ${tr.payroll.cnas_enabled ? "badge-green" : "badge-slate"}">${tr.payroll.cnas_enabled ? "CNAS 9% + IRG" : "Exonéré"}</span>
+            </div>
+            <div class="form-grid" style="gap:8px;font-size:13px;">
+              <div><small style="color:var(--text-muted);">${esc(t("lbl_base_salary"))}</small><div class="num-cell" style="text-align:start;font-weight:700;">${esc(fmtDZD(tr.payroll.base_salary_dzd))}</div></div>
+              <div><small style="color:var(--text-muted);">${esc(t("lbl_iep"))}</small><div class="num-cell" style="text-align:start;font-weight:600;">${esc(fmtDZD(tr.payroll.iep_dzd))}</div></div>
+              <div><small style="color:var(--text-muted);">${esc(t("lbl_perf_bonus"))}</small><div class="num-cell" style="text-align:start;font-weight:600;">${esc(fmtDZD(tr.payroll.performance_bonus_dzd))}</div></div>
+              <div><small style="color:var(--text-muted);">${esc(t("lbl_panier"))}</small><div class="num-cell" style="text-align:start;font-weight:600;">${esc(fmtDZD(tr.payroll.panier_dzd))}</div></div>
+              <div><small style="color:var(--text-muted);">${esc(t("lbl_transport"))}</small><div class="num-cell" style="text-align:start;font-weight:600;">${esc(fmtDZD(tr.payroll.transport_dzd))}</div></div>
+              <div><small style="color:var(--text-muted);">${esc(t("lbl_extra_fixed"))}</small><div class="num-cell" style="text-align:start;font-weight:600;">${esc(fmtDZD(tr.payroll.extra_fixed_dzd))}${Number(tr.extra_percentage_rate || 0) > 0 ? ` + ${tr.extra_percentage_rate}% (${fmtDZD(tr.payroll.pct_bonus_dzd)})` : ""}</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;">
+              <div><small style="color:var(--text-muted);">${esc(t("lbl_gross_salary"))}</small><div style="font-weight:700;">${esc(fmtDZD(tr.payroll.salaire_brut_dzd))}</div></div>
+              <div><small style="color:var(--text-muted);">${esc(t("lbl_cnas_emp"))}</small><div style="font-weight:700;color:var(--danger);">-${esc(fmtDZD(tr.payroll.cnas_employee_dzd))}</div></div>
+              <div><small style="color:var(--text-muted);">${esc(t("lbl_irg_tax"))}</small><div style="font-weight:700;color:var(--danger);">-${esc(fmtDZD(tr.payroll.irg_dzd))}</div></div>
+              <div><small style="color:var(--text-muted);">${esc(t("lbl_net_salary"))}</small><div style="font-weight:800;color:var(--primary);font-size:15px;">${esc(fmtDZD(tr.payroll.net_salary_dzd))}</div></div>
+              <div><small style="color:var(--text-muted);">${esc(t("lbl_cnas_employer"))}</small><div style="font-weight:600;color:var(--text-secondary);">${esc(fmtDZD(tr.payroll.cnas_employer_dzd))}</div></div>
+            </div>
+          </div>` : ""}
         </div>
       </div>
       <div class="ptab-pane" id="tp-sessions">
@@ -4763,6 +4852,226 @@ window.convertLead = async function (leadId) {
   }
 };
 
+function calcAlgerianPayrollJS({
+  base_salary_dzd = 0,
+  iep_dzd = 0,
+  performance_bonus_dzd = 0,
+  panier_dzd = 0,
+  transport_dzd = 0,
+  extra_fixed_dzd = 0,
+  cnas_enabled = true,
+}) {
+  const base = Math.max(0, Math.round(Number(base_salary_dzd || 0)));
+  const iep = Math.max(0, Math.round(Number(iep_dzd || 0)));
+  const perf = Math.max(0, Math.round(Number(performance_bonus_dzd || 0)));
+  const panier = Math.max(0, Math.round(Number(panier_dzd || 0)));
+  const transport = Math.max(0, Math.round(Number(transport_dzd || 0)));
+  const extraFixed = Math.max(0, Math.round(Number(extra_fixed_dzd || 0)));
+  const salairePoste = base + iep + perf + extraFixed;
+  const salaireBrut = salairePoste + panier + transport;
+  let cnasEmp = 0;
+  let cnasEmployer = 0;
+  let irg = 0;
+  let taxable = salaireBrut;
+  if (cnas_enabled && salairePoste > 0) {
+    cnasEmp = Math.round(salairePoste * 0.09);
+    cnasEmployer = Math.round(salairePoste * 0.26);
+    taxable = Math.max(0, salairePoste - cnasEmp + panier + transport);
+    if (taxable > 30000) {
+      let brutIrg = 0;
+      if (taxable > 20000) brutIrg += Math.min(taxable - 20000, 20000) * 0.23;
+      if (taxable > 40000) brutIrg += Math.min(taxable - 40000, 40000) * 0.27;
+      if (taxable > 80000) brutIrg += Math.min(taxable - 80000, 80000) * 0.30;
+      if (taxable > 160000) brutIrg += Math.min(taxable - 160000, 160000) * 0.33;
+      if (taxable > 320000) brutIrg += (taxable - 320000) * 0.35;
+      const abattement = Math.min(1500, Math.max(1000, brutIrg * 0.4));
+      let irgCalc = Math.max(0, brutIrg - abattement);
+      if (taxable < 35000) {
+        irgCalc = Math.max(0, irgCalc * (137 / 51) - 27925 / 8);
+      }
+      irg = Math.round(irgCalc);
+    }
+  }
+  const net = Math.max(0, salaireBrut - cnasEmp - irg);
+  return { salairePoste, salaireBrut, cnasEmp, cnasEmployer, taxable, irg, net };
+}
+
+function buildTeacherCompSectionHTML(prefix, tr = {}, isEdit = false) {
+  const isSal = tr.compensation_type === "salary" || tr.payout_model === "fixed_monthly";
+  const cnasChecked = tr.cnas_enabled !== false;
+  const fam = tr.family_situation || "Célibataire";
+  const baseVal = Number(tr.base_salary_dzd || (isSal ? tr.payout_rate : 0) || 35000);
+  return `
+    <div class="form-field full-span" style="padding:12px;background:var(--surface-subtle);border:1px solid var(--border);border-radius:12px;">
+      <label style="display:block;margin-bottom:8px;font-weight:700;">${esc(t("lbl_comp_mode"))}</label>
+      <div class="form-grid" style="gap:10px;">
+        <div class="form-field"><label>${esc(t("lbl_agreement_type"))}</label>
+          <select name="compensation_type" id="${prefix}CompType" class="input">
+            <option value="contract" ${!isSal ? "selected" : ""}>${esc(t("opt_comp_contract"))}</option>
+            <option value="salary" ${isSal ? "selected" : ""}>${esc(t("opt_comp_salary"))}</option>
+          </select>
+        </div>
+        <div class="form-field"><label>${esc(t("lbl_contract_subtype"))}</label>
+          ${isEdit
+            ? `<input name="contract_type" id="${prefix}ContractType" class="input" value="${esc(tr.contract_type || "")}" />`
+            : `<select name="contract_type" id="${prefix}ContractType" class="input">
+                <option value="Partage %">${esc(t("ct_share"))}</option>
+                <option value="Vacataire / Séance">${esc(t("ct_vacataire"))}</option>
+                <option value="CDD">${esc(t("ct_cdd"))}</option>
+                <option value="CDI / Salarié" ${isSal ? "selected" : ""}>${esc(t("ct_cdi"))}</option>
+              </select>`}
+        </div>
+        <div class="form-field ${isSal ? "hidden" : ""}" id="${prefix}PayoutModelWrap"><label>${esc(t("lbl_payout_model"))}</label>
+          <select name="payout_model" id="${prefix}PayoutModel" class="input">
+            <option value="percentage" ${tr.payout_model === "percentage" ? "selected" : ""}>${esc(t("opt_model_pct"))}</option>
+            <option value="per_session" ${tr.payout_model === "per_session" ? "selected" : ""}>${esc(t("opt_model_session"))}</option>
+            <option value="hourly" ${tr.payout_model === "hourly" ? "selected" : ""}>${esc(t("opt_model_hour"))}</option>
+            <option value="fixed_monthly" ${isSal ? "selected" : ""}>${esc(t("opt_model_fixed"))}</option>
+          </select>
+        </div>
+        <div class="form-field ${isSal ? "hidden" : ""}" id="${prefix}RateWrap"><label id="${prefix}RateLabel">${esc(t("lbl_rate"))}</label>
+          <input name="payout_rate" id="${prefix}PayoutRate" type="number" step="0.5" min="0" class="input" value="${Number(tr.payout_rate ?? 50)}" required />
+        </div>
+        ${isEdit ? `<div class="form-field"><label>${esc(t("lbl_contract_ref"))}</label><input name="contract_ref" class="input" value="${esc(tr.contract_ref || "")}" /></div>` : ""}
+        <div class="form-field"><label>${esc(t("lbl_contract_start"))}</label><input name="contract_start" type="date" class="input" value="${esc(tr.contract_start || new Date().toISOString().slice(0, 10))}" /></div>
+        <div class="form-field"><label>${esc(t("lbl_contract_end"))}</label><input name="contract_end" type="date" class="input" value="${esc(tr.contract_end || "")}" /></div>
+      </div>
+
+      <div id="${prefix}DzSalaryBox" class="${isSal ? "" : "hidden"}" style="margin-top:12px;padding:12px;background:var(--surface);border:1px solid var(--primary-border);border-radius:10px;">
+        <div style="font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:8px;">${esc(t("dz_payroll_title"))}</div>
+        <div class="form-grid" style="gap:10px;">
+          <div class="form-field"><label>${esc(t("lbl_base_salary"))}</label><input name="base_salary_dzd" id="${prefix}BaseSalary" type="number" min="0" step="500" class="input" value="${baseVal}" /></div>
+          <div class="form-field"><label>${esc(t("lbl_iep"))}</label><input name="iep_dzd" id="${prefix}Iep" type="number" min="0" step="100" class="input" value="${Number(tr.iep_dzd || 0)}" /></div>
+          <div class="form-field"><label>${esc(t("lbl_perf_bonus"))}</label><input name="performance_bonus_dzd" id="${prefix}Perf" type="number" min="0" step="100" class="input" value="${Number(tr.performance_bonus_dzd || 0)}" /></div>
+          <div class="form-field"><label>${esc(t("lbl_panier"))}</label><input name="panier_dzd" id="${prefix}Panier" type="number" min="0" step="100" class="input" value="${Number(tr.panier_dzd || 0)}" /></div>
+          <div class="form-field"><label>${esc(t("lbl_transport"))}</label><input name="transport_dzd" id="${prefix}Transport" type="number" min="0" step="100" class="input" value="${Number(tr.transport_dzd || 0)}" /></div>
+          <div class="form-field"><label>${esc(t("lbl_cnas_number"))}</label><input name="cnas_number" class="input" dir="ltr" placeholder="16 2849 0192 44" value="${esc(tr.cnas_number || "")}" /></div>
+          <div class="form-field"><label>${esc(t("lbl_family_situation"))}</label>
+            <select name="family_situation" class="input">
+              <option value="Célibataire" ${fam === "Célibataire" ? "selected" : ""}>${esc(t("opt_fam_single"))}</option>
+              <option value="Marié(e)" ${fam === "Marié(e)" ? "selected" : ""}>${esc(t("opt_fam_married"))}</option>
+              <option value="Marié(e) avec enfants" ${fam === "Marié(e) avec enfants" ? "selected" : ""}>${esc(t("opt_fam_married_kids"))}</option>
+            </select>
+          </div>
+          <div class="form-field" style="display:flex;align-items:flex-end;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:600;padding:8px 0;">
+              <input type="checkbox" name="cnas_enabled" id="${prefix}CnasEnabled" ${cnasChecked ? "checked" : ""} />
+              <span>${esc(t("lbl_cnas_apply"))}</span>
+            </label>
+          </div>
+        </div>
+        <div id="${prefix}PayrollPreview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px;padding:10px;background:var(--primary-soft);border-radius:8px;font-size:12.5px;"></div>
+      </div>
+
+      <div style="margin-top:10px;padding:10px 12px;background:var(--surface);border:1px dashed var(--border);border-radius:10px;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">${esc(t("lbl_hybrid_bonus_box"))}</div>
+        <div class="form-grid" style="gap:10px;">
+          <div class="form-field"><label>${esc(t("lbl_extra_pct"))}</label><input name="extra_percentage_rate" id="${prefix}ExtraPct" type="number" min="0" max="100" step="0.5" class="input" value="${Number(tr.extra_percentage_rate || 0)}" /></div>
+          <div class="form-field"><label>${esc(t("lbl_extra_fixed"))}</label><input name="extra_fixed_dzd" id="${prefix}ExtraFixed" type="number" min="0" step="100" class="input" value="${Number(tr.extra_fixed_dzd || 0)}" /></div>
+        </div>
+      </div>
+
+      <div class="form-field full-span" style="margin-top:10px;"><label>${esc(t("lbl_contract_terms"))}</label><input name="contract_terms" class="input" placeholder="${esc(t("ph_contract_terms"))}" value="${esc(tr.contract_terms || "")}" /></div>
+    </div>`;
+}
+
+function bindTeacherCompForm(formEl, prefix) {
+  const compSel = document.getElementById(`${prefix}CompType`);
+  const ctSel = document.getElementById(`${prefix}ContractType`);
+  const pmSel = document.getElementById(`${prefix}PayoutModel`);
+  const pmWrap = document.getElementById(`${prefix}PayoutModelWrap`);
+  const rateWrap = document.getElementById(`${prefix}RateWrap`);
+  const rateInp = document.getElementById(`${prefix}PayoutRate`);
+  const rateLbl = document.getElementById(`${prefix}RateLabel`);
+  const dzBox = document.getElementById(`${prefix}DzSalaryBox`);
+  const preview = document.getElementById(`${prefix}PayrollPreview`);
+
+  function updatePayrollPreview() {
+    if (!preview) return;
+    const calc = calcAlgerianPayrollJS({
+      base_salary_dzd: document.getElementById(`${prefix}BaseSalary`)?.value,
+      iep_dzd: document.getElementById(`${prefix}Iep`)?.value,
+      performance_bonus_dzd: document.getElementById(`${prefix}Perf`)?.value,
+      panier_dzd: document.getElementById(`${prefix}Panier`)?.value,
+      transport_dzd: document.getElementById(`${prefix}Transport`)?.value,
+      extra_fixed_dzd: document.getElementById(`${prefix}ExtraFixed`)?.value,
+      cnas_enabled: document.getElementById(`${prefix}CnasEnabled`)?.checked,
+    });
+    if (compSel.value === "salary") {
+      rateInp.value = calc.base_salary_dzd || Number(document.getElementById(`${prefix}BaseSalary`)?.value || 0);
+    }
+    preview.innerHTML = `
+      <div><small style="color:var(--text-muted);">${esc(t("lbl_gross_salary"))}</small><div style="font-weight:700;">${esc(fmtDZD(calc.salaireBrut))}</div></div>
+      <div><small style="color:var(--text-muted);">${esc(t("lbl_cnas_emp"))}</small><div style="font-weight:700;color:var(--danger);">-${esc(fmtDZD(calc.cnasEmp))}</div></div>
+      <div><small style="color:var(--text-muted);">${esc(t("lbl_irg_tax"))}</small><div style="font-weight:700;color:var(--danger);">-${esc(fmtDZD(calc.irg))}</div></div>
+      <div><small style="color:var(--text-muted);">${esc(t("lbl_net_salary"))}</small><div style="font-weight:800;color:var(--primary);font-size:14px;">${esc(fmtDZD(calc.net))}</div></div>
+      <div><small style="color:var(--text-muted);">${esc(t("lbl_cnas_employer"))}</small><div style="font-weight:600;">${esc(fmtDZD(calc.cnasEmployer))}</div></div>`;
+  }
+
+  function syncMode() {
+    const isSal = compSel.value === "salary";
+    dzBox.classList.toggle("hidden", !isSal);
+    pmWrap.classList.toggle("hidden", isSal);
+    rateWrap.classList.toggle("hidden", isSal);
+    if (isSal) {
+      pmSel.value = "fixed_monthly";
+      if (ctSel.tagName === "SELECT") ctSel.value = "CDI / Salarié";
+      else if (!ctSel.value || ctSel.value.includes("Partage") || ctSel.value.includes("Vacataire")) ctSel.value = "CDI / Salarié";
+      const baseInp = document.getElementById(`${prefix}BaseSalary`);
+      if (baseInp && Number(baseInp.value || 0) <= 0) baseInp.value = 35000;
+      rateInp.value = Number(baseInp?.value || 35000);
+    } else {
+      if (pmSel.value === "fixed_monthly") pmSel.value = "percentage";
+      if (ctSel.tagName === "SELECT" && ctSel.value === "CDI / Salarié") ctSel.value = "Partage %";
+      rateLbl.textContent = t("lbl_rate");
+      if (pmSel.value === "percentage" && Number(rateInp.value) > 100) rateInp.value = 50;
+    }
+    updatePayrollPreview();
+  }
+
+  compSel.addEventListener("change", syncMode);
+  pmSel.addEventListener("change", () => {
+    if (pmSel.value === "fixed_monthly") {
+      compSel.value = "salary";
+      syncMode();
+    } else if (compSel.value === "salary") {
+      compSel.value = "contract";
+      syncMode();
+    }
+  });
+  [`${prefix}BaseSalary`, `${prefix}Iep`, `${prefix}Perf`, `${prefix}Panier`, `${prefix}Transport`, `${prefix}ExtraFixed`, `${prefix}CnasEnabled`].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(el.type === "checkbox" ? "change" : "input", updatePayrollPreview);
+  });
+  updatePayrollPreview();
+}
+
+function extractTeacherPayload(formEl, isCreate = false) {
+  const fd = Object.fromEntries(new FormData(formEl));
+  const isSal = fd.compensation_type === "salary";
+  fd.base_salary_dzd = isSal ? Math.max(0, Math.round(Number(fd.base_salary_dzd || 0))) : 0;
+  fd.iep_dzd = isSal ? Math.max(0, Math.round(Number(fd.iep_dzd || 0))) : 0;
+  fd.performance_bonus_dzd = isSal ? Math.max(0, Math.round(Number(fd.performance_bonus_dzd || 0))) : 0;
+  fd.panier_dzd = isSal ? Math.max(0, Math.round(Number(fd.panier_dzd || 0))) : 0;
+  fd.transport_dzd = isSal ? Math.max(0, Math.round(Number(fd.transport_dzd || 0))) : 0;
+  fd.extra_fixed_dzd = Math.max(0, Math.round(Number(fd.extra_fixed_dzd || 0)));
+  fd.extra_percentage_rate = Math.max(0, Math.min(100, Number(fd.extra_percentage_rate || 0)));
+  fd.cnas_enabled = Boolean(formEl.elements["cnas_enabled"]?.checked);
+  fd.cnas_number = (fd.cnas_number || "").trim();
+  fd.family_situation = (fd.family_situation || "Célibataire").trim();
+  fd.payout_rate = isSal ? fd.base_salary_dzd : Number(fd.payout_rate || 0);
+  if (isCreate) {
+    if (!fd.username || !fd.username.trim()) delete fd.username;
+    if (!fd.password || !fd.password.trim()) delete fd.password;
+    if (!fd.contract_start) delete fd.contract_start;
+    if (!fd.contract_end) delete fd.contract_end;
+  } else {
+    if (!fd.contract_start) fd.contract_start = null;
+    if (!fd.contract_end) fd.contract_end = null;
+  }
+  return fd;
+}
+
 function openTeacherModal() {
   openModal(
     t("modal_new_teacher"),
@@ -4772,37 +5081,7 @@ function openTeacherModal() {
       <div class="form-field"><label>${esc(t("col_telephone"))}</label><input name="phone" class="input" required /></div>
       <div class="form-field"><label>${esc(t("col_specialty"))}</label><input name="specialty" class="input" placeholder="Anglais / Maths BAC" required /></div>
 
-      <div class="form-field full-span" style="padding:12px;background:var(--surface-subtle);border:1px solid var(--border);border-radius:12px;">
-        <label style="display:block;margin-bottom:8px;font-weight:700;">${esc(t("lbl_comp_mode"))}</label>
-        <div class="form-grid" style="gap:10px;">
-          <div class="form-field"><label>${esc(t("lbl_agreement_type"))}</label>
-            <select name="compensation_type" id="ntCompType" class="input">
-              <option value="contract">${esc(t("opt_comp_contract"))}</option>
-              <option value="salary">${esc(t("opt_comp_salary"))}</option>
-            </select>
-          </div>
-          <div class="form-field"><label>${esc(t("lbl_contract_subtype"))}</label>
-            <select name="contract_type" id="ntContractType" class="input">
-              <option value="Partage %">${esc(t("ct_share"))}</option>
-              <option value="Vacataire / Séance">${esc(t("ct_vacataire"))}</option>
-              <option value="CDD">${esc(t("ct_cdd"))}</option>
-              <option value="CDI / Salarié">${esc(t("ct_cdi"))}</option>
-            </select>
-          </div>
-          <div class="form-field" id="ntPayoutModelWrap"><label>${esc(t("lbl_payout_model"))}</label>
-            <select name="payout_model" id="ntPayoutModel" class="input">
-              <option value="percentage">${esc(t("opt_model_pct"))}</option>
-              <option value="per_session">${esc(t("opt_model_session"))}</option>
-              <option value="hourly">${esc(t("opt_model_hour"))}</option>
-              <option value="fixed_monthly">${esc(t("opt_model_fixed"))}</option>
-            </select>
-          </div>
-          <div class="form-field"><label id="ntRateLabel">${esc(t("lbl_rate"))}</label><input name="payout_rate" id="ntPayoutRate" type="number" step="0.5" class="input" value="50" required /></div>
-          <div class="form-field"><label>${esc(t("lbl_contract_start"))}</label><input name="contract_start" type="date" class="input" value="${new Date().toISOString().slice(0, 10)}" /></div>
-          <div class="form-field"><label>${esc(t("lbl_contract_end"))}</label><input name="contract_end" type="date" class="input" /></div>
-          <div class="form-field full-span"><label>${esc(t("lbl_contract_terms"))}</label><input name="contract_terms" class="input" placeholder="${esc(t("ph_contract_terms"))}" /></div>
-        </div>
-      </div>
+      ${buildTeacherCompSectionHTML("nt", { compensation_type: "contract", payout_model: "percentage", payout_rate: 50 }, false)}
 
       <div class="form-field full-span" style="padding:10px 12px;background:var(--primary-soft);border-radius:10px;">
         <div style="font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:6px;">${esc(t("lbl_auto_account_hint"))}</div>
@@ -4816,44 +5095,11 @@ function openTeacherModal() {
     </form>`
   );
   const f = document.getElementById("newTeacherForm");
-  const compSel = document.getElementById("ntCompType");
-  const ctSel = document.getElementById("ntContractType");
-  const pmSel = document.getElementById("ntPayoutModel");
-  const rateInp = document.getElementById("ntPayoutRate");
-  const rateLbl = document.getElementById("ntRateLabel");
-
-  function syncContractMode() {
-    const isSal = compSel.value === "salary";
-    if (isSal) {
-      pmSel.value = "fixed_monthly";
-      ctSel.value = "CDI / Salarié";
-      rateLbl.textContent = t("lbl_monthly_salary");
-      if (Number(rateInp.value) <= 100) rateInp.value = 45000;
-    } else {
-      if (pmSel.value === "fixed_monthly") pmSel.value = "percentage";
-      rateLbl.textContent = t("lbl_rate");
-      if (pmSel.value === "percentage" && Number(rateInp.value) > 100) rateInp.value = 50;
-    }
-  }
-  compSel.addEventListener("change", syncContractMode);
-  pmSel.addEventListener("change", () => {
-    if (pmSel.value === "fixed_monthly") {
-      compSel.value = "salary";
-      syncContractMode();
-    } else if (compSel.value === "salary") {
-      compSel.value = "contract";
-      rateLbl.textContent = t("lbl_rate");
-    }
-  });
+  bindTeacherCompForm(f, "nt");
 
   f.onsubmit = async (e) => {
     e.preventDefault();
-    const fd = Object.fromEntries(new FormData(e.target));
-    fd.payout_rate = Number(fd.payout_rate);
-    if (!fd.username || !fd.username.trim()) delete fd.username;
-    if (!fd.password || !fd.password.trim()) delete fd.password;
-    if (!fd.contract_start) delete fd.contract_start;
-    if (!fd.contract_end) delete fd.contract_end;
+    const fd = extractTeacherPayload(e.target, true);
     try {
       const created = await api("/api/teachers", { method: "POST", body: JSON.stringify(fd) });
       closeModal();
@@ -4962,46 +5208,15 @@ window.openEditTeacherContractModal = async function (teacherId) {
   openModal(
     t("modal_edit_contract", { name: tr.full_name }),
     `<form id="editContractForm" class="form-grid">
-      <div class="form-field"><label>${esc(t("lbl_agreement_type"))}</label>
-        <select name="compensation_type" id="ecCompType" class="input">
-          <option value="contract" ${tr.compensation_type !== "salary" ? "selected" : ""}>${esc(t("opt_comp_contract"))}</option>
-          <option value="salary" ${tr.compensation_type === "salary" ? "selected" : ""}>${esc(t("opt_comp_salary"))}</option>
-        </select>
-      </div>
-      <div class="form-field"><label>${esc(t("lbl_contract_subtype"))}</label><input name="contract_type" id="ecContractType" class="input" value="${esc(tr.contract_type || "")}" /></div>
-      <div class="form-field"><label>${esc(t("lbl_payout_model"))}</label>
-        <select name="payout_model" id="ecPayoutModel" class="input">
-          <option value="percentage" ${tr.payout_model === "percentage" ? "selected" : ""}>${esc(t("opt_model_pct"))}</option>
-          <option value="per_session" ${tr.payout_model === "per_session" ? "selected" : ""}>${esc(t("opt_model_session"))}</option>
-          <option value="hourly" ${tr.payout_model === "hourly" ? "selected" : ""}>${esc(t("opt_model_hour"))}</option>
-          <option value="fixed_monthly" ${tr.payout_model === "fixed_monthly" ? "selected" : ""}>${esc(t("opt_model_fixed"))}</option>
-        </select>
-      </div>
-      <div class="form-field"><label>${esc(t("lbl_rate"))}</label><input name="payout_rate" id="ecRate" type="number" step="0.5" class="input" value="${tr.payout_rate || 0}" required /></div>
-      <div class="form-field"><label>${esc(t("lbl_contract_ref"))}</label><input name="contract_ref" class="input" value="${esc(tr.contract_ref || "")}" /></div>
-      <div class="form-field"><label>${esc(t("lbl_contract_start"))}</label><input name="contract_start" type="date" class="input" value="${esc(tr.contract_start || "")}" /></div>
-      <div class="form-field"><label>${esc(t("lbl_contract_end"))}</label><input name="contract_end" type="date" class="input" value="${esc(tr.contract_end || "")}" /></div>
-      <div class="form-field full-span"><label>${esc(t("lbl_contract_terms"))}</label><textarea name="contract_terms" class="input" rows="2">${esc(tr.contract_terms || "")}</textarea></div>
+      ${buildTeacherCompSectionHTML("ec", tr, true)}
       <div class="form-actions full-span"><button type="submit" class="btn btn-primary">${esc(t("btn_save_contract"))}</button></div>
     </form>`
   );
-  const ecComp = document.getElementById("ecCompType");
-  const ecPm = document.getElementById("ecPayoutModel");
-  const ecCt = document.getElementById("ecContractType");
-  ecComp.addEventListener("change", () => {
-    if (ecComp.value === "salary") {
-      ecPm.value = "fixed_monthly";
-      if (!ecCt.value || ecCt.value.includes("Partage") || ecCt.value.includes("Vacataire")) ecCt.value = "CDI / Salarié";
-    } else if (ecPm.value === "fixed_monthly") {
-      ecPm.value = "percentage";
-    }
-  });
-  document.getElementById("editContractForm").onsubmit = async (e) => {
+  const ecForm = document.getElementById("editContractForm");
+  bindTeacherCompForm(ecForm, "ec");
+  ecForm.onsubmit = async (e) => {
     e.preventDefault();
-    const fd = Object.fromEntries(new FormData(e.target));
-    fd.payout_rate = Number(fd.payout_rate);
-    if (!fd.contract_start) fd.contract_start = null;
-    if (!fd.contract_end) fd.contract_end = null;
+    const fd = extractTeacherPayload(e.target, false);
     try {
       await api(`/api/teachers/${teacherId}/contract`, { method: "PATCH", body: JSON.stringify(fd) });
       closeModal();
@@ -5019,6 +5234,53 @@ window.printTeacherContractOrPayslip = async function (teacherId) {
   const st = state.settings || {};
   const isSal = tr.compensation_type === "salary";
   const todayStr = new Date().toLocaleDateString("fr-FR");
+  const pr = tr.payroll || {};
+  const netWordsFr = numberToFrenchWords(pr.net_salary_dzd || tr.earned_dzd || 0);
+
+  const dzPayslipRows = isSal
+    ? `
+      <div style="margin:12px 0;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;">
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+          <thead>
+            <tr style="background:#101828;color:#ffffff;">
+              <th style="padding:7px 10px;text-align:left;">Désignation / Rubrique (Loi Algérienne)</th>
+              <th style="padding:7px 10px;text-align:center;">Base / Régime</th>
+              <th style="padding:7px 10px;text-align:right;">Gains (DA)</th>
+              <th style="padding:7px 10px;text-align:right;">Retenues (DA)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;">Salaire de Base</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:center;">Cotisable • Imposable</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">${esc(fmtDZD(pr.base_salary_dzd || 0))}</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">—</td></tr>
+            ${pr.iep_dzd ? `<tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;">IEP (Expérience Professionnelle)</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:center;">Cotisable • Imposable</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">${esc(fmtDZD(pr.iep_dzd))}</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">—</td></tr>` : ""}
+            ${pr.performance_bonus_dzd ? `<tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;">Prime de Rendement (PRI / PRC)</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:center;">Cotisable • Imposable</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">${esc(fmtDZD(pr.performance_bonus_dzd))}</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">—</td></tr>` : ""}
+            ${pr.extra_fixed_dzd ? `<tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;">Complément / Autre Montant Fixe</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:center;">Cotisable • Imposable</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">${esc(fmtDZD(pr.extra_fixed_dzd))}</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">—</td></tr>` : ""}
+            ${pr.pct_bonus_dzd ? `<tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;">Commission Additionnelle (${esc(pr.extra_percentage_rate)}%)</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:center;">Cotisable • Imposable</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">${esc(fmtDZD(pr.pct_bonus_dzd))}</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">—</td></tr>` : ""}
+            ${pr.panier_dzd ? `<tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;">Indemnité de Panier</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:center;">Non cotisable • Imposable</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">${esc(fmtDZD(pr.panier_dzd))}</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">—</td></tr>` : ""}
+            ${pr.transport_dzd ? `<tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;">Indemnité de Transport</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:center;">Non cotisable • Imposable</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">${esc(fmtDZD(pr.transport_dzd))}</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">—</td></tr>` : ""}
+            <tr style="background:#f8fafc;font-weight:700;">
+              <td style="padding:7px 10px;border-bottom:1px solid #cbd5e1;" colspan="2">Total Salaire Brut (Salaire de Poste : ${esc(fmtDZD(pr.salaire_poste_dzd || 0))})</td>
+              <td style="padding:7px 10px;border-bottom:1px solid #cbd5e1;text-align:right;">${esc(fmtDZD(pr.salaire_brut_dzd || 0))}</td>
+              <td style="padding:7px 10px;border-bottom:1px solid #cbd5e1;text-align:right;">—</td>
+            </tr>
+            <tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;">Cotisation Sécurité Sociale CNAS (Salarié)</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:center;">${pr.cnas_enabled ? "9% sur Salaire de Poste" : "Exonéré"}</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">—</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;color:#b91c1c;">-${esc(fmtDZD(pr.cnas_employee_dzd || 0))}</td></tr>
+            <tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;">Retenue IRG Salaires (Barème Art. 104 CIDTA)</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:center;">RNI : ${esc(fmtDZD(pr.taxable_income_dzd || 0))}</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">—</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;color:#b91c1c;">-${esc(fmtDZD(pr.irg_dzd || 0))}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="official-amount-box" style="margin-top:8px;">
+        <div>
+          <small>SALAIRE NET À PAYER (Virement / Espèces) :</small>
+          <div style="font-size:20px;font-weight:800;color:#087F70;">${esc(fmtDZD(pr.net_salary_dzd || 0))}</div>
+          <small style="color:#475467;">Arrêté à la somme de : <strong>${esc(netWordsFr)} dinars algériens</strong> • Charge patronale CNAS (26%) : ${esc(fmtDZD(pr.cnas_employer_dzd || 0))}</small>
+        </div>
+      </div>`
+    : `<div class="official-amount-box">
+        <div>
+          <small>Récapitulatif financier cumulé :</small>
+          <div><strong>Acquis : ${esc(Number(tr.earned_dzd || 0).toLocaleString("fr-FR"))} DA</strong> • Versé : ${esc(Number(tr.already_paid_dzd || 0).toLocaleString("fr-FR"))} DA • <strong>Solde dû : ${esc(Number(tr.balance_due_dzd || 0).toLocaleString("fr-FR"))} DA</strong></div>
+        </div>
+      </div>`;
+
   openModal(
     isSal ? t("doc_salary_title") : t("doc_contract_title"),
     `<div class="official-paper" id="teacherContractPrintBox" dir="ltr" style="text-align:left;">
@@ -5028,7 +5290,7 @@ window.printTeacherContractOrPayslip = async function (teacherId) {
           <div>
             <strong style="font-size:15px;">${esc(st.name_fr || "Institut El-Amel")}</strong><br>
             <small>${esc(st.address || "")} — ${esc(st.wilaya || "")}</small><br>
-            <small>RC : ${esc(st.rc_number || "")} | Agrément : ${esc(st.agrement_number || "")}</small>
+            <small>RC : ${esc(st.rc_number || "")} | NIF : ${esc(st.nif_number || "")} | Agrément : ${esc(st.agrement_number || "")}</small>
           </div>
         </div>
         <div style="text-align:right;">
@@ -5036,21 +5298,17 @@ window.printTeacherContractOrPayslip = async function (teacherId) {
           <small>Date : ${esc(todayStr)}</small>
         </div>
       </div>
-      <div class="official-paper-title">${isSal ? "FICHE DE POSTE &amp; SALAIRE MENSUEL" : "CONTRAT DE PRESTATION PÉDAGOGIQUE"}</div>
+      <div class="official-paper-title">${isSal ? "BULLETIN DE PAIE MENSUEL — CODE DU TRAVAIL ALGÉRIE" : "CONTRAT DE PRESTATION PÉDAGOGIQUE"}</div>
       <div class="official-paper-grid">
         <div><small>Enseignant(e) :</small><strong>${esc(tr.full_name)} ${tr.full_name_ar ? `(${esc(tr.full_name_ar)})` : ""}</strong></div>
         <div><small>Spécialité :</small><strong>${esc(tr.specialty)}</strong></div>
         <div><small>Téléphone :</small><strong>${esc(tr.phone)}</strong></div>
         <div><small>Régime :</small><strong>${isSal ? "Salaire Mensuel Fixe" : "Contrat / Accord"} (${esc(tr.contract_type || "-")})</strong></div>
-        <div><small>Rémunération convenue :</small><strong>${esc(formatPayoutModel(tr))}</strong></div>
-        <div><small>Période / Validité :</small><strong>${esc(tr.contract_start || "-")} ${tr.contract_end ? `→ ${esc(tr.contract_end)}` : "(Reconduit)"}</strong></div>
+        ${isSal
+          ? `<div><small>N° CNAS / SS :</small><strong>${esc(tr.cnas_number || "En cours")}</strong></div><div><small>Situation familiale :</small><strong>${esc(tr.family_situation || "Célibataire")}</strong></div>`
+          : `<div><small>Rémunération convenue :</small><strong>${esc(formatPayoutModel(tr))}</strong></div><div><small>Période / Validité :</small><strong>${esc(tr.contract_start || "-")} ${tr.contract_end ? `→ ${esc(tr.contract_end)}` : "(Reconduit)"}</strong></div>`}
       </div>
-      <div class="official-amount-box">
-        <div>
-          <small>Récapitulatif financier cumulé :</small>
-          <div><strong>Acquis : ${esc(Number(tr.earned_dzd || 0).toLocaleString("fr-FR"))} DA</strong> • Versé : ${esc(Number(tr.already_paid_dzd || 0).toLocaleString("fr-FR"))} DA • <strong>Solde dû : ${esc(Number(tr.balance_due_dzd || 0).toLocaleString("fr-FR"))} DA</strong></div>
-        </div>
-      </div>
+      ${dzPayslipRows}
       ${tr.contract_terms ? `<p style="font-size:13px;color:#334155;"><strong>Clauses &amp; Conditions :</strong> ${esc(tr.contract_terms)}</p>` : ""}
       <div style="display:flex;justify-content:space-between;margin-top:26px;padding-top:12px;border-top:1px solid #cbd5e1;font-size:12px;">
         <div><strong>Signature de l'Enseignant(e)</strong><br><small>Lu et approuvé</small></div>
