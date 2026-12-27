@@ -856,5 +856,57 @@ def test_teacher_scoping_reports_credentials_and_leads_edge_cases():
     ensure_sqlite_columns()
 
 
+def test_group_sessions_per_week():
+    progs = client.get("/api/programs").json()
+    teachers = client.get("/api/teachers").json()
+    rooms = client.get("/api/rooms").json()
+
+    # Invalid sessions_per_week (< 1) -> 422
+    bad_spw = client.post(
+        "/api/groups",
+        json={
+            "code": "SPW-BAD-01",
+            "name": "Invalid SPW",
+            "program_id": progs[0]["id"],
+            "teacher_id": teachers[0]["id"],
+            "room_id": rooms[0]["id"],
+            "schedule_days": "Lun / Mer",
+            "start_time": "14:00",
+            "end_time": "15:30",
+            "sessions_per_week": 0,
+        },
+    )
+    assert bad_spw.status_code == 422
+
+    # 3 sessions/week for 2 months -> 2 * 4 * 3 = 24 sessions
+    grp = client.post(
+        "/api/groups",
+        json={
+            "code": "SPW-3W-M2",
+            "name": "Intensif 3x/sem",
+            "program_id": progs[0]["id"],
+            "teacher_id": teachers[0]["id"],
+            "room_id": rooms[0]["id"],
+            "schedule_days": "Dim / Mar / Jeu",
+            "start_time": "14:00",
+            "end_time": "15:30",
+            "duration_type": "months",
+            "cycle_count": 2,
+            "sessions_per_week": 3,
+        },
+    )
+    assert grp.status_code == 200
+    assert grp.json()["sessions_per_week"] == 3
+    assert grp.json()["sessions_per_cycle"] == 24
+
+    all_groups = client.get("/api/groups").json()
+    created = next(g for g in all_groups if g["code"] == "SPW-3W-M2")
+    assert created["sessions_per_week"] == 3
+
+    dash_groups = client.get("/api/dashboard").json()["groups"]
+    assert any(g["code"] == "SPW-3W-M2" and g["sessions_per_week"] == 3 for g in dash_groups)
+
+
+
 
 

@@ -144,6 +144,11 @@ def _days_overlap(days1: str, days2: str) -> bool:
     return bool(set1.intersection(set2))
 
 
+def _infer_sessions_per_week(schedule_days: str) -> int:
+    parts = [d.strip() for d in str(schedule_days or "").replace("-", "/").replace(",", "/").split("/") if d.strip()]
+    return max(1, min(7, len(parts)))
+
+
 def compute_enrollment_balance(db: Session, enrollment: Enrollment) -> dict:
     paid = (
         db.query(func.coalesce(func.sum(Payment.amount_dzd), 0))
@@ -500,6 +505,7 @@ def get_dashboard(db: Session = Depends(get_db)):
             "schedule_days": g.schedule_days,
             "start_time": g.start_time,
             "end_time": g.end_time,
+            "sessions_per_week": g.sessions_per_week or _infer_sessions_per_week(g.schedule_days),
             "enrolled_count": len([e for e in g.enrollments if e.status == "active"]),
             "max_students": g.max_students,
         })
@@ -761,6 +767,7 @@ def get_teacher_detail(teacher_id: int, db: Session = Depends(get_db)):
             "schedule_days": g.schedule_days,
             "start_time": g.start_time,
             "end_time": g.end_time,
+            "sessions_per_week": g.sessions_per_week or _infer_sessions_per_week(g.schedule_days),
             "enrolled_count": len([e for e in g.enrollments if e.status == "active"]),
             "max_students": g.max_students,
         }
@@ -850,6 +857,7 @@ def list_groups(
         price = g.price_override_dzd if g.price_override_dzd is not None else g.program.default_price_dzd
         active_enr = [e for e in g.enrollments if e.status == "active"]
         eff_sessions = g.sessions_per_cycle if g.sessions_per_cycle is not None else g.program.sessions_per_cycle
+        eff_spw = g.sessions_per_week or _infer_sessions_per_week(g.schedule_days)
         res.append({
             "id": g.id,
             "code": g.code,
@@ -862,6 +870,7 @@ def list_groups(
             "billing_mode": g.program.billing_mode,
             "duration_type": g.duration_type,
             "cycle_count": g.cycle_count,
+            "sessions_per_week": eff_spw,
             "sessions_per_cycle": eff_sessions,
             "price_dzd": price,
             "teacher_id": g.teacher_id,
@@ -911,11 +920,13 @@ def create_group(payload: GroupCreate, db: Session = Depends(get_db)):
                 )
 
     data = payload.model_dump()
+    if data.get("sessions_per_week") is None:
+        data["sessions_per_week"] = _infer_sessions_per_week(payload.schedule_days)
     if data.get("sessions_per_cycle") is None:
         if data["duration_type"] == "sessions":
             data["sessions_per_cycle"] = data["cycle_count"]
         elif data["duration_type"] == "months":
-            data["sessions_per_cycle"] = data["cycle_count"] * 4
+            data["sessions_per_cycle"] = data["cycle_count"] * 4 * data["sessions_per_week"]
         else:
             data["sessions_per_cycle"] = program.sessions_per_cycle
 
@@ -929,6 +940,7 @@ def create_group(payload: GroupCreate, db: Session = Depends(get_db)):
         "name": group.name,
         "duration_type": group.duration_type,
         "cycle_count": group.cycle_count,
+        "sessions_per_week": group.sessions_per_week,
         "sessions_per_cycle": group.sessions_per_cycle,
     }
 
@@ -2024,6 +2036,10 @@ def teacher_portal_workspace(
             "schedule_days": g.schedule_days,
             "start_time": g.start_time,
             "end_time": g.end_time,
+            "duration_type": g.duration_type,
+            "cycle_count": g.cycle_count,
+            "sessions_per_week": g.sessions_per_week or _infer_sessions_per_week(g.schedule_days),
+            "sessions_per_cycle": g.sessions_per_cycle if g.sessions_per_cycle is not None else g.program.sessions_per_cycle,
             "max_students": g.max_students,
             "students": students_list,
         })

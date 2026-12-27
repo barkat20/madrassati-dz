@@ -94,6 +94,7 @@ class GroupCreate(BaseModel):
     price_override_dzd: Optional[int] = Field(default=None, ge=0)
     duration_type: str = Field(default="sessions", pattern="^(sessions|months|level)$")
     cycle_count: int = Field(default=4, ge=1, le=200)
+    sessions_per_week: Optional[int] = Field(default=None, ge=1, le=21)
     sessions_per_cycle: Optional[int] = Field(default=None, ge=1, le=500)
 
 

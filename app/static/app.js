@@ -474,6 +474,8 @@ const I18N = {
     dur_months: "Par Mois",
     dur_level: "Par Niveau complet",
     lbl_cycle_count: "Quantité (Séances / Mois / Niveaux)",
+    lbl_sessions_per_week: "Séances / Semaine",
+    sessions_per_week_badge: "{count} séance(s)/sem.",
     lbl_sessions_per_cycle: "Séances calculées / Cycle",
     lbl_price_override: "Tarif personnalisé (DA, optionnel)",
 
@@ -1071,6 +1073,8 @@ const I18N = {
     dur_months: "بالأشهر",
     dur_level: "بالمستوى الكامل",
     lbl_cycle_count: "الكمية (حصص / أشهر / مستويات)",
+    lbl_sessions_per_week: "عدد الحصص / الأسبوع",
+    sessions_per_week_badge: "{count} حصة/أسبوع",
     lbl_sessions_per_cycle: "الحصص المحسوبة / الدورة",
     lbl_price_override: "تسعيرة مخصصة (دج، اختياري)",
 
@@ -1657,6 +1661,8 @@ const I18N = {
     dur_months: "By Months",
     dur_level: "By Full Level",
     lbl_cycle_count: "Quantity (Séances / Months / Levels)",
+    lbl_sessions_per_week: "Sessions / Week",
+    sessions_per_week_badge: "{count} session(s)/wk",
     lbl_sessions_per_cycle: "Calculated Sessions / Cycle",
     lbl_price_override: "Custom Price (DA, optional)",
 
@@ -2442,7 +2448,7 @@ function renderDashboard(data) {
           <tr>
             <td><strong>${ltr(g.code)}</strong></td>
             <td>${esc(g.name)}<br><small style="color:var(--text-muted)">${esc(g.teacher_name)} • ${esc(g.room_name)}</small></td>
-            <td><small>${esc(g.schedule_days)}</small><br>${ltr(`${g.start_time}-${g.end_time}`)}</td>
+            <td><small>${esc(g.schedule_days)}</small><br>${ltr(`${g.start_time}-${g.end_time}`)} <span class="badge badge-slate" style="margin-inline-start:4px;">${esc(t("sessions_per_week_badge", { count: g.sessions_per_week || 1 }))}</span></td>
             <td>${renderCapacityBar(g.enrolled_count, g.max_students)}</td>
           </tr>`
           )
@@ -2928,7 +2934,7 @@ function renderGroupsView() {
             <td>${esc(state.lang === "ar" && g.program_name_ar ? g.program_name_ar : g.program_name)}</td>
             <td>${esc(g.teacher_name)}</td>
             <td>${esc(g.room_name)}</td>
-            <td>${esc(g.schedule_days)} (${esc(g.start_time)}-${esc(g.end_time)})</td>
+            <td>${esc(g.schedule_days)} (${esc(g.start_time)}-${esc(g.end_time)})<br><span class="badge badge-blue" style="margin-top:2px;">${esc(t("sessions_per_week_badge", { count: g.sessions_per_week || 1 }))}</span></td>
             <td class="num-cell">${esc(fmtDZD(g.price_dzd))}</td>
             <td>${renderCapacityBar(g.enrolled_count, g.max_students)}</td>
           </tr>`
@@ -3762,7 +3768,7 @@ function renderTeacherPortal() {
                 <span class="badge badge-blue">${esc(groupDurationBadge(g))}</span>
               </div>
               <p style="margin:6px 0 4px;color:var(--text-muted);font-size:12.5px;">${esc(g.program_name)} • ${esc(g.room_name)}</p>
-              <p style="margin:0;font-size:12.5px;">${esc(g.schedule_days)} (${ltr(`${g.start_time}-${g.end_time}`)}) • <strong>${(g.students || []).length}</strong> ${esc(t("col_student"))}</p>
+              <p style="margin:0;font-size:12.5px;">${esc(g.schedule_days)} (${ltr(`${g.start_time}-${g.end_time}`)}) • <strong>${esc(t("sessions_per_week_badge", { count: g.sessions_per_week || 1 }))}</strong> • <strong>${(g.students || []).length}</strong> ${esc(t("col_student"))}</p>
             </div>`
             )
             .join("")}
@@ -5271,6 +5277,7 @@ document.getElementById("openGroupModalBtn").addEventListener("click", () => {
       <div class="form-field"><label>${esc(t("col_teacher"))}</label><select name="teacher_id" class="input">${state.teachers.map((tr) => `<option value="${tr.id}">${esc(tr.full_name)}</option>`).join("")}</select></div>
       <div class="form-field"><label>${esc(t("col_room"))}</label><select name="room_id" class="input">${state.rooms.map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join("")}</select></div>
       <div class="form-field"><label>${esc(t("lbl_days"))}</label><input name="schedule_days" class="input" value="Sam / Mar" required /></div>
+      <div class="form-field"><label>${esc(t("lbl_sessions_per_week"))}</label><input name="sessions_per_week" type="number" class="input" value="2" min="1" max="21" id="groupSessionsPerWeekInp" required /></div>
       <div class="form-field"><label>${esc(t("lbl_duration_type"))}</label>
         <select name="duration_type" class="input" id="groupDurationTypeSel">
           <option value="sessions">${esc(t("dur_sessions"))}</option>
@@ -5288,19 +5295,37 @@ document.getElementById("openGroupModalBtn").addEventListener("click", () => {
     </form>`
   );
   const gf = document.getElementById("newGroupForm");
+  let manualSpw = false;
   function recalcSessions() {
     const dt = gf.elements["duration_type"].value;
     const cnt = Math.max(1, Number(gf.elements["cycle_count"].value || 1));
+    const spw = Math.max(1, Number(gf.elements["sessions_per_week"].value || 1));
+    const selOpt = gf.elements["program_id"].selectedOptions[0];
+    const progSpc = selOpt ? Math.max(1, Number(selOpt.dataset.spc || 12)) : 12;
     if (dt === "sessions") gf.elements["sessions_per_cycle"].value = cnt;
-    else if (dt === "months") gf.elements["sessions_per_cycle"].value = cnt * 4;
-    else if (dt === "level") gf.elements["sessions_per_cycle"].value = cnt * 12;
+    else if (dt === "months") gf.elements["sessions_per_cycle"].value = cnt * 4 * spw;
+    else if (dt === "level") gf.elements["sessions_per_cycle"].value = cnt * progSpc;
   }
+  gf.elements["schedule_days"].addEventListener("input", () => {
+    if (manualSpw) return;
+    const parts = gf.elements["schedule_days"].value.replaceAll("-", "/").replaceAll(",", "/").split("/").map((p) => p.trim()).filter(Boolean);
+    if (parts.length > 0) {
+      gf.elements["sessions_per_week"].value = Math.min(7, parts.length);
+      recalcSessions();
+    }
+  });
+  gf.elements["sessions_per_week"].addEventListener("input", () => {
+    manualSpw = true;
+    recalcSessions();
+  });
   gf.elements["duration_type"].addEventListener("change", () => {
     const dt = gf.elements["duration_type"].value;
-    gf.elements["cycle_count"].value = dt === "sessions" ? 8 : dt === "months" ? 2 : 1;
+    const spw = Math.max(1, Number(gf.elements["sessions_per_week"].value || 1));
+    gf.elements["cycle_count"].value = dt === "sessions" ? spw * 4 : 1;
     recalcSessions();
   });
   gf.elements["cycle_count"].addEventListener("input", recalcSessions);
+  gf.elements["program_id"].addEventListener("change", recalcSessions);
 
   gf.onsubmit = async (e) => {
     e.preventDefault();
@@ -5309,6 +5334,7 @@ document.getElementById("openGroupModalBtn").addEventListener("click", () => {
     fd.teacher_id = Number(fd.teacher_id);
     fd.room_id = Number(fd.room_id);
     fd.max_students = Number(fd.max_students);
+    fd.sessions_per_week = Math.max(1, Number(fd.sessions_per_week || 1));
     fd.cycle_count = Number(fd.cycle_count);
     fd.sessions_per_cycle = Number(fd.sessions_per_cycle);
     fd.price_override_dzd = fd.price_override_dzd ? Number(fd.price_override_dzd) : null;

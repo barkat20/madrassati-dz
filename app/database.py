@@ -32,6 +32,7 @@ def ensure_sqlite_columns():
         "groups": [
             ("duration_type", "VARCHAR(20) NOT NULL DEFAULT 'sessions'"),
             ("cycle_count", "INTEGER NOT NULL DEFAULT 4"),
+            ("sessions_per_week", "INTEGER NOT NULL DEFAULT 1"),
             ("sessions_per_cycle", "INTEGER"),
         ],
         "students": [

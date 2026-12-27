@@ -531,15 +531,19 @@ def seed_database(db: Session) -> None:
 
     groups[0].duration_type = "level"
     groups[0].cycle_count = 1
+    groups[0].sessions_per_week = 2
     groups[0].sessions_per_cycle = 16
     groups[1].duration_type = "level"
     groups[1].cycle_count = 1
+    groups[1].sessions_per_week = 2
     groups[1].sessions_per_cycle = 16
     groups[2].duration_type = "months"
     groups[2].cycle_count = 1
+    groups[2].sessions_per_week = 1
     groups[2].sessions_per_cycle = 4
     groups[3].duration_type = "sessions"
     groups[3].cycle_count = 4
+    groups[3].sessions_per_week = 1
     groups[3].sessions_per_cycle = 4
 
     db.add(

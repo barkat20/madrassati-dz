@@ -100,6 +100,7 @@ class Group(Base):
     price_override_dzd = Column(Integer, nullable=True)
     duration_type = Column(String(20), nullable=False, default="sessions")  # 'sessions', 'months', 'level'
     cycle_count = Column(Integer, nullable=False, default=4)
+    sessions_per_week = Column(Integer, nullable=False, default=1)
     sessions_per_cycle = Column(Integer, nullable=True)
     status = Column(String(20), nullable=False, default="open")  # 'open', 'full', 'completed'
 
